@@ -23,13 +23,5 @@ class MediaHandlerCompilerPass implements CompilerPassInterface
                 $definition->addMethodCall('addHandler', [new Reference($id)]);
             }
         }
-
-        if ($container->hasDefinition('hgabka_media.icon_font_manager')) {
-            $definition = $container->getDefinition('hgabka_media.icon_font_manager');
-
-            foreach ($container->findTaggedServiceIds('hgabka_media.icon_font.loader') as $id => $attributes) {
-                $definition->addMethodCall('addLoader', [new Reference($id), $id]);
-            }
-        }
     }
 }

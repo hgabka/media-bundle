@@ -6,8 +6,6 @@ use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\FolderManager;
-use Hgabka\MediaBundle\Helper\IconFont\IconFontLoaderInterface;
-use Hgabka\MediaBundle\Helper\IconFont\IconFontManager;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHandler;
 use Hgabka\MediaBundle\Repository\FolderRepository;
@@ -113,19 +111,5 @@ class ManagersTest extends TestCase
         $this->assertFalse((new FolderManager($repository, $admin))->isFolderTraversable($rootLevel));
         $this->assertTrue((new FolderManager($repository, $user))->isFolderTraversable('n'));
         $this->assertFalse((new FolderManager($repository, $user))->isFolderTraversable('missing'));
-    }
-
-    public function testIconFontManager(): void
-    {
-        $default = $this->createStub(IconFontLoaderInterface::class);
-        $other = $this->createStub(IconFontLoaderInterface::class);
-        $manager = new IconFontManager();
-
-        $manager->addLoader($other, 'other');
-        $manager->setDefaultLoader($default);
-
-        $this->assertSame($other, $manager->getLoader('other'));
-        $this->assertSame(['other' => $other], $manager->getLoaders());
-        $this->assertSame($default, $manager->getDefaultLoader());
     }
 }
