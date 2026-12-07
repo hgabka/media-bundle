@@ -77,20 +77,17 @@ class MediaExtensionTest extends TestCase
         $this->assertSame('hgabka_media', (new HgabkaMediaExtension())->getAlias());
     }
 
-    public function testCompilerPassCollectsHandlersAndIconFontLoaders(): void
+    public function testCompilerPassCollectsHandlers(): void
     {
         $container = new ContainerBuilder();
         $container->setDefinition('hgabka_media.media_manager', new Definition('stdClass'));
-        $container->setDefinition('hgabka_media.icon_font_manager', new Definition('stdClass'));
         $container->setDefinition('handler.a', (new Definition('stdClass'))->addTag('hgabka_media.media_handler'));
         $container->setDefinition('handler.b', (new Definition('stdClass'))->addTag('hgabka_media.media_handler'));
-        $container->setDefinition('loader.a', (new Definition('stdClass'))->addTag('hgabka_media.icon_font.loader'));
 
         (new MediaHandlerCompilerPass())->process($container);
 
         $calls = $container->getDefinition('hgabka_media.media_manager')->getMethodCalls();
         $this->assertEquals([['addHandler', [new Reference('handler.a')]], ['addHandler', [new Reference('handler.b')]]], $calls);
-        $this->assertEquals([['addLoader', [new Reference('loader.a'), 'loader.a']]], $container->getDefinition('hgabka_media.icon_font_manager')->getMethodCalls());
     }
 
     public function testCompilerPassIsHarmlessWithoutManagers(): void

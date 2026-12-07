@@ -8,9 +8,6 @@ parameters:
     hgabka_media.form.type.media_multi.class: 'Hgabka\MediaBundle\Form\Type\MediaMultiType'
     hgabka_media.form.type.folder.class: 'Hgabka\MediaBundle\Form\FolderType'
     hgabka_media.form.type.subfolder.class: 'Hgabka\MediaBundle\Form\SubFolderType'
-    hgabka_media.form.type.iconfont.class: 'Hgabka\MediaBundle\Form\Type\IconFontType'
-    hgabka_media.icon_font_manager.class: 'Hgabka\MediaBundle\Helper\IconFont\IconFontManager'
-    hgabka_media.icon_font.default_loader.class: 'Hgabka\MediaBundle\Helper\IconFont\DefaultIconFontLoader'
     hgabka_media.media_creator_service.class: 'Hgabka\MediaBundle\Helper\Services\MediaCreatorService'
     hgabka_media.validator.has_guessable_extension.class: 'Hgabka\MediaBundle\Validator\Constraints\HasGuessableExtensionValidator'
 
@@ -78,23 +75,6 @@ services:
         tags:
             - { name: form.type}
         public: true
-
-    form.type.iconfont:
-        class: '%hgabka_media.form.type.iconfont.class%'
-        arguments: ['@hgabka_media.icon_font_manager']
-        tags:
-            - { name: form.type }
-
-    hgabka_media.icon_font_manager:
-        class: '%hgabka_media.icon_font_manager.class%'
-        calls:
-            - [ setDefaultLoader, [ '@hgabka_media.icon_font.default_loader' ] ]
-
-    hgabka_media.icon_font.default_loader:
-        class: '%hgabka_media.icon_font.default_loader.class%'
-        arguments: ['@kernel']
-        tags:
-            -  { name: 'hgabka_media.icon_font.loader' }
 
     hgabka_media.media_creator_service:
         class: '%hgabka_media.media_creator_service.class%'

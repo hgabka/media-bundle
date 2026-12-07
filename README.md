@@ -96,7 +96,6 @@ A `MediaManager` hasznos metódusai: `saveMedia()`, `removeMedia()`, `createNew(
 ### Űrlaptípusok
 
 - `Form\Type\MediaType`, `MediaSimpleType`, `MediaMultiType` – média kiválasztása entitás-mezőhöz (chooser popup / egyszerű feltöltés / több elem)
-- `Form\Type\IconFontType` – ikon választó (`Helper\IconFont\*` loaderekkel)
 - `Form\FolderType`, `SubFolderType`, `BulkUploadType`, `BulkMoveMediaType`, `Form\Remote*\*Type`, `Form\File\FileType`
 - Validátorok: `Validator\Constraints\Media`, `HasGuessableExtension`
 
@@ -132,3 +131,8 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
 A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hgabka/utils-bundle` `TimestampableEntity` trait-jéből jönnek, ami a 8.2.0-tól `datetime_immutable` típusú. A getterek (`getCreatedAt()`, `getUpdatedAt()`) `\DateTimeImmutable`-t adnak, a setterek ilyet várnak. A `hgabka/utils-bundle` minimum verziója `^8.2`. Az SQL oszloptípus ugyanaz, migráció nem kell.
+
+## 8.2.1: a Kunstmaan-örökségből maradt, halott kód eltávolítva
+
+- Az ikonválasztó teljes egészében kikerült: `Form\Type\IconFontType`, `Controller\IconFontController` (`/media/icon-font/chooser-icon`), `Helper\IconFont\*`, az `iconfont_widget` form-blokk, a `hgabka_media.icon_font*` szolgáltatások és a `hg_media.widget.icon_chooser` fordítás. Egyik hgabka projekt sem használta, és már nem is működött (hibás útvonalnév, a `Controller::get()` hiánya Symfony 8-on).
+- `Repository\MediaRepository::getPicture()` eltávolítva (nem létező `KunstmaanMediaBundle:Image` entitásra hivatkozott, sehol nem volt hívva).
