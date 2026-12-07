@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -17,6 +18,7 @@ use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 class Media implements TranslatableInterface
 {
     use TimestampableEntity;
+
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -103,7 +105,7 @@ class Media implements TranslatableInterface
             return round($help, 1) . ' kB';
         }
 
-        return round(($help / 1024), 1) . ' MB';
+        return round($help / 1024, 1) . ' MB';
     }
 
     public function getFileSizeBytes(): ?int
@@ -236,7 +238,7 @@ class Media implements TranslatableInterface
     public function setContent(mixed $content): self
     {
         $this->content = $content;
-        $this->setUpdatedAt(new \DateTime());
+        $this->setUpdatedAt(new DateTimeImmutable());
 
         return $this;
     }
@@ -343,7 +345,7 @@ class Media implements TranslatableInterface
     }
 
     #[ORM\PrePersist]
-    public function prePersist()
+    public function prePersist(): void
     {
         if (empty($this->getName())) {
             $this->setName($this->getOriginalFilename());
