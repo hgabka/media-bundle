@@ -35,7 +35,7 @@ class ImageHandler extends FileHandler
     /**
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return 'Image Handler';
     }
@@ -43,7 +43,7 @@ class ImageHandler extends FileHandler
     /**
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return 'image';
     }
@@ -53,7 +53,7 @@ class ImageHandler extends FileHandler
      *
      * @return bool
      */
-    public function canHandle($object)
+    public function canHandle($object): bool
     {
         if (parent::canHandle($object) && ($object instanceof File || 0 === strpos($object->getContentType(), 'image'))) {
             return true;
@@ -65,7 +65,7 @@ class ImageHandler extends FileHandler
     /**
      * {@inheritdoc}
      */
-    public function getShowTemplate(Media $media)
+    public function getShowTemplate(Media $media): string
     {
         return '@HgabkaMedia/Media/Image/show.html.twig';
     }
@@ -76,7 +76,7 @@ class ImageHandler extends FileHandler
      *
      * @return string
      */
-    public function getImageUrl(Media $media, $basepath)
+    public function getImageUrl(Media $media, $basepath): ?string
     {
         if (!$media->isProtected()) {
             return 'local' === $media->getLocation() ? ($basepath . $media->getUrl()) : $media->getUrl();
@@ -85,7 +85,7 @@ class ImageHandler extends FileHandler
         return $this->urlGenerator->generate('HgabkaMediaBundle_admin_download_inline', ['media' => $media->getId()]);
     }
 
-    public function prepareMedia(Media $media)
+    public function prepareMedia(Media $media): void
     {
         parent::prepareMedia($media);
 

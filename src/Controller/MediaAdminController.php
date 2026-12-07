@@ -26,7 +26,7 @@ class MediaAdminController extends CRUDController
     protected $translator;
 
     #[Required]
-    public function setFolderManager(FolderManager $folderManager)
+    public function setFolderManager(FolderManager $folderManager): void
     {
         $this->folderManager = $folderManager;
     }

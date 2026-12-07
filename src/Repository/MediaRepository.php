@@ -11,14 +11,14 @@ use Hgabka\MediaBundle\Entity\Media;
  */
 class MediaRepository extends EntityRepository
 {
-    public function save(Media $media)
+    public function save(Media $media): void
     {
         $em = $this->getEntityManager();
         $em->persist($media);
         $em->flush();
     }
 
-    public function delete(Media $media)
+    public function delete(Media $media): void
     {
         $em = $this->getEntityManager();
         $media->setDeleted(true);
@@ -33,7 +33,7 @@ class MediaRepository extends EntityRepository
      *
      * @return object
      */
-    public function getMedia($mediaId)
+    public function getMedia($mediaId): object
     {
         $media = $this->find($mediaId);
         if (!$media) {
@@ -49,12 +49,12 @@ class MediaRepository extends EntityRepository
      *
      * @return object[]
      */
-    public function findAllDeleted()
+    public function findAllDeleted(): array
     {
         return $this->findBy(['deleted' => true, 'removedFromFileSystem' => false]);
     }
 
-    public function getMediaForFolder($folder, $orderByField = null, $orderDirection = 'ASC', $includeDeleted = false)
+    public function getMediaForFolder($folder, $orderByField = null, $orderDirection = 'ASC', $includeDeleted = false): mixed
     {
         $qb =
             $this

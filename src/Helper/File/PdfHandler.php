@@ -24,7 +24,7 @@ class PdfHandler extends FileHandler
      * @param string $kernelRootDir
      * @param mixed  $kernelProjectDir
      */
-    public function setMediaPath($kernelProjectDir)
+    public function setMediaPath($kernelProjectDir): void
     {
         parent::setMediaPath($kernelProjectDir);
 
@@ -34,12 +34,12 @@ class PdfHandler extends FileHandler
     /**
      * @param string $webPath
      */
-    public function setWebPath($webPath)
+    public function setWebPath($webPath): void
     {
         $this->webPath = $webPath;
     }
 
-    public function setPdfTransformer(PreviewTransformerInterface $pdfTransformer)
+    public function setPdfTransformer(PreviewTransformerInterface $pdfTransformer): void
     {
         $this->pdfTransformer = $pdfTransformer;
     }
@@ -47,7 +47,7 @@ class PdfHandler extends FileHandler
     /**
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return self::TYPE;
     }
@@ -57,7 +57,7 @@ class PdfHandler extends FileHandler
      *
      * @return bool
      */
-    public function canHandle($object)
+    public function canHandle($object): bool
     {
         if (parent::canHandle($object) &&
             ($object instanceof Media && 'application/pdf' === $object->getContentType())
@@ -68,7 +68,7 @@ class PdfHandler extends FileHandler
         return false;
     }
 
-    public function saveMedia(Media $media)
+    public function saveMedia(Media $media): void
     {
         parent::saveMedia($media);
 

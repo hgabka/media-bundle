@@ -10,7 +10,7 @@ class MediaAdmin extends AbstractAdmin
     /** @var MediaManager */
     private $manager;
 
-    public function setManager(MediaManager $manager)
+    public function setManager(MediaManager $manager): void
     {
         $this->manager = $manager;
     }

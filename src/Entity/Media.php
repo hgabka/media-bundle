@@ -209,7 +209,7 @@ class Media implements TranslatableInterface
      *
      * @return Media
      */
-    public function setMetadataValue(string $key, mixed $value)
+    public function setMetadataValue(string $key, mixed $value): static
     {
         $this->metadata[$key] = $value;
 

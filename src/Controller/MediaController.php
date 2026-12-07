@@ -445,7 +445,7 @@ class MediaController extends BaseMediaController
         '/download/{media}',
         name: 'HgabkaMediaBundle_admin_download_attachment',
     )]
-    public function download(Media $media, ParameterBagInterface $params)
+    public function download(Media $media, ParameterBagInterface $params): \Symfony\Component\HttpFoundation\Response
     {
         return $this->getDownloadResponse($media, $params);
     }
@@ -454,7 +454,7 @@ class MediaController extends BaseMediaController
         '/download-inline/{media}',
         name: 'HgabkaMediaBundle_admin_download_inline',
     )]
-    public function inline(Media $media, ParameterBagInterface $params)
+    public function inline(Media $media, ParameterBagInterface $params): \Symfony\Component\HttpFoundation\Response
     {
         return $this->getDownloadResponse($media, $params, HeaderUtils::DISPOSITION_INLINE);
     }

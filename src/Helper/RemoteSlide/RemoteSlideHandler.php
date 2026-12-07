@@ -21,7 +21,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return 'Remote Slide Handler';
     }
@@ -29,7 +29,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return self::TYPE;
     }
@@ -37,7 +37,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getFormType()
+    public function getFormType(): string
     {
         return RemoteSlideType::class;
     }
@@ -47,7 +47,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
      *
      * @return bool
      */
-    public function canHandle($object)
+    public function canHandle($object): bool
     {
         if (
             (\is_string($object)) ||
@@ -62,7 +62,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @return RemoteSlideHelper
      */
-    public function getFormHelper(Media $media)
+    public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteSlide\RemoteSlideHelper
     {
         return new RemoteSlideHelper($media);
     }
@@ -70,7 +70,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @throws \RuntimeException when the file does not exist
      */
-    public function prepareMedia(Media $media)
+    public function prepareMedia(Media $media): void
     {
         if (null === $media->getUuid()) {
             $uuid = uniqid();
@@ -114,7 +114,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @return array
      */
-    public function getAddUrlFor(array $params = [])
+    public function getAddUrlFor(array $params = []): array
     {
         return [
             'slide' => [
@@ -165,7 +165,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function getShowTemplate(Media $media)
+    public function getShowTemplate(Media $media): string
     {
         return '@HgabkaMedia/Media/RemoteSlide/show.html.twig';
     }
@@ -186,7 +186,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @return array
      */
-    public function getAddFolderActions()
+    public function getAddFolderActions(): array
     {
         return [
             self::TYPE => [

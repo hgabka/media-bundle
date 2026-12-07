@@ -39,7 +39,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return 'Remote Video Handler';
     }
@@ -47,7 +47,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return self::TYPE;
     }
@@ -55,7 +55,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getFormType()
+    public function getFormType(): string
     {
         return RemoteVideoType::class;
     }
@@ -65,7 +65,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      *
      * @return array
      */
-    public function getFormTypeOptions()
+    public function getFormTypeOptions(): array
     {
         return ['configuration' => $this->configuration];
     }
@@ -75,7 +75,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      *
      * @return bool
      */
-    public function canHandle($object)
+    public function canHandle($object): bool
     {
         if (
             (\is_string($object)) ||
@@ -90,7 +90,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @return RemoteVideoHelper
      */
-    public function getFormHelper(Media $media)
+    public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHelper
     {
         return new RemoteVideoHelper($media);
     }
@@ -98,7 +98,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @throws \RuntimeException when the file does not exist
      */
-    public function prepareMedia(Media $media)
+    public function prepareMedia(Media $media): void
     {
         if (null === $media->getUuid()) {
             $uuid = uniqid();
@@ -163,7 +163,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @return array
      */
-    public function getAddUrlFor(array $params = [])
+    public function getAddUrlFor(array $params = []): array
     {
         return [
             'video' => [
@@ -249,7 +249,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function getShowTemplate(Media $media)
+    public function getShowTemplate(Media $media): string
     {
         return '@HgabkaMedia/Media/RemoteVideo/show.html.twig';
     }
@@ -270,7 +270,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @return array
      */
-    public function getAddFolderActions()
+    public function getAddFolderActions(): array
     {
         return [
             self::TYPE => [
@@ -288,7 +288,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      *
      * @return bool
      */
-    private function endsWith($str, $sub)
+    private function endsWith($str, $sub): bool
     {
         return substr($str, \strlen($str) - \strlen($sub)) === $sub;
     }
