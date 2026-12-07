@@ -128,3 +128,7 @@ vendor/bin/phpunit
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
+
+## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
+
+A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hgabka/utils-bundle` `TimestampableEntity` trait-jéből jönnek, ami a 8.2.0-tól `datetime_immutable` típusú. A getterek (`getCreatedAt()`, `getUpdatedAt()`) `\DateTimeImmutable`-t adnak, a setterek ilyet várnak. A `hgabka/utils-bundle` minimum verziója `^8.2`. Az SQL oszloptípus ugyanaz, migráció nem kell.
