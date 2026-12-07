@@ -8,6 +8,8 @@ use Hgabka\MediaBundle\Entity\Media;
 
 /**
  * MediaRepository.
+ *
+ * @extends EntityRepository<Media>
  */
 class MediaRepository extends EntityRepository
 {
