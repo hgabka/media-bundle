@@ -90,7 +90,7 @@ trait MediaControllerTrait
     /**
      * @return FilterBuilder
      */
-    public function getFilterBuilder()
+    public function getFilterBuilder(): FilterBuilder
     {
         if (null === $this->filterBuilder) {
             $this->filterBuilder = new FilterBuilder();
@@ -129,12 +129,12 @@ trait MediaControllerTrait
         return $this->requestStack;
     }
 
-    public function setTemplateRegistry(TemplateRegistryInterface $globalTemplateRegistry)
+    public function setTemplateRegistry(TemplateRegistryInterface $globalTemplateRegistry): void
     {
         $this->globalTemplateRegistry = $globalTemplateRegistry;
     }
 
-    protected function getPager(Request $request, Folder $folder)
+    protected function getPager(Request $request, Folder $folder): \Pagerfanta\Pagerfanta
     {
         $queryBuilder = $this
             ->doctrine

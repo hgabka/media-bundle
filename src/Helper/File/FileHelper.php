@@ -139,7 +139,7 @@ class FileHelper
     /**
      * @return UploadedFile
      */
-    public function getFile()
+    public function getFile(): UploadedFile
     {
         return $this->file;
     }
@@ -194,7 +194,7 @@ class FileHelper
     /**
      * @return Media
      */
-    public function getMedia()
+    public function getMedia(): Media
     {
         return $this->media;
     }

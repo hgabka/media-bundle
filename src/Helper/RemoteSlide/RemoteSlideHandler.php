@@ -96,18 +96,18 @@ class RemoteSlideHandler extends AbstractMediaHandler
         }
     }
 
-    public function saveMedia(Media $media)
+    public function saveMedia(Media $media): void
     {
     }
 
-    public function removeMedia(Media $media)
+    public function removeMedia(Media $media): void
     {
     }
 
     /**
      * {@inheritdoc}
      */
-    public function updateMedia(Media $media)
+    public function updateMedia(Media $media): void
     {
     }
 
@@ -131,7 +131,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
      *
      * @return Media
      */
-    public function createNew($data)
+    public function createNew($data): ?Media
     {
         $result = null;
         if (\is_string($data)) {
@@ -176,7 +176,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
      *
      * @return string
      */
-    public function getImageUrl(Media $media, $basepath)
+    public function getImageUrl(Media $media, $basepath): string
     {
         $helper = new RemoteSlideHelper($media);
 

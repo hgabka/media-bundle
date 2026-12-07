@@ -49,7 +49,7 @@ class MediaCreatorService
      *
      * @return Media
      */
-    public function createFile($filePath, $folderId, $andFlush = true)
+    public function createFile($filePath, $folderId, $andFlush = true): Media
     {
         $fileHandler = $this->container->get('hgabka_media.media_handlers.file');
 

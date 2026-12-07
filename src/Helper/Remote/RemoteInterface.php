@@ -43,7 +43,7 @@ interface RemoteInterface
     /**
      * @return string
      */
-    public function getCode();
+    public function getCode(): ?string;
 
     /**
      * @param string $code

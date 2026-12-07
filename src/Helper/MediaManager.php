@@ -65,7 +65,7 @@ class MediaManager
      *
      * @return AbstractMediaHandler
      */
-    public function getHandler($media)
+    public function getHandler($media): AbstractMediaHandler
     {
         $bestHandler = $this->defaultHandler;
         foreach ($this->handlers as $handler) {
@@ -84,7 +84,7 @@ class MediaManager
      *
      * @return AbstractMediaHandler
      */
-    public function getHandlerForType($type)
+    public function getHandlerForType($type): AbstractMediaHandler
     {
         $bestHandler = $this->defaultHandler;
         foreach ($this->handlers as $handler) {
@@ -99,7 +99,7 @@ class MediaManager
     /**
      * @return AbstractMediaHandler[]
      */
-    public function getHandlers()
+    public function getHandlers(): array
     {
         return $this->handlers;
     }
@@ -141,7 +141,7 @@ class MediaManager
      *
      * @return Media
      */
-    public function createNew($data)
+    public function createNew($data): ?Media
     {
         foreach ($this->handlers as $handler) {
             $result = $handler->createNew($data);
@@ -172,7 +172,7 @@ class MediaManager
     /**
      * @return null|string
      */
-    public function getMediaContent(Media $media)
+    public function getMediaContent(Media $media): ?string
     {
         /** @var SplFileInfo $file */
         $file = $this->getHandler($media)->getOriginalFile($media);
