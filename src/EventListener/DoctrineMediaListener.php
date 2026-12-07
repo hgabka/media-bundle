@@ -18,19 +18,11 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
 class DoctrineMediaListener
 {
     /**
-     * @var MediaManager
-     */
-    private $mediaManager;
-
-    /**
      * @var array
      */
     private $fileUrlMap = [];
 
-    public function __construct(MediaManager $mediaManager)
-    {
-        $this->mediaManager = $mediaManager;
-    }
+    public function __construct(private MediaManager $mediaManager) {}
 
     public function prePersist(PrePersistEventArgs $eventArgs): void
     {
@@ -47,7 +39,7 @@ class DoctrineMediaListener
             $uow = $em->getUnitOfWork();
             $uow->recomputeSingleEntityChangeSet(
                 $em->getClassMetadata(ClassLookup::getClass($entity)),
-                $eventArgs->getObject()
+                $eventArgs->getObject(),
             );
 
             // local media is soft-deleted or soft-delete is reverted
@@ -89,9 +81,7 @@ class DoctrineMediaListener
         $this->saveMedia($eventArgs->getObject());
     }
 
-    public function preRemove(PreRemoveEventArgs $eventArgs): void
-    {
-    }
+    public function preRemove(PreRemoveEventArgs $eventArgs): void {}
 
     /**
      * @param object $entity
@@ -127,7 +117,7 @@ class DoctrineMediaListener
             if ($handler->fileSystem->has($originalFileName)) {
                 $handler->fileSystem->rename(
                     $originalFileName,
-                    preg_replace($regex, '/', $url)
+                    preg_replace($regex, '/', $url),
                 );
             }
             unset($this->fileUrlMap[$url]);

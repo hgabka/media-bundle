@@ -18,11 +18,6 @@ use Symfony\Component\HttpFoundation\File\File;
 class MediaCreatorService
 {
     /**
-     * @var ContainerInterface
-     */
-    protected $container;
-
-    /**
      * @var EntityManager
      */
     protected $em;
@@ -35,9 +30,8 @@ class MediaCreatorService
     /**
      * Constructor.
      */
-    public function __construct(ContainerInterface $container)
+    public function __construct(protected ContainerInterface $container)
     {
-        $this->container = $container;
         $this->em = $container->get('doctrine')->getManager();
         $this->folderRepository = $this->em->getRepository(Folder::class);
     }

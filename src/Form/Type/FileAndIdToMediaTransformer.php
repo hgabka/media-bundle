@@ -14,21 +14,6 @@ class FileAndIdToMediaTransformer implements DataTransformerInterface
 {
     /** @var null|string */
     protected $mediaName;
-    /**
-     * @var ObjectManager
-     */
-    private $objectManager;
-
-    /** @var Folder */
-    private $folder;
-
-    /** @var bool */
-    private $protected = false;
-
-    /**
-     * @var CurrentValueContainer
-     */
-    private $currentValueContainer;
 
     /** @var MediaManager */
     private $mediaManager;
@@ -38,14 +23,16 @@ class FileAndIdToMediaTransformer implements DataTransformerInterface
      * @param CurrentValueContainer $currentValueContainer The current value container
      * @param null|mixed            $mediaName
      */
-    public function __construct(EntityManagerInterface $objectManager, CurrentValueContainer $currentValueContainer, MediaManager $manager, ?Folder $folder = null, $mediaName = null, bool $protected = false)
-    {
-        $this->objectManager = $objectManager;
-        $this->folder = $folder;
-        $this->currentValueContainer = $currentValueContainer;
+    public function __construct(
+        private EntityManagerInterface $objectManager,
+        private CurrentValueContainer $currentValueContainer,
+        MediaManager $manager,
+        private ?Folder $folder = null,
+        $mediaName = null,
+        private bool $protected = false,
+    ) {
         $this->mediaManager = $manager;
         $this->mediaName = $mediaName;
-        $this->protected = $protected;
     }
 
     /**

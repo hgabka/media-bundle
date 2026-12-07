@@ -14,11 +14,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class FileHelper
 {
     /**
-     * @var Media
-     */
-    protected $media;
-
-    /**
      * @var File
      */
     protected $file;
@@ -28,16 +23,7 @@ class FileHelper
      */
     protected $path;
 
-    /**
-     * @var string
-     */
-    protected $mediaPath;
-
-    public function __construct(Media $media, string $mediaPath)
-    {
-        $this->media = $media;
-        $this->mediaPath = $mediaPath;
-    }
+    public function __construct(protected Media $media, protected string $mediaPath) {}
 
     /**
      * __destruct.
@@ -121,7 +107,7 @@ class FileHelper
             $this->media->setContent($file);
             $this->media->setContentType($file->getMimeType());
             $this->media->setUrl(
-                $this->mediaPath . $this->media->getUuid() . '.' . $this->media->getContent()->getExtension()
+                $this->mediaPath . $this->media->getUuid() . '.' . $this->media->getContent()->getExtension(),
             );
         }
     }

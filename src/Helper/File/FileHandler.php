@@ -42,11 +42,6 @@ class FileHandler extends AbstractMediaHandler
     public $protectedFileSystem;
 
     /**
-     * @var MimeTypeGuesserInterface
-     */
-    public $mimeTypeGuesser;
-
-    /**
      * @var ExtensionGuesserInterface
      */
     public $extensionGuesser;
@@ -68,10 +63,9 @@ class FileHandler extends AbstractMediaHandler
      *
      * @param int $priority
      */
-    public function __construct($priority, MimeTypes $mimeTypeGuesser)
+    public function __construct($priority, public MimeTypes $mimeTypeGuesser)
     {
         parent::__construct($priority);
-        $this->mimeTypeGuesser = $mimeTypeGuesser;
     }
 
     public function setFolderDepth(int $depth): void

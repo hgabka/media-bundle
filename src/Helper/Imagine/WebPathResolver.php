@@ -10,19 +10,17 @@ use Symfony\Component\Routing\RequestContext;
 class WebPathResolver extends \Liip\ImagineBundle\Imagine\Cache\Resolver\WebPathResolver
 {
     /**
-     * @var FilterConfiguration
-     */
-    protected $filterConfig;
-
-    /**
      * @param string $webRootDir
      * @param string $cachePrefix
      */
-    public function __construct(Filesystem $filesystem, RequestContext $requestContext, $webRootDir, $cachePrefix, FilterConfiguration $filterConfig)
-    {
+    public function __construct(
+        Filesystem $filesystem,
+        RequestContext $requestContext,
+        $webRootDir,
+        $cachePrefix,
+        protected FilterConfiguration $filterConfig,
+    ) {
         parent::__construct($filesystem, $requestContext, $webRootDir, $cachePrefix);
-
-        $this->filterConfig = $filterConfig;
     }
 
     /**

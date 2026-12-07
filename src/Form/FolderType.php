@@ -18,18 +18,10 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class FolderType extends AbstractType
 {
-    protected HgabkaUtils $utils;
-
-    protected AuthorizationCheckerInterface $authChecker;
-
     /**
      * FolderType constructor.
      */
-    public function __construct(HgabkaUtils $utils, AuthorizationCheckerInterface $authChecker)
-    {
-        $this->utils = $utils;
-        $this->authChecker = $authChecker;
-    }
+    public function __construct(protected HgabkaUtils $utils, protected AuthorizationCheckerInterface $authChecker) {}
 
     /**
      * Builds the form.
@@ -71,7 +63,7 @@ class FolderType extends AbstractType
                         'video' => 'video',
                     ],
                     'label' => 'hg_media.folder.addsub.form.rel',
-                ]
+                ],
             )
             ->add(
                 'parent',
@@ -84,7 +76,7 @@ class FolderType extends AbstractType
                     'query_builder' => function (FolderRepository $er) use ($folder) {
                         return $er->selectFolderQueryBuilder($folder);
                     },
-                ]
+                ],
             )
         ;
 
@@ -96,7 +88,7 @@ class FolderType extends AbstractType
                     [
                         'label' => 'hg_media.folder.addsub.form.internal_name',
                         'required' => false,
-                    ]
+                    ],
                 )
             ;
         } else {
@@ -137,7 +129,7 @@ class FolderType extends AbstractType
             [
                 'data_class' => Folder::class,
                 'folder' => null,
-            ]
+            ],
         );
     }
 }
