@@ -142,7 +142,7 @@ trait MediaControllerTrait
         } else {
             $orderBy = 'b.' . $orderBy;
         }
-        $queryBuilder->orderBy($orderBy, $orderDirection);
+        $queryBuilder->orderBy($orderBy, 'DESC' === strtoupper((string) $orderDirection) ? \SortDirection::Descending : \SortDirection::Ascending);
         $type = $request->query->get('type');
         if ($type) {
             switch ($type) {
