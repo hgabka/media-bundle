@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle;
 
+use Hgabka\MediaBundle\DependencyInjection\Compiler\ImagineOverridePass;
 use Hgabka\MediaBundle\DependencyInjection\Compiler\MediaHandlerCompilerPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
@@ -19,5 +20,6 @@ class HgabkaMediaBundle extends Bundle
         parent::build($container);
 
         $container->addCompilerPass(new MediaHandlerCompilerPass());
+        $container->addCompilerPass(new ImagineOverridePass());
     }
 }
