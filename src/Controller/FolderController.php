@@ -22,7 +22,7 @@ class FolderController extends BaseMediaController
         name: 'HgabkaMediaBundle_folder_delete',
         requirements: ['folderId' => '\d+']
     )]
-    public function deleteAction(int $folderId)
+    public function deleteAction(int $folderId): RedirectResponse
     {
         $this->getAdmin()->checkAccess('delete');
 

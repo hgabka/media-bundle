@@ -49,7 +49,7 @@ class MediaTwigExtension extends AbstractExtension implements GlobalsInterface
         ];
     }
 
-    public function getMediaForFolder(Folder $folder, ?string $orderByField = null, string $orderDirection = 'ASC')
+    public function getMediaForFolder(Folder $folder, ?string $orderByField = null, string $orderDirection = 'ASC'): array
     {
         return $this->doctrine->getRepository(Media::class)->getMediaForFolder($folder, $orderByField, $orderDirection);
     }

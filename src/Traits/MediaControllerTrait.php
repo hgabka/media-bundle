@@ -74,14 +74,14 @@ trait MediaControllerTrait
      * @param string              $filterName The name of the filter
      * @param array               $options    Options
      *
-     * @return AbstractAdminListConfigurator
+     * @return static
      */
     public function addFilter(
         $columnName,
         ?FilterTypeInterface $type = null,
         $filterName = null,
         array $options = []
-    ) {
+    ): static {
         $this->getFilterBuilder()->add($columnName, $type, $filterName, $options);
 
         return $this;
@@ -90,7 +90,7 @@ trait MediaControllerTrait
     /**
      * @return FilterBuilder
      */
-    public function getFilterBuilder()
+    public function getFilterBuilder(): FilterBuilder
     {
         if (null === $this->filterBuilder) {
             $this->filterBuilder = new FilterBuilder();
@@ -129,12 +129,12 @@ trait MediaControllerTrait
         return $this->requestStack;
     }
 
-    public function setTemplateRegistry(TemplateRegistryInterface $globalTemplateRegistry)
+    public function setTemplateRegistry(TemplateRegistryInterface $globalTemplateRegistry): void
     {
         $this->globalTemplateRegistry = $globalTemplateRegistry;
     }
 
-    protected function getPager(Request $request, Folder $folder)
+    protected function getPager(Request $request, Folder $folder): \Pagerfanta\Pagerfanta
     {
         $queryBuilder = $this
             ->doctrine
@@ -208,7 +208,7 @@ trait MediaControllerTrait
         return $this->globalTemplateRegistry->getTemplate('layout');
     }
 
-    protected function buildFilters()
+    protected function buildFilters(): void
     {
         $this->addFilter('name', new ORM\StringFilterType('bt.name'), 'hg_media.adminlist.configurator.filter.name');
         $this->addFilter('contentType', new ORM\StringFilterType('contentType'), 'hg_media.adminlist.configurator.filter.type');

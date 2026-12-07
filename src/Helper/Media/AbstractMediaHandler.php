@@ -22,12 +22,12 @@ abstract class AbstractMediaHandler
     /**
      * @return int
      */
-    public function getPriority()
+    public function getPriority(): int
     {
         return $this->priority;
     }
 
-    public function setHgabkaUtils(HgabkaUtils $utils)
+    public function setHgabkaUtils(HgabkaUtils $utils): void
     {
         $this->hgabkaUtils = $utils;
     }
@@ -37,7 +37,7 @@ abstract class AbstractMediaHandler
      *
      * @return array
      */
-    public function getFormTypeOptions()
+    public function getFormTypeOptions(): array
     {
         return [];
     }
@@ -45,44 +45,44 @@ abstract class AbstractMediaHandler
     /**
      * @return string
      */
-    abstract public function getName();
+    abstract public function getName(): string;
 
     /**
      * @return string
      */
-    abstract public function getType();
+    abstract public function getType(): string;
 
     /**
      * @return string
      */
-    abstract public function getFormType();
+    abstract public function getFormType(): string;
 
     /**
      * @param mixed $media
      */
-    abstract public function canHandle($media);
+    abstract public function canHandle($media): bool;
 
     /**
      * @return mixed
      */
-    abstract public function getFormHelper(Media $media);
+    abstract public function getFormHelper(Media $media): object;
 
-    abstract public function prepareMedia(Media $media);
+    abstract public function prepareMedia(Media $media): void;
 
-    abstract public function saveMedia(Media $media);
+    abstract public function saveMedia(Media $media): void;
 
-    abstract public function updateMedia(Media $media);
+    abstract public function updateMedia(Media $media): void;
 
-    abstract public function removeMedia(Media $media);
+    abstract public function removeMedia(Media $media): void;
 
     /**
      * @param mixed $data
      *
-     * @return Media
+     * @return Media|null
      */
-    abstract public function createNew($data);
+    abstract public function createNew($data): ?Media;
 
-    public function getShowTemplate(Media $media)
+    public function getShowTemplate(Media $media): string
     {
         return '@HgabkaMedia/Media/show.html.twig';
     }
@@ -91,9 +91,9 @@ abstract class AbstractMediaHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      *
-     * @return string
+     * @return string|null
      */
-    public function getImageUrl(Media $media, $basepath)
+    public function getImageUrl(Media $media, $basepath): ?string
     {
         return null;
     }
@@ -101,5 +101,5 @@ abstract class AbstractMediaHandler
     /**
      * @return array
      */
-    abstract public function getAddFolderActions();
+    abstract public function getAddFolderActions(): array;
 }

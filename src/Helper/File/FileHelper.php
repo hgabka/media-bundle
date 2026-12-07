@@ -50,7 +50,7 @@ class FileHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
     public function getName(): ?string
     {
@@ -66,7 +66,7 @@ class FileHelper
     }
 
     /**
-     * @return Folder
+     * @return Folder|null
      */
     public function getFolder(): ?\Hgabka\MediaBundle\Entity\Folder
     {
@@ -79,7 +79,7 @@ class FileHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
     public function getCopyright(): ?string
     {
@@ -95,7 +95,7 @@ class FileHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
     public function getDescription(): ?string
     {
@@ -137,9 +137,9 @@ class FileHelper
     }
 
     /**
-     * @return UploadedFile
+     * @return File|null
      */
-    public function getFile()
+    public function getFile(): ?File
     {
         return $this->file;
     }
@@ -194,7 +194,7 @@ class FileHelper
     /**
      * @return Media
      */
-    public function getMedia()
+    public function getMedia(): Media
     {
         return $this->media;
     }

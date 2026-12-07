@@ -59,7 +59,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return mixed
      */
-    public function getSoundcloudApiKey()
+    public function getSoundcloudApiKey(): ?string
     {
         return $this->soundcloudApiKey;
     }
@@ -116,25 +116,25 @@ class RemoteAudioHandler extends AbstractMediaHandler
         }
     }
 
-    public function saveMedia(Media $media)
+    public function saveMedia(Media $media): void
     {
     }
 
-    public function removeMedia(Media $media)
-    {
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function updateMedia(Media $media)
+    public function removeMedia(Media $media): void
     {
     }
 
     /**
      * {@inheritdoc}
      */
-    public function createNew($data): null
+    public function updateMedia(Media $media): void
+    {
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function createNew($data): ?Media
     {
         return null;
     }
@@ -151,9 +151,9 @@ class RemoteAudioHandler extends AbstractMediaHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      *
-     * @return string
+     * @return string|null
      */
-    public function getImageUrl(Media $media, $basepath)
+    public function getImageUrl(Media $media, $basepath): ?string
     {
         $helper = new RemoteAudioHelper($media);
 

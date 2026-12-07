@@ -74,12 +74,12 @@ class FileHandler extends AbstractMediaHandler
         $this->mimeTypeGuesser = $mimeTypeGuesser;
     }
 
-    public function setFolderDepth(int $depth)
+    public function setFolderDepth(int $depth): void
     {
         $this->folderDepth = $depth;
     }
 
-    public function setUrlGenerator(UrlGeneratorInterface $urlGenerator)
+    public function setUrlGenerator(UrlGeneratorInterface $urlGenerator): static
     {
         $this->urlGenerator = $urlGenerator;
 
@@ -89,7 +89,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * Inject the blacklisted.
      */
-    public function setBlacklistedExtensions(array $blacklistedExtensions)
+    public function setBlacklistedExtensions(array $blacklistedExtensions): void
     {
         $this->blacklistedExtensions = $blacklistedExtensions;
     }
@@ -99,7 +99,7 @@ class FileHandler extends AbstractMediaHandler
      *
      * @param string $mediaPath
      */
-    public function setMediaPath($mediaPath)
+    public function setMediaPath($mediaPath): void
     {
         $this->mediaPath = $mediaPath;
     }
@@ -109,17 +109,17 @@ class FileHandler extends AbstractMediaHandler
      *
      * @param string $mediaPath
      */
-    public function setProtectedMediaPath($mediaPath)
+    public function setProtectedMediaPath($mediaPath): void
     {
         $this->protectedMediaPath = $mediaPath;
     }
 
-    public function setProtectedFileSystem(Filesystem $fileSystem)
+    public function setProtectedFileSystem(Filesystem $fileSystem): void
     {
         $this->protectedFileSystem = $fileSystem;
     }
 
-    public function setFileSystem(Filesystem $fileSystem)
+    public function setFileSystem(Filesystem $fileSystem): void
     {
         $this->fileSystem = $fileSystem;
     }
@@ -127,7 +127,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return 'File Handler';
     }
@@ -135,7 +135,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return self::TYPE;
     }
@@ -143,7 +143,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getFormType()
+    public function getFormType(): string
     {
         return FileType::class;
     }
@@ -153,7 +153,7 @@ class FileHandler extends AbstractMediaHandler
      *
      * @return bool
      */
-    public function canHandle($object)
+    public function canHandle($object): bool
     {
         if ($object instanceof File ||
             ($object instanceof Media &&
@@ -168,7 +168,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return FileHelper
      */
-    public function getFormHelper(Media $media)
+    public function getFormHelper(Media $media): FileHelper
     {
         return new FileHelper($media, $this->mediaPath);
     }
@@ -176,7 +176,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @throws \RuntimeException when the file does not exist
      */
-    public function prepareMedia(Media $media)
+    public function prepareMedia(Media $media): void
     {
         if (null === $media->getUuid()) {
             $uuid = uniqid();
@@ -221,7 +221,7 @@ class FileHandler extends AbstractMediaHandler
         $media->setLocation('local');
     }
 
-    public function removeMedia(Media $media)
+    public function removeMedia(Media $media): void
     {
         $adapter = $this->getFileSystemForMedia($media)->getAdapter();
 
@@ -248,12 +248,12 @@ class FileHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function updateMedia(Media $media)
+    public function updateMedia(Media $media): void
     {
         $this->saveMedia($media);
     }
 
-    public function saveMedia(Media $media)
+    public function saveMedia(Media $media): void
     {
         if (!$media->getContent() instanceof File) {
             return;
@@ -266,17 +266,17 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return \Gaufrette\File
      */
-    public function getOriginalFile(Media $media)
+    public function getOriginalFile(Media $media): \Gaufrette\File
     {
         return $this->getFileSystemForMedia($media)->get($this->getFilePath($media), true);
     }
 
-    public function getProtectedOriginalFile(Media $media, bool $create = false)
+    public function getProtectedOriginalFile(Media $media, bool $create = false): \Gaufrette\File
     {
         return $this->protectedFileSystem->get($this->getFilePath($media), $create);
     }
 
-    public function getNonProtectedOriginalFile(Media $media, bool $create = false)
+    public function getNonProtectedOriginalFile(Media $media, bool $create = false): \Gaufrette\File
     {
         return $this->fileSystem->get($this->getFilePath($media), $create);
     }
@@ -321,9 +321,9 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @param mixed $data
      *
-     * @return Media
+     * @return Media|null
      */
-    public function createNew($data)
+    public function createNew($data): ?Media
     {
         if ($data instanceof File) {
             /** @var $data File */
@@ -349,7 +349,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function getShowTemplate(Media $media)
+    public function getShowTemplate(Media $media): string
     {
         return '@HgabkaMedia/Media/File/show.html.twig';
     }
@@ -357,7 +357,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return array
      */
-    public function getAddFolderActions()
+    public function getAddFolderActions(): array
     {
         return [
             self::TYPE => [
@@ -375,7 +375,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    protected function getFilePath(Media $media)
+    protected function getFilePath(Media $media): string
     {
         $filename = $media->getOriginalFilename();
         $filename = str_replace(['/', '\\', '%'], '', $filename);
@@ -412,7 +412,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    protected function getFileFolderPath(Media $media)
+    protected function getFileFolderPath(Media $media): string
     {
         return substr($this->getFilePath($media), 0, strrpos($this->getFilePath($media), $media->getOriginalFilename()));
     }

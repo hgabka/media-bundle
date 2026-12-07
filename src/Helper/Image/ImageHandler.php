@@ -27,7 +27,7 @@ class ImageHandler extends FileHandler
     /**
      * @return string
      */
-    public function getAviaryApiKey()
+    public function getAviaryApiKey(): string
     {
         return $this->aviaryApiKey;
     }
@@ -74,7 +74,7 @@ class ImageHandler extends FileHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      *
-     * @return string
+     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {
