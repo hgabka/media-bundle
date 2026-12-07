@@ -236,7 +236,7 @@ class Media implements TranslatableInterface
     public function setContent(mixed $content): self
     {
         $this->content = $content;
-        $this->setUpdatedAt(new \DateTime());
+        $this->setUpdatedAt(new \DateTimeImmutable());
 
         return $this;
     }
