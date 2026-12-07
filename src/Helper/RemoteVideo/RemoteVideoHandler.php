@@ -288,7 +288,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      *
      * @return bool
      */
-    private function endsWith($str, $sub): bool
+    private function endsWith(string $str, string $sub): bool
     {
         return substr($str, \strlen($str) - \strlen($sub)) === $sub;
     }

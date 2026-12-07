@@ -84,7 +84,7 @@ class MediaManager
      *
      * @return AbstractMediaHandler
      */
-    public function getHandlerForType($type): AbstractMediaHandler
+    public function getHandlerForType(string $type): AbstractMediaHandler
     {
         $bestHandler = $this->defaultHandler;
         foreach ($this->handlers as $handler) {
@@ -119,7 +119,7 @@ class MediaManager
      * @param Media $media The media
      * @param bool  $new   Is new
      */
-    public function saveMedia(Media $media, $new = false): void
+    public function saveMedia(Media $media, bool $new = false): void
     {
         $handler = $this->getHandler($media);
 

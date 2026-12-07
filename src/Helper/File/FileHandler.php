@@ -109,7 +109,7 @@ class FileHandler extends AbstractMediaHandler
      *
      * @param string $mediaPath
      */
-    public function setProtectedMediaPath($mediaPath): void
+    public function setProtectedMediaPath(?string $mediaPath): void
     {
         $this->protectedMediaPath = $mediaPath;
     }

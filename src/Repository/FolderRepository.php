@@ -81,7 +81,7 @@ class FolderRepository extends NestedTreeRepository
      *
      * @return array
      */
-    public function getAllFolders($limit = null): mixed
+    public function getAllFolders(?int $limit = null): mixed
     {
         $qb = $this->createQueryBuilder('folder')
             ->select('folder')
@@ -102,7 +102,7 @@ class FolderRepository extends NestedTreeRepository
      *
      * @return object
      */
-    public function getFolder($folderId): Folder
+    public function getFolder(int $folderId): Folder
     {
         $folder = $this->find($folderId);
         if (!$folder) {

@@ -34,7 +34,7 @@ class PdfHandler extends FileHandler
     /**
      * @param string $webPath
      */
-    public function setWebPath($webPath): void
+    public function setWebPath(?string $webPath): void
     {
         $this->webPath = $webPath;
     }

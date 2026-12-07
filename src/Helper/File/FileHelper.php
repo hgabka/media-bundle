@@ -60,7 +60,7 @@ class FileHelper
     /**
      * @param string $name
      */
-    public function setName($name): void
+    public function setName(?string $name): void
     {
         $this->media->setName($name);
     }
@@ -89,7 +89,7 @@ class FileHelper
     /**
      * @param string $copyright
      */
-    public function setCopyright($copyright): void
+    public function setCopyright(?string $copyright): void
     {
         $this->media->setCopyright($copyright);
     }
@@ -105,7 +105,7 @@ class FileHelper
     /**
      * @param string $description
      */
-    public function setDescription($description): void
+    public function setDescription(?string $description): void
     {
         $this->media->setDescription($description);
     }
@@ -131,7 +131,7 @@ class FileHelper
     /**
      * @param string $name
      */
-    public function setOriginalFilename($name): void
+    public function setOriginalFilename(?string $name): void
     {
         $this->media->setOriginalFilename($name);
     }
@@ -161,7 +161,7 @@ class FileHelper
      *
      * @throws \Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException
      */
-    public function getMediaFromUrl($mediaUrl): void
+    public function getMediaFromUrl(string $mediaUrl): void
     {
         $path = tempnam(sys_get_temp_dir(), 'kuma_');
         $saveFile = fopen($path, 'w');

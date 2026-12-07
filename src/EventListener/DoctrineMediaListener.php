@@ -113,7 +113,7 @@ class DoctrineMediaListener
      * @param object $entity The entity
      * @param bool   $new    Is new
      */
-    private function saveMedia($entity, $new = false): void
+    private function saveMedia($entity, bool $new = false): void
     {
         if (!$entity instanceof Media) {
             return;
