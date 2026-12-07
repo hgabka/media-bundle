@@ -20,6 +20,8 @@ use Hgabka\MediaBundle\Entity\Media;
  * @method FolderRepository persistAsNextSiblingOf(object $node, object $sibling)
  * @method FolderRepository persistAsPrevSibling(object $node)
  * @method FolderRepository persistAsPrevSiblingOf(object $node, object $sibling)
+ *
+ * @extends NestedTreeRepository<Folder>
  */
 class FolderRepository extends NestedTreeRepository
 {
