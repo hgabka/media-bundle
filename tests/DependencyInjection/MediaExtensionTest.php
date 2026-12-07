@@ -53,15 +53,15 @@ class MediaExtensionTest extends TestCase
         $this->assertTrue($container->hasDefinition('hgabka_media.media_handlers.image'));
     }
 
-    public function testPdfPreviewServicesAreOptional(): void
+    public function testTheRemovedPdfPreviewOptionDoesNothing(): void
     {
         $off = $this->container();
         (new HgabkaMediaExtension())->load([[]], $off);
         $on = $this->container();
         (new HgabkaMediaExtension())->load([['enable_pdf_preview' => true]], $on);
 
-        $this->assertFalse($off->hasDefinition('hgabka_media.pdf_transformer'));
-        $this->assertGreaterThan(count($off->getDefinitions()), count($on->getDefinitions()));
+        $this->assertFalse($on->hasDefinition('hgabka_media.pdf_transformer'));
+        $this->assertCount(count($off->getDefinitions()), $on->getDefinitions());
     }
 
     public function testPrependRegistersTwigGlobalsAndImagineFilters(): void
