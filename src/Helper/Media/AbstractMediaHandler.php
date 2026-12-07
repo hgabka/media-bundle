@@ -78,7 +78,7 @@ abstract class AbstractMediaHandler
     /**
      * @param mixed $data
      *
-     * @return Media
+     * @return Media|null
      */
     abstract public function createNew($data): ?Media;
 
@@ -91,7 +91,7 @@ abstract class AbstractMediaHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      *
-     * @return string
+     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {

@@ -321,7 +321,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @param mixed $data
      *
-     * @return Media
+     * @return Media|null
      */
     public function createNew($data): ?Media
     {

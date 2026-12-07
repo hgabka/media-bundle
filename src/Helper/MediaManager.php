@@ -139,7 +139,7 @@ class MediaManager
     /**
      * @param mixed $data
      *
-     * @return Media
+     * @return Media|null
      */
     public function createNew($data): ?Media
     {

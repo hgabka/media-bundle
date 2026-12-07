@@ -20,9 +20,9 @@ abstract class AbstractRemoteHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getName(): string
+    public function getName(): ?string
     {
         return $this->media->getName();
     }
@@ -36,9 +36,9 @@ abstract class AbstractRemoteHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getCopyright(): string
+    public function getCopyright(): ?string
     {
         return $this->media->getCopyright();
     }
@@ -52,9 +52,9 @@ abstract class AbstractRemoteHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getDescription(): string
+    public function getDescription(): ?string
     {
         return $this->media->getDescription();
     }
@@ -76,7 +76,7 @@ abstract class AbstractRemoteHelper
     }
 
     /**
-     * @return string
+     * @return string|null
      */
     public function getCode(): ?string
     {
@@ -144,9 +144,9 @@ abstract class AbstractRemoteHelper
     }
 
     /**
-     * @return Folder
+     * @return Folder|null
      */
-    public function getFolder(): Folder
+    public function getFolder(): ?Folder
     {
         return $this->media->getFolder();
     }

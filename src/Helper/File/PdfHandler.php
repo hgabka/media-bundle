@@ -84,9 +84,9 @@ class PdfHandler extends FileHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      *
-     * @return string
+     * @return string|null
      */
-    public function getImageUrl(Media $media, $basepath): string
+    public function getImageUrl(Media $media, $basepath): ?string
     {
         $filename = $this->pdfTransformer->getPreviewFilename($basepath . $media->getUrl());
         if (!file_exists($this->webPath . $filename)) {

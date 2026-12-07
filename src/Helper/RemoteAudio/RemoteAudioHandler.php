@@ -151,9 +151,9 @@ class RemoteAudioHandler extends AbstractMediaHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      *
-     * @return string
+     * @return string|null
      */
-    public function getImageUrl(Media $media, $basepath): string
+    public function getImageUrl(Media $media, $basepath): ?string
     {
         $helper = new RemoteAudioHelper($media);
 

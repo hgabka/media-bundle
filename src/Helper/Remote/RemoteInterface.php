@@ -41,7 +41,7 @@ interface RemoteInterface
     public function setDescription($description);
 
     /**
-     * @return string
+     * @return string|null
      */
     public function getCode(): ?string;
 
