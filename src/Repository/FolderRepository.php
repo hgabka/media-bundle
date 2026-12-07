@@ -250,8 +250,8 @@ class FolderRepository extends NestedTreeRepository
             $this
                 ->createQueryBuilder('f')
                 ->leftJoin('f.translations', 'ft')
-                ->orderBy('f.parent', 'ASC')
-                ->addOrderBy('ft.name', 'ASC')
+                ->orderBy('f.parent', \SortDirection::Ascending)
+                ->addOrderBy('ft.name', \SortDirection::Ascending)
                 ->where('f.deleted = false')
                 ->getQuery()
                 ->getResult()

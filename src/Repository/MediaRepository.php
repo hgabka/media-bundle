@@ -63,7 +63,7 @@ class MediaRepository extends EntityRepository
                 ->setParameter('folder', $folder)
         ;
         if (null !== $orderByField) {
-            $qb->orderBy('m.' . $orderByField, $orderDirection);
+            $qb->orderBy('m.' . $orderByField, 'DESC' === strtoupper((string) $orderDirection) ? \SortDirection::Descending : \SortDirection::Ascending);
         }
 
         if (!$includeDeleted) {
