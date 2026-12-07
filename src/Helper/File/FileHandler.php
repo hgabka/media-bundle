@@ -21,30 +21,13 @@ class FileHandler extends AbstractMediaHandler
      */
     public const TYPE = 'file';
 
-    /**
-     * @var string
-     */
-    public $mediaPath;
+    public ?string $mediaPath = null;
 
-    /**
-     * @var string
-     */
-    public $protectedMediaPath;
+    public ?string $protectedMediaPath = null;
 
-    /**
-     * @var Filesystem
-     */
-    public $fileSystem;
+    public ?Filesystem $fileSystem = null;
 
-    /**
-     * @var Filesystem
-     */
-    public $protectedFileSystem;
-
-    /**
-     * @var MimeTypeGuesserInterface
-     */
-    public $mimeTypeGuesser;
+    public ?Filesystem $protectedFileSystem = null;
 
     /**
      * @var ExtensionGuesserInterface
@@ -55,23 +38,19 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * Files with a blacklisted extension will be converted to txt.
-     *
-     * @var array
      */
-    protected $blacklistedExtensions = [];
+    protected array $blacklistedExtensions = [];
 
-    /** @var int */
-    protected $folderDepth;
+    protected ?int $folderDepth = null;
 
     /**
      * Constructor.
      *
      * @param int $priority
      */
-    public function __construct($priority, MimeTypes $mimeTypeGuesser)
+    public function __construct($priority, public MimeTypes $mimeTypeGuesser)
     {
         parent::__construct($priority);
-        $this->mimeTypeGuesser = $mimeTypeGuesser;
     }
 
     public function setFolderDepth(int $depth): void

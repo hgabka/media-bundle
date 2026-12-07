@@ -15,27 +15,16 @@ use Symfony\Component\Form\Exception\UnexpectedTypeException;
  */
 class IdToMediaTransformer implements DataTransformerInterface
 {
-    /**
-     * @var EntityManagerInterface
-     */
-    private $objectManager;
-
-    /**
-     * @var CurrentValueContainer
-     */
-    private $currentValueContainer;
-
-    private $protected = false;
+    private bool $protected = false;
 
     /**
      * @param ObjectManager         $objectManager         The object manager
      * @param CurrentValueContainer $currentValueContainer The current value container
      */
-    public function __construct(EntityManagerInterface $objectManager, CurrentValueContainer $currentValueContainer)
-    {
-        $this->objectManager = $objectManager;
-        $this->currentValueContainer = $currentValueContainer;
-    }
+    public function __construct(
+        private EntityManagerInterface $objectManager,
+        private CurrentValueContainer $currentValueContainer,
+    ) {}
 
     /**
      * @param Media $entity The value in the original representation

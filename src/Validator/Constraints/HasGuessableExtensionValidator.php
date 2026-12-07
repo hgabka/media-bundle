@@ -15,10 +15,7 @@ use Symfony\Component\Validator\Exception\ConstraintDefinitionException;
  */
 class HasGuessableExtensionValidator extends ConstraintValidator
 {
-    /**
-     * @var MimeTypes
-     */
-    private $mimeTypes;
+    private ?MimeTypes $mimeTypes = null;
 
     /**
      * @throws ConstraintDefinitionException

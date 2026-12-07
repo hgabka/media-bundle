@@ -10,10 +10,7 @@ use Hgabka\NodeBundle\Entity\QueuedNodeTranslationAction;
  */
 class MappingListener
 {
-    /**
-     * @var string
-     */
-    private $className;
+    private ?string $className = null;
 
     /**
      * Constructor.

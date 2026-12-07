@@ -19,10 +19,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      * @var string
      */
     public const TYPE = 'video';
-    /**
-     * @var array
-     */
-    protected $configuration = [];
+    protected array $configuration = [];
 
     /**
      * Constructor. Takes the configuration of the RemoveVideoHandler.

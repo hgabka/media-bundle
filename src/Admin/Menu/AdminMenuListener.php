@@ -20,20 +20,11 @@ class AdminMenuListener
         'video' => 'fa fa-film',
         'media' => 'fa fa-folder-o',
     ];
-    /** @var MediaAdmin */
-    protected $mediaAdmin;
-
-    /** @var ManagerRegistry */
-    protected $doctrine;
 
     /**
      * AdminMenuListener constructor.
      */
-    public function __construct(MediaAdmin $mediaAdmin, Registry $doctrine)
-    {
-        $this->mediaAdmin = $mediaAdmin;
-        $this->doctrine = $doctrine;
-    }
+    public function __construct(protected MediaAdmin $mediaAdmin, protected Registry $doctrine) {}
 
     public function addMenuItems(ConfigureMenuEvent $event): void
     {

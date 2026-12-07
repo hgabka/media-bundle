@@ -27,17 +27,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 trait MediaControllerTrait
 {
-    /** @var FilterBuilder */
-    protected $filterBuilder;
+    protected ?FilterBuilder $filterBuilder = null;
 
     /** @var MediaAdmin */
     protected $admin;
 
-    /** @var MediaManager */
-    protected $manager;
+    protected ?MediaManager $manager = null;
 
-    /** @var HgabkaUtils */
-    protected $utils;
+    protected ?HgabkaUtils $utils = null;
 
     /** @var FolderManager */
     protected $folderManager;
@@ -45,14 +42,11 @@ trait MediaControllerTrait
     /** @var TranslatorInterface */
     protected $translator;
 
-    /** @var RequestStack */
-    protected $requestStack;
+    protected ?RequestStack $requestStack = null;
 
-    /** @var ManagerRegistry */
-    protected $doctrine;
+    protected ?ManagerRegistry $doctrine = null;
 
-    /** @var TemplateRegistryInterface */
-    private $globalTemplateRegistry;
+    private ?TemplateRegistryInterface $globalTemplateRegistry = null;
 
     /**
      * MediaControllerTrait constructor.

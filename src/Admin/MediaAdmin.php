@@ -7,8 +7,7 @@ use Sonata\AdminBundle\Admin\AbstractAdmin;
 
 class MediaAdmin extends AbstractAdmin
 {
-    /** @var MediaManager */
-    private $manager;
+    private ?MediaManager $manager = null;
 
     public function setManager(MediaManager $manager): void
     {

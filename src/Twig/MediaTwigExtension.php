@@ -13,21 +13,14 @@ use Twig\TwigFunction;
 
 class MediaTwigExtension extends AbstractExtension implements GlobalsInterface
 {
-    protected MediaManager $mediaManager;
-
-    protected EntityManagerInterface $doctrine;
-
-    protected FolderManager $folderManager;
-
     /**
      * MediaTwigExtension constructor.
      */
-    public function __construct(MediaManager $mediaManager, EntityManagerInterface $doctrine, FolderManager $folderManager)
-    {
-        $this->mediaManager = $mediaManager;
-        $this->doctrine = $doctrine;
-        $this->folderManager = $folderManager;
-    }
+    public function __construct(
+        protected MediaManager $mediaManager,
+        protected EntityManagerInterface $doctrine,
+        protected FolderManager $folderManager,
+    ) {}
 
     public function getGlobals(): array
     {

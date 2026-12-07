@@ -15,10 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class MediaMenuAdaptor implements MenuAdaptorInterface
 {
-    /**
-     * @var FolderRepository
-     */
-    private $repo;
+    private ?FolderRepository $repo = null;
 
     /**
      * @param FolderRepository $repo

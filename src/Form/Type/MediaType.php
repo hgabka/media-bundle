@@ -17,15 +17,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class MediaType extends AbstractType
 {
-    /**
-     * @var MediaManager
-     */
-    protected $mediaManager;
+    protected ?MediaManager $mediaManager = null;
 
-    /**
-     * @var EntityManagerInterface
-     */
-    protected $objectManager;
+protected ?ObjectManager $objectManager = null;
 
     /**
      * @param MediaManager  $mediaManager  The media manager

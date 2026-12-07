@@ -20,18 +20,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class MediaMultiType extends AbstractType
 {
-    /**
-     * @var MediaManager
-     */
-    protected $mediaManager;
+    protected ?MediaManager $mediaManager = null;
 
-    /**
-     * @var EntityManagerInterface
-     */
-    protected $objectManager;
+protected ?ObjectManager $objectManager = null;
 
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
+    protected ?HgabkaUtils $hgabkaUtils = null;
 
     /**
      * @param MediaManager  $mediaManager  The media manager
