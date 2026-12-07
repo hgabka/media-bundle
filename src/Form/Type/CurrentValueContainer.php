@@ -23,7 +23,7 @@ class CurrentValueContainer
     /**
      * @param object $currentValue
      */
-    public function setCurrentValue($currentValue)
+    public function setCurrentValue($currentValue): void
     {
         $this->currentValue = $currentValue;
     }

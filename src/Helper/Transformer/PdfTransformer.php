@@ -45,7 +45,7 @@ class PdfTransformer implements PreviewTransformerInterface
      *
      * @return string
      */
-    public function getPreviewFilename($absolutePath)
+    public function getPreviewFilename($absolutePath): string
     {
         return $absolutePath . '.jpg';
     }

@@ -52,7 +52,7 @@ class FileHelper
     /**
      * @return string
      */
-    public function getName()
+    public function getName(): ?string
     {
         return $this->media->getName();
     }
@@ -60,7 +60,7 @@ class FileHelper
     /**
      * @param string $name
      */
-    public function setName($name)
+    public function setName($name): void
     {
         $this->media->setName($name);
     }
@@ -68,12 +68,12 @@ class FileHelper
     /**
      * @return Folder
      */
-    public function getFolder()
+    public function getFolder(): ?\Hgabka\MediaBundle\Entity\Folder
     {
         return $this->media->getFolder();
     }
 
-    public function setFolder(Folder $folder)
+    public function setFolder(Folder $folder): void
     {
         $this->media->setFolder($folder);
     }
@@ -81,7 +81,7 @@ class FileHelper
     /**
      * @return string
      */
-    public function getCopyright()
+    public function getCopyright(): ?string
     {
         return $this->media->getCopyright();
     }
@@ -89,7 +89,7 @@ class FileHelper
     /**
      * @param string $copyright
      */
-    public function setCopyright($copyright)
+    public function setCopyright($copyright): void
     {
         $this->media->setCopyright($copyright);
     }
@@ -97,7 +97,7 @@ class FileHelper
     /**
      * @return string
      */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->media->getDescription();
     }
@@ -105,7 +105,7 @@ class FileHelper
     /**
      * @param string $description
      */
-    public function setDescription($description)
+    public function setDescription($description): void
     {
         $this->media->setDescription($description);
     }
@@ -118,12 +118,12 @@ class FileHelper
     /**
      * @param string $description
      */
-    public function setProtected(?bool $protected)
+    public function setProtected(?bool $protected): void
     {
         $this->media->setProtected($protected);
     }
 
-    public function getOriginalFilename()
+    public function getOriginalFilename(): ?string
     {
         return $this->media->getOriginalFilename();
     }
@@ -131,7 +131,7 @@ class FileHelper
     /**
      * @param string $name
      */
-    public function setOriginalFilename($name)
+    public function setOriginalFilename($name): void
     {
         $this->media->setOriginalFilename($name);
     }
@@ -144,7 +144,7 @@ class FileHelper
         return $this->file;
     }
 
-    public function setFile(File $file)
+    public function setFile(File $file): void
     {
         $this->file = $file;
         if ('' !== $file->getPathname()) {
@@ -161,7 +161,7 @@ class FileHelper
      *
      * @throws \Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException
      */
-    public function getMediaFromUrl($mediaUrl)
+    public function getMediaFromUrl($mediaUrl): void
     {
         $path = tempnam(sys_get_temp_dir(), 'kuma_');
         $saveFile = fopen($path, 'w');

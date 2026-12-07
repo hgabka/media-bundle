@@ -38,7 +38,7 @@ class MediaManager
      *
      * @return MediaManager
      */
-    public function addHandler(AbstractMediaHandler $handler)
+    public function addHandler(AbstractMediaHandler $handler): static
     {
         $handler->setHgabkaUtils($this->utils);
         $this->handlers[$handler->getName()] = $handler;
@@ -51,7 +51,7 @@ class MediaManager
      *
      * @return MediaManager
      */
-    public function setDefaultHandler(AbstractMediaHandler $handler)
+    public function setDefaultHandler(AbstractMediaHandler $handler): static
     {
         $this->defaultHandler = $handler;
 
@@ -107,7 +107,7 @@ class MediaManager
     /**
      * @return MediaManager
      */
-    public function prepareMedia(Media $media)
+    public function prepareMedia(Media $media): static
     {
         $handler = $this->getHandler($media);
         $handler->prepareMedia($media);
@@ -119,7 +119,7 @@ class MediaManager
      * @param Media $media The media
      * @param bool  $new   Is new
      */
-    public function saveMedia(Media $media, $new = false)
+    public function saveMedia(Media $media, $new = false): void
     {
         $handler = $this->getHandler($media);
 
@@ -130,7 +130,7 @@ class MediaManager
         }
     }
 
-    public function removeMedia(Media $media)
+    public function removeMedia(Media $media): void
     {
         $handler = $this->getHandler($media);
         $handler->removeMedia($media);
@@ -156,7 +156,7 @@ class MediaManager
     /**
      * @return array
      */
-    public function getFolderAddActions()
+    public function getFolderAddActions(): array
     {
         $result = [];
         foreach ($this->handlers as $handler) {
@@ -180,7 +180,7 @@ class MediaManager
         return $file ? $file->getContent() : null;
     }
 
-    public function convertToProtected(Media $media)
+    public function convertToProtected(Media $media): void
     {
         $handler = $this->getHandler($media);
 
@@ -189,7 +189,7 @@ class MediaManager
         }
     }
 
-    public function convertToNonProtected(Media $media)
+    public function convertToNonProtected(Media $media): void
     {
         $handler = $this->getHandler($media);
 

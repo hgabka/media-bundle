@@ -59,7 +59,7 @@ class HasGuessableExtensionValidator extends ConstraintValidator
         }
     }
 
-    public function setGuesser(MimeTypes $mimeTypes)
+    public function setGuesser(MimeTypes $mimeTypes): void
     {
         $this->mimeTypes = $mimeTypes;
     }

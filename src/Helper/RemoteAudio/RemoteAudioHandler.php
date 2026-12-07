@@ -35,7 +35,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return 'Remote Audio Handler';
     }
@@ -43,7 +43,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return self::TYPE;
     }
@@ -51,7 +51,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return string
      */
-    public function getFormType()
+    public function getFormType(): string
     {
         return RemoteAudioType::class;
     }
@@ -69,7 +69,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
      *
      * @return bool
      */
-    public function canHandle($object)
+    public function canHandle($object): bool
     {
         if (
             (\is_string($object)) ||
@@ -84,7 +84,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return RemoteAudioHelper
      */
-    public function getFormHelper(Media $media)
+    public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteAudio\RemoteAudioHelper
     {
         return new RemoteAudioHelper($media);
     }
@@ -92,7 +92,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @throws \RuntimeException when the file does not exist
      */
-    public function prepareMedia(Media $media)
+    public function prepareMedia(Media $media): void
     {
         if (null === $media->getUuid()) {
             $uuid = uniqid();
@@ -134,7 +134,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function createNew($data)
+    public function createNew($data): null
     {
         return null;
     }
@@ -142,7 +142,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function getShowTemplate(Media $media)
+    public function getShowTemplate(Media $media): string
     {
         return '@HgabkaMedia/Media/RemoteAudio/show.html.twig';
     }
@@ -163,7 +163,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return array
      */
-    public function getAddFolderActions()
+    public function getAddFolderActions(): array
     {
         return [
             self::TYPE => [

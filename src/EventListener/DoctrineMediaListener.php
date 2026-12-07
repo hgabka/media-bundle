@@ -32,12 +32,12 @@ class DoctrineMediaListener
         $this->mediaManager = $mediaManager;
     }
 
-    public function prePersist(PrePersistEventArgs $eventArgs)
+    public function prePersist(PrePersistEventArgs $eventArgs): void
     {
         $this->prepareMedia($eventArgs->getObject());
     }
 
-    public function preUpdate(PreUpdateEventArgs $eventArgs)
+    public function preUpdate(PreUpdateEventArgs $eventArgs): void
     {
         $entity = $eventArgs->getObject();
         if ($this->prepareMedia($entity)) {
@@ -79,12 +79,12 @@ class DoctrineMediaListener
         }
     }
 
-    public function postPersist(PostPersistEventArgs $eventArgs)
+    public function postPersist(PostPersistEventArgs $eventArgs): void
     {
         $this->saveMedia($eventArgs->getObject(), true);
     }
 
-    public function postUpdate(PostUpdateEventArgs $eventArgs)
+    public function postUpdate(PostUpdateEventArgs $eventArgs): void
     {
         $this->saveMedia($eventArgs->getObject());
     }
@@ -98,7 +98,7 @@ class DoctrineMediaListener
      *
      * @return bool
      */
-    private function prepareMedia($entity)
+    private function prepareMedia($entity): bool
     {
         if (!$entity instanceof Media) {
             return false;
@@ -113,7 +113,7 @@ class DoctrineMediaListener
      * @param object $entity The entity
      * @param bool   $new    Is new
      */
-    private function saveMedia($entity, $new = false)
+    private function saveMedia($entity, $new = false): void
     {
         if (!$entity instanceof Media) {
             return;

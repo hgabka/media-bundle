@@ -37,7 +37,7 @@ class AdminMenuListener
         $this->doctrine = $doctrine;
     }
 
-    public function addMenuItems(ConfigureMenuEvent $event)
+    public function addMenuItems(ConfigureMenuEvent $event): void
     {
         if ($this->mediaAdmin->hasAccess('list')) {
             $menu = $event->getMenu();
