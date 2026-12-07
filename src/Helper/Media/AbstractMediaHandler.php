@@ -20,9 +20,9 @@ abstract class AbstractMediaHandler
     }
 
     /**
-     * @return int
+     * @return int|null
      */
-    public function getPriority(): int
+    public function getPriority(): ?int
     {
         return $this->priority;
     }

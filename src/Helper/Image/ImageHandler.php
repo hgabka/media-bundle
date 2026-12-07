@@ -25,9 +25,9 @@ class ImageHandler extends FileHandler
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getAviaryApiKey(): string
+    public function getAviaryApiKey(): ?string
     {
         return $this->aviaryApiKey;
     }
