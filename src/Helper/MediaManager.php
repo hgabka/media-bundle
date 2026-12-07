@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
 
+use const PATHINFO_EXTENSION;
+
 /**
  * MediaManager.
  */
@@ -247,7 +249,7 @@ class MediaManager
         if (null === $fileName) {
             $fileName = $media->getOriginalFilename();
         } elseif ($addOriginalExtension) {
-            $extension = pathinfo($media->getOriginalFilename(), \PATHINFO_EXTENSION);
+            $extension = pathinfo($media->getOriginalFilename(), PATHINFO_EXTENSION);
             $fileName .= ('.' . $extension);
         }
 

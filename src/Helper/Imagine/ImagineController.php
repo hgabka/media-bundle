@@ -6,6 +6,8 @@ use Liip\ImagineBundle\Controller\ImagineController as LiipImagineController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
+use const DIRECTORY_SEPARATOR;
+
 /**
  * Maps the path of a converted image (see CacheManager) back to the source image before the Liip controller runs.
  */
@@ -35,7 +37,7 @@ class ImagineController extends LiipImagineController
         }
 
         $info = pathinfo($path);
-        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . \DIRECTORY_SEPARATOR;
+        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . DIRECTORY_SEPARATOR;
 
         return $directory . $info['filename'] . '.' . $extension;
     }

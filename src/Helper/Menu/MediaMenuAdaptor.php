@@ -10,6 +10,8 @@ use Hgabka\UtilsBundle\Helper\Menu\MenuItem;
 use Hgabka\UtilsBundle\Helper\Menu\TopMenuItem;
 use Symfony\Component\HttpFoundation\Request;
 
+use function in_array;
+
 /**
  * The Media Menu Adaptor.
  */
@@ -58,7 +60,7 @@ class MediaMenuAdaptor implements MenuAdaptorInterface
 
                 if (null !== $currentFolder) {
                     $parentIds = $this->repo->getParentIds($currentFolder);
-                    if (\in_array($rootFolder->getId(), $parentIds, true)) {
+                    if (in_array($rootFolder->getId(), $parentIds, true)) {
                         $menuItem->setActive(true);
                     }
                 }

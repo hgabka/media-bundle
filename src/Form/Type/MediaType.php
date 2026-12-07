@@ -3,7 +3,6 @@
 namespace Hgabka\MediaBundle\Form\Type;
 
 use Doctrine\Persistence\ObjectManager;
-use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -19,7 +18,7 @@ class MediaType extends AbstractType
 {
     protected ?MediaManager $mediaManager = null;
 
-protected ?ObjectManager $objectManager = null;
+    protected ?ObjectManager $objectManager = null;
 
     /**
      * @param MediaManager  $mediaManager  The media manager
@@ -79,7 +78,7 @@ protected ?ObjectManager $objectManager = null;
                 'editor_filter' => 'media_list_thumbnail',
                 'editor_filter_retina' => 'media_list_thumbnail_retina',
                 'protected' => false,
-           ]
+            ]
         );
     }
 

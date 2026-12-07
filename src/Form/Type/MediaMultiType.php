@@ -5,7 +5,6 @@ namespace Hgabka\MediaBundle\Form\Type;
 namespace Hgabka\MediaBundle\Form\Type;
 
 use Doctrine\Persistence\ObjectManager;
-use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
@@ -22,13 +21,14 @@ class MediaMultiType extends AbstractType
 {
     protected ?MediaManager $mediaManager = null;
 
-protected ?ObjectManager $objectManager = null;
+    protected ?ObjectManager $objectManager = null;
 
     protected ?HgabkaUtils $hgabkaUtils = null;
 
     /**
      * @param MediaManager  $mediaManager  The media manager
      * @param ObjectManager $objectManager The media manager
+     * @param mixed         $utils
      */
     public function __construct($mediaManager, $objectManager, $utils)
     {

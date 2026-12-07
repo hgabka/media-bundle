@@ -41,7 +41,7 @@ class ImageHandler extends FileHandler
 
     public function canHandle($object): bool
     {
-        if (parent::canHandle($object) && ($object instanceof File || 0 === strpos($object->getContentType(), 'image'))) {
+        if (parent::canHandle($object) && ($object instanceof File || str_starts_with($object->getContentType(), 'image'))) {
             return true;
         }
 
@@ -83,7 +83,7 @@ class ImageHandler extends FileHandler
                 $media
                     ->setMetadataValue('original_width', $width)
                     ->setMetadataValue('original_height', $height);
-            }    
+            }
         }
     }
 }

@@ -6,14 +6,17 @@ use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
+use InvalidArgumentException;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
+use function is_object;
+
 class FileAndIdToMediaTransformer implements DataTransformerInterface
 {
     /** @var null|string */
-    protected $mediaName = null;
+    protected $mediaName;
 
     private ?MediaManager $mediaManager = null;
 
@@ -37,8 +40,8 @@ class FileAndIdToMediaTransformer implements DataTransformerInterface
     /**
      * @param Media $entity The value in the original representation
      *
-     * @throws UnexpectedTypeException   when the argument is not an object
-     * @throws \InvalidArgumentException when the parameter is a collection
+     * @throws UnexpectedTypeException  when the argument is not an object
+     * @throws InvalidArgumentException when the parameter is a collection
      *
      * @return mixed The value in the transformed representation
      */
@@ -49,11 +52,11 @@ class FileAndIdToMediaTransformer implements DataTransformerInterface
                 'id' => '',
             ];
         }
-        if (!\is_object($entity)) {
+        if (!is_object($entity)) {
             throw new UnexpectedTypeException($entity, 'object');
         }
         if ($entity instanceof Collection) {
-            throw new \InvalidArgumentException('Expected an object, but got a collection. Did you forget to pass "multiple=true" to an entity field?');
+            throw new InvalidArgumentException('Expected an object, but got a collection. Did you forget to pass "multiple=true" to an entity field?');
         }
         $this->currentValueContainer->setCurrentValue($entity);
 

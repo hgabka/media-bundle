@@ -5,6 +5,13 @@ namespace Hgabka\MediaBundle\Helper\Imagine;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager as LiipCacheManager;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+use function is_string;
+
+use const DIRECTORY_SEPARATOR;
+use const PATHINFO_EXTENSION;
+use const PHP_URL_PATH;
+use const PHP_URL_QUERY;
+
 /**
  * A filter with a "format" setting converts the image: the cached file gets the extension of the new format.
  * The URLs generated here carry that extension and the original one in the "originalExtension" query parameter,
@@ -37,12 +44,12 @@ class CacheManager extends LiipCacheManager
      */
     public function getBrowserPath($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
-        $originalExtension = pathinfo((string) parse_url($path, \PHP_URL_PATH), \PATHINFO_EXTENSION);
+        $originalExtension = pathinfo((string) parse_url($path, PHP_URL_PATH), PATHINFO_EXTENSION);
         $url = parent::getBrowserPath($path, $filter, $runtimeConfig, $resolver, $referenceType);
-        $newExtension = pathinfo((string) parse_url($url, \PHP_URL_PATH), \PATHINFO_EXTENSION);
+        $newExtension = pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION);
 
         if ('' !== $originalExtension && $originalExtension !== $newExtension) {
-            $query = parse_url($url, \PHP_URL_QUERY);
+            $query = parse_url($url, PHP_URL_QUERY);
             $url .= ($query ? '&' : '?') . 'originalExtension=' . $originalExtension;
         }
 
@@ -53,7 +60,7 @@ class CacheManager extends LiipCacheManager
     {
         $format = $this->filterConfig->get($filter)['format'] ?? null;
 
-        return \is_string($format) && '' !== $format ? $format : null;
+        return is_string($format) && '' !== $format ? $format : null;
     }
 
     private function changeFileExtension(string $path, ?string $format): string
@@ -63,7 +70,7 @@ class CacheManager extends LiipCacheManager
         }
 
         $info = pathinfo($path);
-        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . \DIRECTORY_SEPARATOR;
+        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . DIRECTORY_SEPARATOR;
 
         return $directory . $info['filename'] . '.' . $format;
     }

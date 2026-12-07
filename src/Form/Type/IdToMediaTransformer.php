@@ -3,12 +3,15 @@
 namespace Hgabka\MediaBundle\Form\Type;
 
 use Doctrine\Common\Collections\Collection;
-use Doctrine\Persistence\ObjectManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ObjectManager;
 use Hgabka\MediaBundle\Entity\Media;
+use InvalidArgumentException;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
+
+use function is_object;
 
 /**
  * IdToMediaTransformer.
@@ -24,13 +27,14 @@ class IdToMediaTransformer implements DataTransformerInterface
     public function __construct(
         private EntityManagerInterface $objectManager,
         private CurrentValueContainer $currentValueContainer,
-    ) {}
+    ) {
+    }
 
     /**
      * @param Media $entity The value in the original representation
      *
-     * @throws UnexpectedTypeException   when the argument is not an object
-     * @throws \InvalidArgumentException when the parameter is a collection
+     * @throws UnexpectedTypeException  when the argument is not an object
+     * @throws InvalidArgumentException when the parameter is a collection
      *
      * @return mixed The value in the transformed representation
      */
@@ -39,11 +43,11 @@ class IdToMediaTransformer implements DataTransformerInterface
         if (empty($entity)) {
             return '';
         }
-        if (!\is_object($entity)) {
+        if (!is_object($entity)) {
             throw new UnexpectedTypeException($entity, 'object');
         }
         if ($entity instanceof Collection) {
-            throw new \InvalidArgumentException('Expected an object, but got a collection. Did you forget to pass "multiple=true" to an entity field?');
+            throw new InvalidArgumentException('Expected an object, but got a collection. Did you forget to pass "multiple=true" to an entity field?');
         }
         $this->currentValueContainer->setCurrentValue($entity);
 

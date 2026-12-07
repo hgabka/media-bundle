@@ -20,7 +20,8 @@ class MediaTwigExtension extends AbstractExtension implements GlobalsInterface
         protected MediaManager $mediaManager,
         protected EntityManagerInterface $doctrine,
         protected FolderManager $folderManager,
-    ) {}
+    ) {
+    }
 
     public function getGlobals(): array
     {
@@ -74,6 +75,6 @@ class MediaTwigExtension extends AbstractExtension implements GlobalsInterface
 
     public function isSvg(Media $media): bool
     {
-        return in_array($media->getContentType(), ['image/svg+xml', 'image/svg']);
+        return in_array($media->getContentType(), ['image/svg+xml', 'image/svg'], true);
     }
 }

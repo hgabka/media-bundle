@@ -8,7 +8,9 @@ use Symfony\Bundle\SecurityBundle\Security;
 
 class FolderManager
 {
-    public function __construct(private FolderRepository $repository, private Security $security) {}
+    public function __construct(private FolderRepository $repository, private Security $security)
+    {
+    }
 
     public function getFolderHierarchy(Folder $rootFolder): array|string
     {

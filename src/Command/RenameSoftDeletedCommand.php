@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Exception;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\MediaManager;
@@ -11,6 +12,10 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+
+use function dirname;
+
+use const PATHINFO_EXTENSION;
 
 #[AsCommand(name: 'hgabka:media:rename-soft-deleted', description: 'Renames physical files for soft-deleted media', hidden: false)]
 class RenameSoftDeletedCommand extends Command
@@ -38,8 +43,8 @@ class RenameSoftDeletedCommand extends Command
                 $handler = $manager->getHandler($media);
                 if ($media->isDeleted() && 'local' === $media->getLocation() && $handler instanceof FileHandler) {
                     $oldFileUrl = $media->getUrl();
-                    $newFileName = ($original ? $media->getOriginalFilename() : uniqid() . '.' . pathinfo($oldFileUrl, \PATHINFO_EXTENSION));
-                    $newFileUrl = \dirname($oldFileUrl) . '/' . $newFileName;
+                    $newFileName = ($original ? $media->getOriginalFilename() : uniqid() . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION));
+                    $newFileUrl = dirname($oldFileUrl) . '/' . $newFileName;
                     $fileRenameQueue[] = [$oldFileUrl, $newFileUrl, $handler];
                     $media->setUrl($newFileUrl);
                     $em->persist($media);
@@ -48,7 +53,7 @@ class RenameSoftDeletedCommand extends Command
             }
             $em->flush();
             $em->commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $em->rollback();
             $output->writeln('An error occured while updating soft-deleted media : <error>' . $e->getMessage() . '</error>');
             $updates = 0;

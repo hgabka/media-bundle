@@ -21,7 +21,9 @@ class FolderType extends AbstractType
     /**
      * FolderType constructor.
      */
-    public function __construct(protected HgabkaUtils $utils, protected AuthorizationCheckerInterface $authChecker) {}
+    public function __construct(protected HgabkaUtils $utils, protected AuthorizationCheckerInterface $authChecker)
+    {
+    }
 
     /**
      * Builds the form.
@@ -73,7 +75,7 @@ class FolderType extends AbstractType
                     'choice_label' => 'optionLabel',
                     'label' => 'hg_media.folder.addsub.form.parent',
                     'required' => true,
-                    'query_builder' => function (FolderRepository $er) use ($folder) {
+                    'query_builder' => static function (FolderRepository $er) use ($folder) {
                         return $er->selectFolderQueryBuilder($folder);
                     },
                 ],
@@ -93,7 +95,7 @@ class FolderType extends AbstractType
             ;
         } else {
             $builder
-                ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) {
+                ->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) {
                     $folder = $event->getData();
                     $form = $event->getForm();
                     if ($folder->isInternal()) {

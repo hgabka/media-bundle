@@ -21,6 +21,7 @@ use SortDirection;
 class Folder implements TranslatableInterface
 {
     use TimestampableEntity;
+
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -154,7 +155,7 @@ class Folder implements TranslatableInterface
         }
 
         return $this->media->filter(
-            function (Media $entry) {
+            static function (Media $entry) {
                 if ($entry->isDeleted()) {
                     return false;
                 }
@@ -182,7 +183,7 @@ class Folder implements TranslatableInterface
         }
 
         return $this->children->filter(
-            function (self $entry) {
+            static function (self $entry) {
                 if ($entry->isDeleted()) {
                     return false;
                 }

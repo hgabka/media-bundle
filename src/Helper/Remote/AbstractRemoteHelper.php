@@ -11,7 +11,9 @@ use Hgabka\MediaBundle\Entity\Media;
  */
 abstract class AbstractRemoteHelper
 {
-    public function __construct(protected Media $media) {}
+    public function __construct(protected Media $media)
+    {
+    }
 
     public function getName(): ?string
     {

@@ -5,9 +5,13 @@ namespace Hgabka\MediaBundle\Repository;
 use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use Exception;
 use Gedmo\Tree\Entity\Repository\NestedTreeRepository;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
+use SortDirection;
+
+use function is_string;
 
 /**
  * FolderRepository.
@@ -28,7 +32,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * @param Folder $folder The folder
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function save(Folder $folder): void
     {
@@ -45,7 +49,7 @@ class FolderRepository extends NestedTreeRepository
             }
             $em->commit();
             $em->flush();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $em->rollback();
 
             throw $e;
@@ -160,7 +164,7 @@ class FolderRepository extends NestedTreeRepository
         $direct = false,
         $sortByField = null,
         $direction = 'ASC',
-        $includeNode = false
+        $includeNode = false,
     ): QueryBuilder {
         $qb = parent::childrenQueryBuilder($node, $direct, $sortByField, $direction, $includeNode);
         $qb->andWhere('node.deleted != true');
@@ -210,7 +214,7 @@ class FolderRepository extends NestedTreeRepository
         $node = null,
         $direct = false,
         $options = [],
-        $includeNode = false
+        $includeNode = false,
     ): QueryBuilder {
         $qb = parent::getNodesHierarchyQueryBuilder($node, $direct, $options, $includeNode);
         $qb->leftJoin($qb->getRootAliases()[0] . '.translations', 'ft');
@@ -250,8 +254,8 @@ class FolderRepository extends NestedTreeRepository
             $this
                 ->createQueryBuilder('f')
                 ->leftJoin('f.translations', 'ft')
-                ->orderBy('f.parent', \SortDirection::Ascending)
-                ->addOrderBy('ft.name', \SortDirection::Ascending)
+                ->orderBy('f.parent', SortDirection::Ascending)
+                ->addOrderBy('ft.name', SortDirection::Ascending)
                 ->where('f.deleted = false')
                 ->getQuery()
                 ->getResult()
@@ -301,7 +305,7 @@ class FolderRepository extends NestedTreeRepository
 
     public function selectParentFolderQueryBuilder(?Folder $parent = null, bool $includeParent = true): QueryBuilder
     {
-        if (\is_string($parent)) {
+        if (is_string($parent)) {
             $parentFolder = $this->findOneByInternalName($parent);
         } else {
             $parentFolder = $parent;

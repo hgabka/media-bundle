@@ -2,7 +2,16 @@
 
 namespace Hgabka\MediaBundle\Helper\File;
 
+use DOMDocument;
+use DOMXPath;
+use InvalidArgumentException;
 use Symfony\Component\Mime\MimeTypeGuesserInterface;
+
+use function sprintf;
+
+use const LIBXML_ERR_FATAL;
+use const LIBXML_ERR_NONE;
+use const LIBXML_NOERROR;
 
 /**
  * SVGMimeTypeGuesser.
@@ -19,23 +28,23 @@ class SVGMimeTypeGuesser implements MimeTypeGuesserInterface
     public function guessMimeType(string $path): ?string
     {
         if (!is_file($path)) {
-            throw new \InvalidArgumentException(\sprintf('The "%s" file does not exist.', $path));
+            throw new InvalidArgumentException(sprintf('The "%s" file does not exist.', $path));
         }
 
         if (!is_readable($path)) {
-            throw new \InvalidArgumentException(\sprintf('The "%s" file is not readable.', $path));
+            throw new InvalidArgumentException(sprintf('The "%s" file is not readable.', $path));
         }
 
         if (!$this->isGuesserSupported()) {
             return null;
         }
 
-        $dom = new \DOMDocument();
-        $xml = $dom->load($path, \LIBXML_NOERROR + \LIBXML_ERR_FATAL + \LIBXML_ERR_NONE);
+        $dom = new DOMDocument();
+        $xml = $dom->load($path, LIBXML_NOERROR + LIBXML_ERR_FATAL + LIBXML_ERR_NONE);
         if (false === $xml) {
             return null;
         }
-        $xpath = new \DOMXPath($dom);
+        $xpath = new DOMXPath($dom);
         foreach ($xpath->query('namespace::*') as $node) {
             if (isset($this->_MIMETYPE_NAMESPACES[$node->nodeValue])) {
                 return $this->_MIMETYPE_NAMESPACES[$node->nodeValue];
