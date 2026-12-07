@@ -32,25 +32,16 @@ class RemoteAudioHandler extends AbstractMediaHandler
         $this->soundcloudApiKey = $soundcloudApiKey;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return 'Remote Audio Handler';
     }
 
-    /**
-     * @return string
-     */
     public function getType(): string
     {
         return self::TYPE;
     }
 
-    /**
-     * @return string
-     */
     public function getFormType(): string
     {
         return RemoteAudioType::class;
@@ -64,11 +55,6 @@ class RemoteAudioHandler extends AbstractMediaHandler
         return $this->soundcloudApiKey;
     }
 
-    /**
-     * @param mixed $object
-     *
-     * @return bool
-     */
     public function canHandle($object): bool
     {
         if (
@@ -81,9 +67,6 @@ class RemoteAudioHandler extends AbstractMediaHandler
         return false;
     }
 
-    /**
-     * @return RemoteAudioHelper
-     */
     public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteAudio\RemoteAudioHelper
     {
         return new RemoteAudioHelper($media);
@@ -150,8 +133,6 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @param Media  $media    The media entity
      * @param string $basepath The base path
-     *
-     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {
@@ -160,9 +141,6 @@ class RemoteAudioHandler extends AbstractMediaHandler
         return $helper->getThumbnailUrl();
     }
 
-    /**
-     * @return array
-     */
     public function getAddFolderActions(): array
     {
         return [

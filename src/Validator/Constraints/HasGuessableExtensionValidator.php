@@ -21,8 +21,6 @@ class HasGuessableExtensionValidator extends ConstraintValidator
     private $mimeTypes;
 
     /**
-     * @param $value
-     *
      * @throws ConstraintDefinitionException
      * @throws UnexpectedTypeException
      */

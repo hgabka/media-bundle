@@ -18,35 +18,21 @@ class RemoteSlideHandler extends AbstractMediaHandler
 
     public const TYPE = 'slide';
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return 'Remote Slide Handler';
     }
 
-    /**
-     * @return string
-     */
     public function getType(): string
     {
         return self::TYPE;
     }
 
-    /**
-     * @return string
-     */
     public function getFormType(): string
     {
         return RemoteSlideType::class;
     }
 
-    /**
-     * @param mixed $object
-     *
-     * @return bool
-     */
     public function canHandle($object): bool
     {
         if (
@@ -59,9 +45,6 @@ class RemoteSlideHandler extends AbstractMediaHandler
         return false;
     }
 
-    /**
-     * @return RemoteSlideHelper
-     */
     public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteSlide\RemoteSlideHelper
     {
         return new RemoteSlideHelper($media);
@@ -111,9 +94,6 @@ class RemoteSlideHandler extends AbstractMediaHandler
     {
     }
 
-    /**
-     * @return array
-     */
     public function getAddUrlFor(array $params = []): array
     {
         return [
@@ -126,11 +106,6 @@ class RemoteSlideHandler extends AbstractMediaHandler
         ];
     }
 
-    /**
-     * @param mixed $data
-     *
-     * @return Media|null
-     */
     public function createNew($data): ?Media
     {
         $result = null;
@@ -173,8 +148,6 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @param Media  $media    The media entity
      * @param string $basepath The base path
-     *
-     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {
@@ -183,9 +156,6 @@ class RemoteSlideHandler extends AbstractMediaHandler
         return $helper->getThumbnailUrl();
     }
 
-    /**
-     * @return array
-     */
     public function getAddFolderActions(): array
     {
         return [

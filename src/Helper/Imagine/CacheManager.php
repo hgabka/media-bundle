@@ -2,26 +2,32 @@
 
 namespace Hgabka\MediaBundle\Helper\Imagine;
 
-class CacheManager extends \Liip\ImagineBundle\Imagine\Cache\CacheManager
+use Liip\ImagineBundle\Imagine\Cache\CacheManager as LiipCacheManager;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+/**
+ * A filter with a "format" setting converts the image: the cached file gets the extension of the new format.
+ * The URLs generated here carry that extension and the original one in the "originalExtension" query parameter,
+ * ImagineController maps the path back to the source image.
+ */
+class CacheManager extends LiipCacheManager
 {
     /**
      * {@inheritdoc}
      */
-    public function generateUrl($path, $filter, array $runtimeConfig = [], $resolver = null)
+    public function generateUrl($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
-        $filterConf = $this->filterConfig->get($filter);
-        $path = $this->changeFileExtension(ltrim($path, '/'), $filterConf['format']);
+        $path = $this->changeFileExtension(ltrim($path, '/'), $this->getFilterFormat($filter));
 
-        return parent::generateUrl($path, $filter, $runtimeConfig, $resolver);
+        return parent::generateUrl($path, $filter, $runtimeConfig, $resolver, $referenceType);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function resolve($path, $filter, $resolver = null)
+    public function resolve($path, $filter, $resolver = null): string
     {
-        $filterConf = $this->filterConfig->get($filter);
-        $path = $this->changeFileExtension($path, $filterConf['format']);
+        $path = $this->changeFileExtension($path, $this->getFilterFormat($filter));
 
         return parent::resolve($path, $filter, $resolver);
     }
@@ -29,36 +35,36 @@ class CacheManager extends \Liip\ImagineBundle\Imagine\Cache\CacheManager
     /**
      * {@inheritdoc}
      */
-    public function getBrowserPath($path, $filter, array $runtimeConfig = [], $resolver = null)
+    public function getBrowserPath($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
-        $infoPath = parse_url($path, \PHP_URL_PATH);
-        $info = pathinfo($infoPath);
-        $url = parent::getBrowserPath($path, $filter, $runtimeConfig, $resolver);
-        $newPath = parse_url($url, \PHP_URL_PATH);
-        $newInfo = pathinfo($newPath);
-        if ($info['extension'] !== $newInfo['extension']) {
+        $originalExtension = pathinfo((string) parse_url($path, \PHP_URL_PATH), \PATHINFO_EXTENSION);
+        $url = parent::getBrowserPath($path, $filter, $runtimeConfig, $resolver, $referenceType);
+        $newExtension = pathinfo((string) parse_url($url, \PHP_URL_PATH), \PATHINFO_EXTENSION);
+
+        if ('' !== $originalExtension && $originalExtension !== $newExtension) {
             $query = parse_url($url, \PHP_URL_QUERY);
-            $url .= ($query ? '&' : '?') . 'originalExtension=' . $info['extension'];
+            $url .= ($query ? '&' : '?') . 'originalExtension=' . $originalExtension;
         }
 
         return $url;
     }
 
-    /**
-     * @param string $path
-     * @param string $format
-     *
-     * @return string
-     */
-    private function changeFileExtension($path, $format)
+    private function getFilterFormat(string $filter): ?string
     {
-        if (!$format) {
+        $format = $this->filterConfig->get($filter)['format'] ?? null;
+
+        return \is_string($format) && '' !== $format ? $format : null;
+    }
+
+    private function changeFileExtension(string $path, ?string $format): string
+    {
+        if (null === $format) {
             return $path;
         }
 
         $info = pathinfo($path);
-        $path = $info['dirname'] . \DIRECTORY_SEPARATOR . $info['filename'] . '.' . $format;
+        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . \DIRECTORY_SEPARATOR;
 
-        return $path;
+        return $directory . $info['filename'] . '.' . $format;
     }
 }

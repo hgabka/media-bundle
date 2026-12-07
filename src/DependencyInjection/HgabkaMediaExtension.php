@@ -39,7 +39,6 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $container->setParameter('hgabka_media.soundcloud_api_key', $config['soundcloud_api_key']);
         $container->setParameter('hgabka_media.remote_video', $config['remote_video']);
         $container->setParameter('hgabka_media.default_ckeditor_folders', $config['default_ckeditor_folders']);
-        $container->setParameter('hgabka_media.enable_pdf_preview', $config['enable_pdf_preview']);
         $container->setParameter('hgabka_media.blacklisted_extensions', $config['blacklisted_extensions']);
         $container->setParameter('hgabka_media.folder_depth', $config['folder_depth']);
         $container->setParameter('hgabka_media.protected_media_download_role', $config['protected_media_download_role']);
@@ -49,14 +48,7 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $loader->load('services.yaml');
         $loader->load('handlers.yaml');
 
-        if (true === $config['enable_pdf_preview']) {
-            $loader->load('pdf_preview.yaml');
-        }
-
-        $container->setParameter('liip_imagine.filter.loader.background.class', 'Hgabka\MediaBundle\Helper\Imagine\BackgroundFilterLoader');
-        $container->setParameter('liip_imagine.cache.manager.class', 'Hgabka\MediaBundle\Helper\Imagine\CacheManager');
         $container->setParameter('liip_imagine.cache.resolver.web_path.class', 'Hgabka\MediaBundle\Helper\Imagine\WebPathResolver');
-        $container->setParameter('liip_imagine.controller.class', 'Hgabka\MediaBundle\Helper\Imagine\ImagineController');
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('imagine.yaml');
@@ -81,9 +73,6 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $this->processConfiguration(new Configuration(), $configs);
     }
 
-    /**
-     * @return string
-     */
     public function getAlias(): string
     {
         return 'hgabka_media';

@@ -56,7 +56,7 @@ hgabka_media:
         vimeo: true
         youtube: true
         dailymotion: true
-    enable_pdf_preview: false          # true esetén a pdf_preview.yaml is betöltődik (PdfTransformer)
+    enable_pdf_preview: false          # elavult, nem csinál semmit (a PDF-előnézet megszűnt)
     blacklisted_extensions: [php, htaccess]
     folder_depth: 4                    # a feltöltött fájlok almappa-mélysége a fájlrendszerben
     protected_media_download_role: ROLE_MEDIA_ADMIN
@@ -84,7 +84,6 @@ A `Helper\MediaManager` a `hgabka_media.media_handler` taggel ellátott handlere
 |---|---|
 | `ImageHandler` | képek (átméretezés Imagine-nel, védett mód is) |
 | `FileHandler` | általános fájlok |
-| `PdfHandler` | PDF (előnézettel, ha `enable_pdf_preview`) |
 | `RemoteVideoHandler` | YouTube / Vimeo / Dailymotion |
 | `RemoteAudioHandler` | SoundCloud |
 | `RemoteSlideHandler` | slideshow (pl. Slideshare) |
@@ -143,4 +142,9 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Nullable, mert a kód `null`-t is adhat (a docblockok többnyire tévesen non-null-t írtak): `createNew(): ?Media` (a `MediaManager`-ben is: `null`, ha egyetlen handler sem ismeri az adatot), `getImageUrl(): ?string`, `AbstractRemoteHelper::getName()`, `getCopyright()`, `getDescription()`, `getCode()`, `getFolder()`, `RemoteInterface::getCode(): ?string`, `FileHelper::getFile(): ?File` (a docblock `UploadedFile`-t írt, a tulajdonság `File`).
 - Továbbá: a `RemoteInterface` és az `AbstractRemoteHelper` getterei `?string` (`getName`, `getCopyright`, `getDescription`, `getCode`, `getThumbnailUrl`, `getType`), a `setName/setCopyright/setDescription/setFolder` `void`, a `setCode/setThumbnailUrl/setType` `static` (fluent). **A `RemoteInterface` implementálóinak a típusokat követniük kell**, a hgabka projektekben csak a bundle saját `Remote*Helper` osztályai implementálják. `FolderController::deleteAction(): RedirectResponse`, `MediaControllerTrait::addFilter(): static` és `buildFilters(): void`, `MediaManager::getMediaSize(): int|false`, `FileHandler::getProtectedOriginalFile()` és `getNonProtectedOriginalFile()`: `\Gaufrette\File`.
 - A típusok a docblockokból jönnek, de csak ahol a PHPStan (9-es szint, Doctrine-bővítménnyel) és a bundle tesztjei nem találtak ellentmondást a kóddal.
-- Ismert, nem érintett hiba: a `Helper\Transformer\PdfTransformer` a PDF-előnézethez (`pdf_preview.yaml`) olyan Liip-interfészre épül, ami a Liip jelenlegi verzióiban nem létezik, ezért a PDF-előnézet nem használható.
+
+## 8.4.0: halott kód eltávolítva
+
+- Eltávolítva a **PDF-előnézet**: `Helper\File\PdfHandler`, `Helper\Transformer\PdfTransformer`, `Helper\Transformer\PreviewTransformerInterface`, `Resources/config/pdf_preview.yaml`. Alapból ki volt kapcsolva (`enable_pdf_preview: false`), bekapcsolva viszont nem működött: a konfig egy nem létező parancsra (`CreatePdfPreviewCommand`) hivatkozott, a `PdfTransformer` pedig olyan Liip-interfészt implementált, ami a Liip jelenlegi verzióiban nincs meg. Az `enable_pdf_preview` opció elavultként megmarad, de nem csinál semmit.
+- Eltávolítva a `Helper\Imagine\BackgroundFilterLoader` (a Liip #640-es hibájának megkerülése, a Liip azóta javította) és a `liip_imagine.filter.loader.background.class`, `liip_imagine.cache.manager.class`, `liip_imagine.controller.class` paraméterek (a Liip 2.x nem olvassa őket).
+- **Javítva** a `Helper\Imagine\CacheManager` és az `ImagineController`: a mostani Liip szignatúráihoz (`$referenceType`) és típusaihoz igazítva, és a `DependencyInjection\Compiler\ImagineOverridePass` be is köti őket (a Liip 2.x fix osztállyal definiálja a `liip_imagine.cache.manager` és a `Liip\ImagineBundle\Controller\ImagineController` szolgáltatást, ezért a régi osztály-paraméter nem hatott). A `format` beállítású szűrők (képformátum-átalakítás) kimeneti fájlja így az új kiterjesztést kapja, az URL pedig az eredeti kiterjesztést az `originalExtension` paraméterben viszi.

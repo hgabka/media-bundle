@@ -13,7 +13,6 @@ use Twig\TwigFunction;
 
 class MediaTwigExtension extends AbstractExtension implements GlobalsInterface
 {
-    /** @var MediaManager */
     protected MediaManager $mediaManager;
 
     protected EntityManagerInterface $doctrine;

@@ -28,7 +28,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
      * Constructor. Takes the configuration of the RemoveVideoHandler.
      *
      * @param array $configuration
-     * @param mixed $priority
      */
     public function __construct($priority, $configuration = [])
     {
@@ -36,25 +35,16 @@ class RemoteVideoHandler extends AbstractMediaHandler
         $this->configuration = $configuration;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return 'Remote Video Handler';
     }
 
-    /**
-     * @return string
-     */
     public function getType(): string
     {
         return self::TYPE;
     }
 
-    /**
-     * @return string
-     */
     public function getFormType(): string
     {
         return RemoteVideoType::class;
@@ -62,19 +52,12 @@ class RemoteVideoHandler extends AbstractMediaHandler
 
     /**
      * Return the default form type options.
-     *
-     * @return array
      */
     public function getFormTypeOptions(): array
     {
         return ['configuration' => $this->configuration];
     }
 
-    /**
-     * @param mixed $object
-     *
-     * @return bool
-     */
     public function canHandle($object): bool
     {
         if (
@@ -87,9 +70,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
         return false;
     }
 
-    /**
-     * @return RemoteVideoHelper
-     */
     public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHelper
     {
         return new RemoteVideoHelper($media);
@@ -160,9 +140,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
     {
     }
 
-    /**
-     * @return array
-     */
     public function getAddUrlFor(array $params = []): array
     {
         return [
@@ -175,11 +152,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
         ];
     }
 
-    /**
-     * @param mixed $data
-     *
-     * @return Media|null
-     */
     public function createNew($data): ?Media
     {
         $result = null;
@@ -257,8 +229,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @param Media  $media    The media entity
      * @param string $basepath The base path
-     *
-     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {
@@ -267,9 +237,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
         return $helper->getThumbnailUrl();
     }
 
-    /**
-     * @return array
-     */
     public function getAddFolderActions(): array
     {
         return [
@@ -285,10 +252,8 @@ class RemoteVideoHandler extends AbstractMediaHandler
      *
      * @param string $str string
      * @param string $sub substring
-     *
-     * @return bool
      */
-    private function endsWith($str, $sub): bool
+    private function endsWith(string $str, string $sub): bool
     {
         return substr($str, \strlen($str) - \strlen($sub)) === $sub;
     }

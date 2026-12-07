@@ -12,9 +12,6 @@ class CurrentValueContainer
      */
     private $currentValue;
 
-    /**
-     * @return object
-     */
     public function getCurrentValue(): ?object
     {
         return $this->currentValue;

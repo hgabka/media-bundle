@@ -49,12 +49,6 @@ class WebPathResolver extends \Liip\ImagineBundle\Imagine\Cache\Resolver\WebPath
         parent::store($binary, $path, $filter);
     }
 
-    /**
-     * @param string $path
-     * @param string $format
-     *
-     * @return string
-     */
     private function changeFileExtension(string $path, string $filter): string
     {
         $format = $this->filterConfig->get($filter)['format'] ?? null;

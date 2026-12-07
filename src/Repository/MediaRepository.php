@@ -32,8 +32,6 @@ class MediaRepository extends EntityRepository
      * @param int $mediaId
      *
      * @throws EntityNotFoundException
-     *
-     * @return object
      */
     public function getMedia($mediaId): object
     {
@@ -56,7 +54,7 @@ class MediaRepository extends EntityRepository
         return $this->findBy(['deleted' => true, 'removedFromFileSystem' => false]);
     }
 
-    public function getMediaForFolder($folder, $orderByField = null, $orderDirection = 'ASC', $includeDeleted = false): mixed
+    public function getMediaForFolder($folder, $orderByField = null, string $orderDirection = 'ASC', bool $includeDeleted = false): mixed
     {
         $qb =
             $this

@@ -53,9 +53,6 @@ class MediaTranslation implements TranslationInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getCopyright(): ?string
     {
         return $this->copyright;

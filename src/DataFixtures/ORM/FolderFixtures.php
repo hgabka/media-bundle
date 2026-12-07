@@ -80,8 +80,6 @@ class FolderFixtures extends Fixture implements OrderedFixtureInterface
 
     /**
      * Get the order of this fixture.
-     *
-     * @return int
      */
     public function getOrder(): int
     {

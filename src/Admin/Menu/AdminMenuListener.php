@@ -28,8 +28,6 @@ class AdminMenuListener
 
     /**
      * AdminMenuListener constructor.
-     *
-     * @param FolderManager $folderManager
      */
     public function __construct(MediaAdmin $mediaAdmin, Registry $doctrine)
     {

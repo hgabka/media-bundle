@@ -78,9 +78,6 @@ class FileAndIdToMediaTransformer implements DataTransformerInterface
     }
 
     /**
-     * @param string $key
-     * @param mixed  $value
-     *
      * @throws UnexpectedTypeException       when the parameter is not numeric
      * @throws TransformationFailedException when the media item cannot be loaded/found
      *

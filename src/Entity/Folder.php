@@ -262,9 +262,6 @@ class Folder implements TranslatableInterface
         ) . ' ' . $this->getName();
     }
 
-    /**
-     * @return int
-     */
     public function getLevel(): ?int
     {
         return $this->lvl;

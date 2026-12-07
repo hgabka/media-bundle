@@ -43,9 +43,6 @@ class Media implements TranslatableInterface
     #[ORM\JoinColumn(name: 'folder_id', referencedColumnName: 'id')]
     protected ?Folder $folder = null;
 
-    /**
-     * @var mixed
-     */
     protected $content;
 
     #[ORM\Column(name: 'filesize', type: 'integer', nullable: true)]
@@ -141,8 +138,6 @@ class Media implements TranslatableInterface
 
     /**
      * Get location.
-     *
-     * @return string
      */
     public function getLocation(): ?string
     {
@@ -151,10 +146,6 @@ class Media implements TranslatableInterface
 
     /**
      * Set contentType.
-     *
-     * @param string $contentType
-     *
-     * @return Media
      */
     public function setContentType(?string $contentType): self
     {
@@ -179,10 +170,6 @@ class Media implements TranslatableInterface
 
     /**
      * Set metadata.
-     *
-     * @param array $metadata
-     *
-     * @return Media
      */
     public function setMetadata(?array $metadata): self
     {
@@ -193,8 +180,6 @@ class Media implements TranslatableInterface
 
     /**
      * Get metadata.
-     *
-     * @return array
      */
     public function getMetadata(): ?array
     {
@@ -203,9 +188,6 @@ class Media implements TranslatableInterface
 
     /**
      * Set the specified metadata value.
-     *
-     * @param string $key
-     * @param mixed  $value
      *
      * @return Media
      */
@@ -219,8 +201,6 @@ class Media implements TranslatableInterface
     /**
      * Get the specified metadata value.
      *
-     * @param string $key
-     *
      * @return null|mixed
      */
     public function getMetadataValue(string $key): mixed
@@ -230,10 +210,6 @@ class Media implements TranslatableInterface
 
     /**
      * Set content.
-     *
-     * @param mixed $content
-     *
-     * @return Media
      */
     public function setContent(mixed $content): self
     {
@@ -245,8 +221,6 @@ class Media implements TranslatableInterface
 
     /**
      * Get content.
-     *
-     * @return mixed
      */
     public function getContent(): mixed
     {
@@ -255,8 +229,6 @@ class Media implements TranslatableInterface
 
     /**
      * Set folder.
-     *
-     * @return Media
      */
     public function setFolder(Folder $folder): self
     {
@@ -267,17 +239,12 @@ class Media implements TranslatableInterface
 
     /**
      * Get folder.
-     *
-     * @return Folder
      */
     public function getFolder(): ?Folder
     {
         return $this->folder;
     }
 
-    /**
-     * @return bool
-     */
     public function isDeleted(): bool
     {
         return $this->deleted;
@@ -326,17 +293,11 @@ class Media implements TranslatableInterface
         return $this->originalFilename;
     }
 
-    /**
-     * @return bool
-     */
     public function isRemovedFromFileSystem(): ?bool
     {
         return $this->removedFromFileSystem;
     }
 
-    /**
-     * @param bool $removedFromFileSystem
-     */
     public function setRemovedFromFileSystem(bool $removedFromFileSystem): self
     {
         $this->removedFromFileSystem = $removedFromFileSystem;
@@ -381,19 +342,11 @@ class Media implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return null|bool
-     */
     public function isProtected(): ?bool
     {
         return $this->protected;
     }
 
-    /**
-     * @param null|bool $protected
-     *
-     * @return Media
-     */
     public function setProtected(?bool $protected): self
     {
         $this->protected = $protected;

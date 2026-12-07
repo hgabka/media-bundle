@@ -14,8 +14,6 @@ class Configuration implements ConfigurationInterface
 {
     /**
      * Generates the configuration tree.
-     *
-     * @return TreeBuilder
      */
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -35,7 +33,7 @@ class Configuration implements ConfigurationInterface
                         ->booleanNode('dailymotion')->defaultTrue()->end()
                     ->end()
                 ->end()
-                ->booleanNode('enable_pdf_preview')->defaultFalse()->end()
+                ->booleanNode('enable_pdf_preview')->setDeprecated('hgabka/media-bundle', '8.4.0', 'The PDF preview was removed (it could not be loaded with the current Liip Imagine), the option does nothing.')->defaultFalse()->end()
                 ->arrayNode('blacklisted_extensions')
                     ->defaultValue(['php', 'htaccess'])
                     ->prototype('scalar')->end()
