@@ -12,7 +12,7 @@ use Symfony\Component\Mime\MimeTypeGuesserInterface;
  */
 class SVGMimeTypeGuesser implements MimeTypeGuesserInterface
 {
-    private $_MIMETYPE_NAMESPACES = [
+    private array $_MIMETYPE_NAMESPACES = [
         'http://www.w3.org/2000/svg' => 'image/svg+xml',
     ];
 

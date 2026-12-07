@@ -17,15 +17,9 @@ use Symfony\Component\HttpFoundation\File\File;
  */
 class MediaCreatorService
 {
-    /**
-     * @var EntityManager
-     */
-    protected $em;
+    protected ?EntityManager $em = null;
 
-    /**
-     * @var FolderRepository
-     */
-    protected $folderRepository;
+    protected ?FolderRepository $folderRepository = null;
 
     /**
      * Constructor.

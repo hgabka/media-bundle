@@ -17,10 +17,7 @@ use Hgabka\UtilsBundle\Helper\ClassLookup;
  */
 class DoctrineMediaListener
 {
-    /**
-     * @var array
-     */
-    private $fileUrlMap = [];
+    private array $fileUrlMap = [];
 
     public function __construct(private MediaManager $mediaManager) {}
 

@@ -15,7 +15,7 @@ use Symfony\Component\Form\Exception\UnexpectedTypeException;
  */
 class IdToMediaTransformer implements DataTransformerInterface
 {
-    private $protected = false;
+    private bool $protected = false;
 
     /**
      * @param ObjectManager         $objectManager         The object manager

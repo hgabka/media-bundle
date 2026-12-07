@@ -13,10 +13,9 @@ use Symfony\Component\Form\Exception\UnexpectedTypeException;
 class FileAndIdToMediaTransformer implements DataTransformerInterface
 {
     /** @var null|string */
-    protected $mediaName;
+    protected $mediaName = null;
 
-    /** @var MediaManager */
-    private $mediaManager;
+    private ?MediaManager $mediaManager = null;
 
     /**
      * @param ObjectManager         $objectManager         The object manager

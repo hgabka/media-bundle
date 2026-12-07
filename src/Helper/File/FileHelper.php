@@ -13,15 +13,9 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 class FileHelper
 {
-    /**
-     * @var File
-     */
-    protected $file;
+    protected ?File $file = null;
 
-    /**
-     * @var string
-     */
-    protected $path;
+    protected ?string $path = null;
 
     public function __construct(protected Media $media, protected string $mediaPath) {}
 

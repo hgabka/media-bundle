@@ -21,25 +21,13 @@ class FileHandler extends AbstractMediaHandler
      */
     public const TYPE = 'file';
 
-    /**
-     * @var string
-     */
-    public $mediaPath;
+    public ?string $mediaPath = null;
 
-    /**
-     * @var string
-     */
-    public $protectedMediaPath;
+    public ?string $protectedMediaPath = null;
 
-    /**
-     * @var Filesystem
-     */
-    public $fileSystem;
+    public ?Filesystem $fileSystem = null;
 
-    /**
-     * @var Filesystem
-     */
-    public $protectedFileSystem;
+    public ?Filesystem $protectedFileSystem = null;
 
     /**
      * @var ExtensionGuesserInterface
@@ -50,13 +38,10 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * Files with a blacklisted extension will be converted to txt.
-     *
-     * @var array
      */
-    protected $blacklistedExtensions = [];
+    protected array $blacklistedExtensions = [];
 
-    /** @var int */
-    protected $folderDepth;
+    protected ?int $folderDepth = null;
 
     /**
      * Constructor.

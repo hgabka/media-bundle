@@ -19,12 +19,9 @@ class MediaManager
     /**
      * @var AbstractMediaHandler[]
      */
-    protected $handlers = [];
+    protected array $handlers = [];
 
-    /**
-     * @var AbstractMediaHandler
-     */
-    protected $defaultHandler;
+    protected ?AbstractMediaHandler $defaultHandler = null;
 
     /**
      * MediaManager constructor.
