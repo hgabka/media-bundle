@@ -20,10 +20,7 @@ class MediaSimpleType extends AbstractType
 {
     protected ?MediaManager $mediaManager = null;
 
-    /**
-     * @var EntityManagerInterface
-     */
-    protected $objectManager = null;
+protected ?ObjectManager $objectManager = null;
 
     protected ?HgabkaUtils $hgabkaUtils = null;
 

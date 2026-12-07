@@ -19,10 +19,7 @@ class MediaType extends AbstractType
 {
     protected ?MediaManager $mediaManager = null;
 
-    /**
-     * @var EntityManagerInterface
-     */
-    protected $objectManager = null;
+protected ?ObjectManager $objectManager = null;
 
     /**
      * @param MediaManager  $mediaManager  The media manager
