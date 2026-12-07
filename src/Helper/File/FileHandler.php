@@ -106,8 +106,6 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * Inject the path used in media urls.
-     *
-     * @param string $mediaPath
      */
     public function setProtectedMediaPath(?string $mediaPath): void
     {
@@ -124,35 +122,21 @@ class FileHandler extends AbstractMediaHandler
         $this->fileSystem = $fileSystem;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return 'File Handler';
     }
 
-    /**
-     * @return string
-     */
     public function getType(): string
     {
         return self::TYPE;
     }
 
-    /**
-     * @return string
-     */
     public function getFormType(): string
     {
         return FileType::class;
     }
 
-    /**
-     * @param mixed $object
-     *
-     * @return bool
-     */
     public function canHandle($object): bool
     {
         if ($object instanceof File ||
@@ -165,9 +149,6 @@ class FileHandler extends AbstractMediaHandler
         return false;
     }
 
-    /**
-     * @return FileHelper
-     */
     public function getFormHelper(Media $media): FileHelper
     {
         return new FileHelper($media, $this->mediaPath);
@@ -263,9 +244,6 @@ class FileHandler extends AbstractMediaHandler
         $originalFile->setContent(file_get_contents($media->getContent()->getRealPath()));
     }
 
-    /**
-     * @return \Gaufrette\File
-     */
     public function getOriginalFile(Media $media): \Gaufrette\File
     {
         return $this->getFileSystemForMedia($media)->get($this->getFilePath($media), true);
@@ -318,11 +296,6 @@ class FileHandler extends AbstractMediaHandler
         return true;
     }
 
-    /**
-     * @param mixed $data
-     *
-     * @return Media|null
-     */
     public function createNew($data): ?Media
     {
         if ($data instanceof File) {
@@ -354,9 +327,6 @@ class FileHandler extends AbstractMediaHandler
         return '@HgabkaMedia/Media/File/show.html.twig';
     }
 
-    /**
-     * @return array
-     */
     public function getAddFolderActions(): array
     {
         return [
@@ -372,9 +342,6 @@ class FileHandler extends AbstractMediaHandler
         return $media->isProtected() ? $this->protectedFileSystem : $this->fileSystem;
     }
 
-    /**
-     * @return string
-     */
     protected function getFilePath(Media $media): string
     {
         $filename = $media->getOriginalFilename();
@@ -409,9 +376,6 @@ class FileHandler extends AbstractMediaHandler
         return sprintf($pattern, ...$params);
     }
 
-    /**
-     * @return string
-     */
     protected function getFileFolderPath(Media $media): string
     {
         return substr($this->getFilePath($media), 0, strrpos($this->getFilePath($media), $media->getOriginalFilename()));

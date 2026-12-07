@@ -24,35 +24,21 @@ class ImageHandler extends FileHandler
         $this->aviaryApiKey = $aviaryApiKey;
     }
 
-    /**
-     * @return string|null
-     */
     public function getAviaryApiKey(): ?string
     {
         return $this->aviaryApiKey;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return 'Image Handler';
     }
 
-    /**
-     * @return string
-     */
     public function getType(): string
     {
         return 'image';
     }
 
-    /**
-     * @param mixed $object
-     *
-     * @return bool
-     */
     public function canHandle($object): bool
     {
         if (parent::canHandle($object) && ($object instanceof File || 0 === strpos($object->getContentType(), 'image'))) {
@@ -73,8 +59,6 @@ class ImageHandler extends FileHandler
     /**
      * @param Media  $media    The media entity
      * @param string $basepath The base path
-     *
-     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {

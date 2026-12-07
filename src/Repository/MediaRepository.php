@@ -32,8 +32,6 @@ class MediaRepository extends EntityRepository
      * @param int $mediaId
      *
      * @throws EntityNotFoundException
-     *
-     * @return object
      */
     public function getMedia($mediaId): object
     {

@@ -62,9 +62,6 @@ class MediaType extends AbstractType
         $builder->setAttribute('editor_filter_retina', $options['editor_filter_retina']);
     }
 
-    /**
-     * @return string
-     */
     public function getParent(): ?string
     {
         return FormType::class;

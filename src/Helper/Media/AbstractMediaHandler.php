@@ -19,9 +19,6 @@ abstract class AbstractMediaHandler
         $this->priority = $priority;
     }
 
-    /**
-     * @return int|null
-     */
     public function getPriority(): ?int
     {
         return $this->priority;
@@ -34,32 +31,18 @@ abstract class AbstractMediaHandler
 
     /**
      * Return the default form type options.
-     *
-     * @return array
      */
     public function getFormTypeOptions(): array
     {
         return [];
     }
 
-    /**
-     * @return string
-     */
     abstract public function getName(): string;
 
-    /**
-     * @return string
-     */
     abstract public function getType(): string;
 
-    /**
-     * @return string
-     */
     abstract public function getFormType(): string;
 
-    /**
-     * @param mixed $media
-     */
     abstract public function canHandle($media): bool;
 
     /**
@@ -75,11 +58,6 @@ abstract class AbstractMediaHandler
 
     abstract public function removeMedia(Media $media): void;
 
-    /**
-     * @param mixed $data
-     *
-     * @return Media|null
-     */
     abstract public function createNew($data): ?Media;
 
     public function getShowTemplate(Media $media): string
@@ -90,16 +68,11 @@ abstract class AbstractMediaHandler
     /**
      * @param Media  $media    The media entity
      * @param string $basepath The base path
-     *
-     * @return string|null
      */
     public function getImageUrl(Media $media, $basepath): ?string
     {
         return null;
     }
 
-    /**
-     * @return array
-     */
     abstract public function getAddFolderActions(): array;
 }

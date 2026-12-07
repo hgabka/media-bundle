@@ -95,8 +95,6 @@ class DoctrineMediaListener
 
     /**
      * @param object $entity
-     *
-     * @return bool
      */
     private function prepareMedia($entity): bool
     {

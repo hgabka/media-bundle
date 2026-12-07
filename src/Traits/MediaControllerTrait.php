@@ -73,8 +73,6 @@ trait MediaControllerTrait
      * @param FilterTypeInterface $type       The filter type
      * @param string              $filterName The name of the filter
      * @param array               $options    Options
-     *
-     * @return static
      */
     public function addFilter(
         $columnName,
@@ -87,9 +85,6 @@ trait MediaControllerTrait
         return $this;
     }
 
-    /**
-     * @return FilterBuilder
-     */
     public function getFilterBuilder(): FilterBuilder
     {
         if (null === $this->filterBuilder) {

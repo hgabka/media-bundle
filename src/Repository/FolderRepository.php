@@ -63,9 +63,6 @@ class FolderRepository extends NestedTreeRepository
         $em->flush();
     }
 
-    /**
-     * @param bool $alsoDeleteFolders
-     */
     public function emptyFolder(Folder $folder, bool $alsoDeleteFolders = false): void
     {
         $em = $this->getEntityManager();
@@ -77,8 +74,6 @@ class FolderRepository extends NestedTreeRepository
     }
 
     /**
-     * @param int $limit
-     *
      * @return array
      */
     public function getAllFolders(?int $limit = null): mixed
@@ -364,9 +359,6 @@ class FolderRepository extends NestedTreeRepository
         }
     }
 
-    /**
-     * @param $parent
-     */
     private function persistInOrderedTree(Folder $folder, object $parent): void
     {
         // Find where to insert the new item

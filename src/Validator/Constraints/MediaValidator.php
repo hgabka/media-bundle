@@ -60,11 +60,6 @@ class MediaValidator extends ConstraintValidator
         $this->validateDimensions($value, $constraint);
     }
 
-    /**
-     * @param mixed $size
-     *
-     * @return string
-     */
     public function getFileSizeText($size): string
     {
         if ($size < 1024) {

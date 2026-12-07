@@ -62,8 +62,6 @@ class MediaManager
      * Returns handler with the highest priority to handle the Media item which can handle the item. If no handler is found, it returns FileHandler.
      *
      * @param File|Media $media
-     *
-     * @return AbstractMediaHandler
      */
     public function getHandler($media): AbstractMediaHandler
     {
@@ -79,10 +77,6 @@ class MediaManager
 
     /**
      * Returns handler with the highest priority to handle the Media item based on the Type. If no handler is found, it returns FileHandler.
-     *
-     * @param string $type
-     *
-     * @return AbstractMediaHandler
      */
     public function getHandlerForType(string $type): AbstractMediaHandler
     {
@@ -136,11 +130,6 @@ class MediaManager
         $handler->removeMedia($media);
     }
 
-    /**
-     * @param mixed $data
-     *
-     * @return Media|null
-     */
     public function createNew($data): ?Media
     {
         foreach ($this->handlers as $handler) {
@@ -153,9 +142,6 @@ class MediaManager
         return null;
     }
 
-    /**
-     * @return array
-     */
     public function getFolderAddActions(): array
     {
         $result = [];
@@ -169,9 +155,6 @@ class MediaManager
         return $result;
     }
 
-    /**
-     * @return null|string
-     */
     public function getMediaContent(Media $media): ?string
     {
         /** @var SplFileInfo $file */

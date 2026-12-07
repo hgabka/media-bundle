@@ -18,17 +18,11 @@ class FolderManager
         $this->security = $security;
     }
 
-    /**
-     * @return array|string
-     */
     public function getFolderHierarchy(Folder $rootFolder): array|string
     {
         return $this->repository->childrenHierarchy($rootFolder);
     }
 
-    /**
-     * @return Folder
-     */
     public function getRootFolderFor(Folder $folder): Folder
     {
         $parentIds = $this->getParentIds($folder);
@@ -36,17 +30,11 @@ class FolderManager
         return $this->repository->getFolder($parentIds[0]);
     }
 
-    /**
-     * @return array
-     */
     public function getParentIds(Folder $folder): array
     {
         return $this->repository->getParentIds($folder);
     }
 
-    /**
-     * @return array
-     */
     public function getParents(Folder $folder): array
     {
         return $this->repository->getPath($folder);

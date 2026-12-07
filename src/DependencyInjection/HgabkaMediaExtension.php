@@ -73,9 +73,6 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $this->processConfiguration(new Configuration(), $configs);
     }
 
-    /**
-     * @return string
-     */
     public function getAlias(): string
     {
         return 'hgabka_media';
