@@ -67,7 +67,7 @@
         }
     ],
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
         "doctrine/orm": "^3.7",
         "hgabka/utils-bundle": "^8.2",
         "liip/imagine-bundle": "^2.1",
