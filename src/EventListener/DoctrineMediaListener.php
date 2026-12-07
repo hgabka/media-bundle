@@ -12,6 +12,10 @@ use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\ClassLookup;
 
+use function dirname;
+
+use const PATHINFO_EXTENSION;
+
 /**
  * DoctrineMediaListener.
  */
@@ -19,7 +23,9 @@ class DoctrineMediaListener
 {
     private array $fileUrlMap = [];
 
-    public function __construct(private MediaManager $mediaManager) {}
+    public function __construct(private MediaManager $mediaManager)
+    {
+    }
 
     public function prePersist(PrePersistEventArgs $eventArgs): void
     {
@@ -47,7 +53,7 @@ class DoctrineMediaListener
                 if ($deleted || $reverted) {
                     $oldFileUrl = $entity->getUrl();
                     $newFileName = ($reverted ? $entity->getOriginalFilename() : uniqid());
-                    $newFileUrl = \dirname($oldFileUrl) . '/' . $newFileName . '.' . pathinfo($oldFileUrl, \PATHINFO_EXTENSION);
+                    $newFileUrl = dirname($oldFileUrl) . '/' . $newFileName . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION);
                     $entity->setUrl($newFileUrl);
                     $this->fileUrlMap[$newFileUrl] = $oldFileUrl;
                 }
@@ -78,7 +84,9 @@ class DoctrineMediaListener
         $this->saveMedia($eventArgs->getObject());
     }
 
-    public function preRemove(PreRemoveEventArgs $eventArgs): void {}
+    public function preRemove(PreRemoveEventArgs $eventArgs): void
+    {
+    }
 
     /**
      * @param object $entity

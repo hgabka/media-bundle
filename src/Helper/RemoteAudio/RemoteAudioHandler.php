@@ -5,6 +5,9 @@ namespace Hgabka\MediaBundle\Helper\RemoteAudio;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteAudio\RemoteAudioType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
+use RuntimeException;
+
+use function is_string;
 
 /**
  * RemoteAudioStrategy.
@@ -55,8 +58,8 @@ class RemoteAudioHandler extends AbstractMediaHandler
     public function canHandle($object): bool
     {
         if (
-            (\is_string($object)) ||
-            ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
+            is_string($object)
+            || ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
         ) {
             return true;
         }
@@ -64,13 +67,13 @@ class RemoteAudioHandler extends AbstractMediaHandler
         return false;
     }
 
-    public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteAudio\RemoteAudioHelper
+    public function getFormHelper(Media $media): RemoteAudioHelper
     {
         return new RemoteAudioHelper($media);
     }
 
     /**
-     * @throws \RuntimeException when the file does not exist
+     * @throws RuntimeException when the file does not exist
      */
     public function prepareMedia(Media $media): void
     {

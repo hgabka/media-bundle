@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Exception;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -60,7 +61,7 @@ class CleanDeletedMediaCommand extends Command
             $em->flush();
             $em->commit();
             $output->writeln('<info>All Media flagged as deleted, have now been removed from the file system.<info>');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $em->rollback();
             $output->writeln('An error occured while trying to delete Media from the file system:');
             $output->writeln('<error>' . $e->getMessage() . '</error>');

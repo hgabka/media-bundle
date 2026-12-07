@@ -10,6 +10,10 @@ use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\ConstraintDefinitionException;
 
+use function array_key_exists;
+
+use const UPLOAD_ERR_OK;
+
 /**
  * Class hasGuessableExtensionValidator.
  */
@@ -18,6 +22,8 @@ class HasGuessableExtensionValidator extends ConstraintValidator
     private ?MimeTypes $mimeTypes = null;
 
     /**
+     * @param mixed $value
+     *
      * @throws ConstraintDefinitionException
      * @throws UnexpectedTypeException
      */
@@ -31,7 +37,7 @@ class HasGuessableExtensionValidator extends ConstraintValidator
             return;
         }
 
-        if (\UPLOAD_ERR_OK !== $value->getError()) {
+        if (UPLOAD_ERR_OK !== $value->getError()) {
             $this->context
                 ->getValidator()
                 ->inContext($this->context)
@@ -42,7 +48,7 @@ class HasGuessableExtensionValidator extends ConstraintValidator
         }
         $contentType = $this->mimeTypes->guessMimeType($value->getPathname());
         $pathInfo = pathinfo($value->getClientOriginalName());
-        if (!\array_key_exists('extension', $pathInfo)) {
+        if (!array_key_exists('extension', $pathInfo)) {
             $extensions = $this->mimeTypes->getExtensions($contentType);
             $pathInfo['extension'] = empty($extensions) ? null : reset($extensions);
         }

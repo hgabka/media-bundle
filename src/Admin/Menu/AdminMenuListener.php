@@ -5,7 +5,6 @@ namespace Hgabka\MediaBundle\Admin\Menu;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
-use Hgabka\MediaBundle\Helper\FolderManager;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
 class AdminMenuListener
@@ -24,7 +23,9 @@ class AdminMenuListener
     /**
      * AdminMenuListener constructor.
      */
-    public function __construct(protected MediaAdmin $mediaAdmin, protected Registry $doctrine) {}
+    public function __construct(protected MediaAdmin $mediaAdmin, protected Registry $doctrine)
+    {
+    }
 
     public function addMenuItems(ConfigureMenuEvent $event): void
     {

@@ -107,7 +107,7 @@ class FolderController extends BaseMediaController
                         '%folder%' => $folder->getName(),
                     ])
                 );
-                if (false !== strpos($_SERVER['HTTP_REFERER'], 'chooser')) {
+                if (str_contains($_SERVER['HTTP_REFERER'], 'chooser')) {
                     $redirect = 'HgabkaMediaBundle_chooser_show_folder';
                 } else {
                     $redirect = 'admin_hgabka_media_media_list';
@@ -173,7 +173,7 @@ class FolderController extends BaseMediaController
                         '%folder%' => $folder->getName(),
                     ])
                 );
-                if (false !== strpos($_SERVER['HTTP_REFERER'], 'chooser')) {
+                if (str_contains($_SERVER['HTTP_REFERER'], 'chooser')) {
                     $redirect = 'HgabkaMediaBundle_chooser_show_folder';
                 } else {
                     $redirect = 'admin_hgabka_media_media_list';

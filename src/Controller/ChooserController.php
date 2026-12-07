@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+use function is_int;
+
 /**
  * ChooserController.
  */
@@ -72,7 +74,7 @@ class ChooserController extends BaseMediaController
 
             $repo = $em->getRepository(Folder::class);
             if (!empty($defaultFolder)) {
-                if (\is_int($defaultFolder)) {
+                if (is_int($defaultFolder)) {
                     $folder = $repo->find($defaultFolder);
                 } else {
                     $folder = $repo->findOneBy(['internalName' => $defaultFolder]);
@@ -187,7 +189,7 @@ class ChooserController extends BaseMediaController
         // generate all forms
         $forms = [];
 
-        foreach ($mediaManager->getFolderAddActions()  as $addAction) {
+        foreach ($mediaManager->getFolderAddActions() as $addAction) {
             $forms[$addAction['type']] = $this->createTypeFormView($mediaHandler, $addAction['type']);
         }
 

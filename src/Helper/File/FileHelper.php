@@ -8,6 +8,10 @@ use Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+use const CURLINFO_EFFECTIVE_URL;
+use const CURLOPT_FILE;
+use const CURLOPT_FOLLOWLOCATION;
+
 /**
  * FileHelper.
  */
@@ -17,7 +21,9 @@ class FileHelper
 
     protected ?string $path = null;
 
-    public function __construct(protected Media $media, protected string $mediaPath) {}
+    public function __construct(protected Media $media, protected string $mediaPath)
+    {
+    }
 
     /**
      * __destruct.
@@ -39,7 +45,7 @@ class FileHelper
         $this->media->setName($name);
     }
 
-    public function getFolder(): ?\Hgabka\MediaBundle\Entity\Folder
+    public function getFolder(): ?Folder
     {
         return $this->media->getFolder();
     }
@@ -107,7 +113,7 @@ class FileHelper
     }
 
     /**
-     * @throws \Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException
+     * @throws AccessDeniedException
      */
     public function getMediaFromUrl(string $mediaUrl): void
     {
@@ -116,14 +122,14 @@ class FileHelper
         $this->path = $path;
 
         $ch = curl_init($mediaUrl);
-        curl_setopt($ch, \CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, \CURLOPT_FILE, $saveFile);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_FILE, $saveFile);
         curl_exec($ch);
-        $effectiveUrl = curl_getinfo($ch, \CURLINFO_EFFECTIVE_URL);
+        $effectiveUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
         curl_close($ch);
 
         fclose($saveFile);
-        chmod($path, 0777);
+        chmod($path, 0o777);
 
         $url = parse_url($effectiveUrl);
         $info = pathinfo($url['path']);

@@ -18,6 +18,7 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 use Sonata\AdminBundle\Templating\TemplateRegistryInterface;
+use SortDirection;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -72,7 +73,7 @@ trait MediaControllerTrait
         $columnName,
         ?FilterTypeInterface $type = null,
         $filterName = null,
-        array $options = []
+        array $options = [],
     ): static {
         $this->getFilterBuilder()->add($columnName, $type, $filterName, $options);
 
@@ -123,7 +124,7 @@ trait MediaControllerTrait
         $this->globalTemplateRegistry = $globalTemplateRegistry;
     }
 
-    protected function getPager(Request $request, Folder $folder): \Pagerfanta\Pagerfanta
+    protected function getPager(Request $request, Folder $folder): Pagerfanta
     {
         $queryBuilder = $this
             ->doctrine
@@ -142,7 +143,7 @@ trait MediaControllerTrait
         } else {
             $orderBy = 'b.' . $orderBy;
         }
-        $queryBuilder->orderBy($orderBy, 'DESC' === strtoupper((string) $orderDirection) ? \SortDirection::Descending : \SortDirection::Ascending);
+        $queryBuilder->orderBy($orderBy, 'DESC' === strtoupper((string) $orderDirection) ? SortDirection::Descending : SortDirection::Ascending);
         $type = $request->query->get('type');
         if ($type) {
             switch ($type) {

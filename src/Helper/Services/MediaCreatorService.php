@@ -31,8 +31,9 @@ class MediaCreatorService
     }
 
     /**
-     * @param $filePath string  The full filepath of the asset you want to upload. The filetype will be automatically detected.
-     * @param $folderId integer For now you still have to manually pass the correct folder ID
+     * @param       $filePath string  The full filepath of the asset you want to upload. The filetype will be automatically detected.
+     * @param       $folderId integer For now you still have to manually pass the correct folder ID
+     * @param mixed $andFlush
      */
     public function createFile($filePath, $folderId, $andFlush = true): Media
     {
@@ -41,12 +42,12 @@ class MediaCreatorService
         // Get file from FilePath.
         $data = new File($filePath, true);
 
-        /** @var $media Media */
+        /** @var Media $media */
         $media = $fileHandler->createNew($data);
         if ($folderId instanceof Folder) {
             $folder = $folderId;
         } else {
-            /** @var $folder Folder */
+            /** @var Folder $folder */
             $folder = $this->folderRepository->getFolder($folderId);
         }
         $media->setFolder($folder);

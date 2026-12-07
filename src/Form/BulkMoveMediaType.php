@@ -36,7 +36,7 @@ class BulkMoveMediaType extends AbstractType
                     'choice_label' => 'optionLabel',
                     'label' => false,
                     'required' => true,
-                    'query_builder' => function (FolderRepository $er) {
+                    'query_builder' => static function (FolderRepository $er) {
                         return $er->selectFolderQueryBuilder();
                     },
                 ]

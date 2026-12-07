@@ -5,6 +5,7 @@ namespace Hgabka\MediaBundle\Repository;
 use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\MediaBundle\Entity\Media;
+use SortDirection;
 
 /**
  * MediaRepository.
@@ -63,7 +64,7 @@ class MediaRepository extends EntityRepository
                 ->setParameter('folder', $folder)
         ;
         if (null !== $orderByField) {
-            $qb->orderBy('m.' . $orderByField, 'DESC' === strtoupper((string) $orderDirection) ? \SortDirection::Descending : \SortDirection::Ascending);
+            $qb->orderBy('m.' . $orderByField, 'DESC' === strtoupper((string) $orderDirection) ? SortDirection::Descending : SortDirection::Ascending);
         }
 
         if (!$includeDeleted) {

@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Controller;
 
+use Exception;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\BulkMoveMediaType;
@@ -15,6 +16,11 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+
+use function array_key_exists;
+use function count;
+
+use const DIRECTORY_SEPARATOR;
 
 /**
  * MediaController.
@@ -100,7 +106,7 @@ class MediaController extends BaseMediaController
 
         // If the redirect url is passed via the url we use it
         $redirectUrl = $request->query->get('redirectUrl');
-        if (empty($redirectUrl) || (0 !== strpos($redirectUrl, $request->getSchemeAndHttpHost()) && 0 !== strpos($redirectUrl, '/'))) {
+        if (empty($redirectUrl) || (!str_starts_with($redirectUrl, $request->getSchemeAndHttpHost()) && !str_starts_with($redirectUrl, '/'))) {
             $redirectUrl = $this->generateUrl(
                 'admin_hgabka_media_media_list',
                 ['folderId' => $folder->getId()]
@@ -154,7 +160,7 @@ class MediaController extends BaseMediaController
         } else {
             $tempDir = sys_get_temp_dir();
         }
-        $targetDir = rtrim($tempDir, '/') . \DIRECTORY_SEPARATOR . 'plupload';
+        $targetDir = rtrim($tempDir, '/') . DIRECTORY_SEPARATOR . 'plupload';
         $cleanupTargetDir = true; // Remove old files
         $maxFileAge = 5 * 60 * 60; // Temp file age in seconds
 
@@ -164,22 +170,22 @@ class MediaController extends BaseMediaController
         }
 
         // Get a file name
-        if (\array_key_exists('name', $_REQUEST)) {
+        if (array_key_exists('name', $_REQUEST)) {
             $fileName = $_REQUEST['name'];
-        } elseif (0 !== \count($_FILES)) {
+        } elseif (0 !== count($_FILES)) {
             $fileName = $_FILES['file']['name'];
         } else {
             $fileName = uniqid('file_', false);
         }
-        $filePath = $targetDir . \DIRECTORY_SEPARATOR . $fileName;
+        $filePath = $targetDir . DIRECTORY_SEPARATOR . $fileName;
 
         $chunk = 0;
         $chunks = 0;
         // Chunking might be enabled
-        if (\array_key_exists('chunk', $_REQUEST)) {
+        if (array_key_exists('chunk', $_REQUEST)) {
             $chunk = (int) $_REQUEST['chunk'];
         }
-        if (\array_key_exists('chunks', $_REQUEST)) {
+        if (array_key_exists('chunks', $_REQUEST)) {
             $chunks = (int) $_REQUEST['chunks'];
         }
 
@@ -190,7 +196,7 @@ class MediaController extends BaseMediaController
             }
 
             while (false !== ($file = readdir($dir))) {
-                $tmpFilePath = $targetDir . \DIRECTORY_SEPARATOR . $file;
+                $tmpFilePath = $targetDir . DIRECTORY_SEPARATOR . $file;
 
                 // If temp file is current file proceed to the next
                 if ($tmpFilePath === "{$filePath}.part") {
@@ -213,7 +219,7 @@ class MediaController extends BaseMediaController
             return $this->returnJsonError('102', 'Failed to open output stream.');
         }
 
-        if (0 !== \count($_FILES)) {
+        if (0 !== count($_FILES)) {
             if ($_FILES['file']['error'] || !is_uploaded_file($_FILES['file']['tmp_name'])) {
                 return $this->returnJsonError('103', 'Failed to move uploaded file.');
             }
@@ -253,7 +259,7 @@ class MediaController extends BaseMediaController
             $media = $this->getManager()->getHandler($file)->createNew($file);
             $media->setFolder($folder);
             $em->getRepository(Media::class)->save($media);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return $this->returnJsonError('104', 'Failed performing save on media-manager' . $e->getMessage());
         }
 
@@ -287,7 +293,7 @@ class MediaController extends BaseMediaController
 
         $drop = null;
 
-        if (\array_key_exists('files', $_FILES) && 0 === $_FILES['files']['error']) {
+        if (array_key_exists('files', $_FILES) && 0 === $_FILES['files']['error']) {
             $drop = $request->files->get('files');
         } elseif ($request->files->get('file')) {
             $drop = $request->files->get('file');
@@ -445,7 +451,7 @@ class MediaController extends BaseMediaController
         '/download/{media}',
         name: 'HgabkaMediaBundle_admin_download_attachment',
     )]
-    public function download(Media $media, ParameterBagInterface $params): \Symfony\Component\HttpFoundation\Response
+    public function download(Media $media, ParameterBagInterface $params): Response
     {
         return $this->getDownloadResponse($media, $params);
     }
@@ -454,7 +460,7 @@ class MediaController extends BaseMediaController
         '/download-inline/{media}',
         name: 'HgabkaMediaBundle_admin_download_inline',
     )]
-    public function inline(Media $media, ParameterBagInterface $params): \Symfony\Component\HttpFoundation\Response
+    public function inline(Media $media, ParameterBagInterface $params): Response
     {
         return $this->getDownloadResponse($media, $params, HeaderUtils::DISPOSITION_INLINE);
     }

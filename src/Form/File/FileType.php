@@ -89,7 +89,7 @@ class FileType extends AbstractType
 
         $builder->addEventListener(
             FormEvents::PRE_SET_DATA,
-            function (FormEvent $event) {
+            static function (FormEvent $event) {
                 $helper = $event->getData();
                 $form = $event->getForm();
 
@@ -125,7 +125,7 @@ class FileType extends AbstractType
                             'label' => 'hg_media.form.file.folder.label',
                             'class' => Folder::class,
                             'choice_label' => 'optionLabel',
-                            'query_builder' => function (FolderRepository $er) {
+                            'query_builder' => static function (FolderRepository $er) {
                                 return $er->selectFolderQueryBuilder()
                                     ->andWhere('f.parent IS NOT NULL');
                             },

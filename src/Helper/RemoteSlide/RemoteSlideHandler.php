@@ -2,9 +2,13 @@
 
 namespace Hgabka\MediaBundle\Helper\RemoteSlide;
 
+use ErrorException;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteSlide\RemoteSlideType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
+use RuntimeException;
+
+use function is_string;
 
 /**
  * RemoteSlideStrategy.
@@ -36,8 +40,8 @@ class RemoteSlideHandler extends AbstractMediaHandler
     public function canHandle($object): bool
     {
         if (
-            (\is_string($object)) ||
-            ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
+            is_string($object)
+            || ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
         ) {
             return true;
         }
@@ -45,13 +49,13 @@ class RemoteSlideHandler extends AbstractMediaHandler
         return false;
     }
 
-    public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteSlide\RemoteSlideHelper
+    public function getFormHelper(Media $media): RemoteSlideHelper
     {
         return new RemoteSlideHelper($media);
     }
 
     /**
-     * @throws \RuntimeException when the file does not exist
+     * @throws RuntimeException when the file does not exist
      */
     public function prepareMedia(Media $media): void
     {
@@ -71,7 +75,7 @@ class RemoteSlideHandler extends AbstractMediaHandler
                         )
                     );
                     $slide->setThumbnailUrl($json->thumbnail);
-                } catch (\ErrorException $e) {
+                } catch (ErrorException $e) {
                     // Silent exception - should not bubble up since failure to create a thumbnail is not a fatal error
                 }
 
@@ -109,8 +113,8 @@ class RemoteSlideHandler extends AbstractMediaHandler
     public function createNew($data): ?Media
     {
         $result = null;
-        if (\is_string($data)) {
-            if (0 !== strpos($data, 'http')) {
+        if (is_string($data)) {
+            if (!str_starts_with($data, 'http')) {
                 $data = 'https://' . $data;
             }
             $parsedUrl = parse_url($data);

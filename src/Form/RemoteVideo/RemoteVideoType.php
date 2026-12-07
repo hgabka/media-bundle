@@ -9,6 +9,8 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+use function count;
+
 class RemoteVideoType extends AbstractRemoteType
 {
     /**
@@ -67,7 +69,7 @@ class RemoteVideoType extends AbstractRemoteType
     protected function getRemoteVideoChoices($configuration): array
     {
         $choices = [];
-        if (\count($configuration)) {
+        if (count($configuration)) {
             foreach ($configuration as $config => $enabled) {
                 if (!$enabled) {
                     continue;

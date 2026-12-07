@@ -8,6 +8,8 @@ use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\ConstraintDefinitionException;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
+use function in_array;
+
 class MediaValidator extends ConstraintValidator
 {
     /**
@@ -70,7 +72,7 @@ class MediaValidator extends ConstraintValidator
             return round($help, 1) . ' kB';
         }
 
-        return round(($help / 1024), 1) . ' MB';
+        return round($help / 1024, 1) . ' MB';
     }
 
     private function validateMimeType(MediaObject $value, $allowedMimeTypes): bool
@@ -79,7 +81,7 @@ class MediaValidator extends ConstraintValidator
 
         foreach ($allowedMimeTypes as $type) {
             if ('image' === $type) {
-                return \in_array($mimeType, [
+                return in_array($mimeType, [
                     'image/gif',
                     'image/png',
                     'image/jpeg',

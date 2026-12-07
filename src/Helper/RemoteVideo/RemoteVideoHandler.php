@@ -2,9 +2,14 @@
 
 namespace Hgabka\MediaBundle\Helper\RemoteVideo;
 
+use Exception;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteVideo\RemoteVideoType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
+use RuntimeException;
+
+use function is_string;
+use function strlen;
 
 /**
  * RemoteVideoStrategy.
@@ -19,12 +24,14 @@ class RemoteVideoHandler extends AbstractMediaHandler
      * @var string
      */
     public const TYPE = 'video';
+
     protected array $configuration = [];
 
     /**
      * Constructor. Takes the configuration of the RemoveVideoHandler.
      *
      * @param array $configuration
+     * @param mixed $priority
      */
     public function __construct($priority, $configuration = [])
     {
@@ -58,8 +65,8 @@ class RemoteVideoHandler extends AbstractMediaHandler
     public function canHandle($object): bool
     {
         if (
-            (\is_string($object)) ||
-            ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
+            is_string($object)
+            || ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
         ) {
             return true;
         }
@@ -67,13 +74,13 @@ class RemoteVideoHandler extends AbstractMediaHandler
         return false;
     }
 
-    public function getFormHelper(Media $media): \Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHelper
+    public function getFormHelper(Media $media): RemoteVideoHelper
     {
         return new RemoteVideoHelper($media);
     }
 
     /**
-     * @throws \RuntimeException when the file does not exist
+     * @throws RuntimeException when the file does not exist
      */
     public function prepareMedia(Media $media): void
     {
@@ -92,7 +99,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
                     } else {
                         $video->setThumbnailUrl('https://img.youtube.com/vi/' . $code . '/maxresdefault.jpg');
                     }
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                 }
 
                 break;
@@ -100,7 +107,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
                 try {
                     $xml = simplexml_load_file('https://vimeo.com/api/v2/video/' . $code . '.xml');
                     $video->setThumbnailUrl((string) $xml->video->thumbnail_large);
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                 }
 
                 break;
@@ -112,10 +119,10 @@ class RemoteVideoHandler extends AbstractMediaHandler
                     $thumbnailUrl = $json->{'thumbnail_large_url'};
                     // dirty hack to fix urls for imagine
                     if (!$this->endsWith($thumbnailUrl, '.jpg') && !$this->endsWith($thumbnailUrl, '.png')) {
-                        $thumbnailUrl = $thumbnailUrl . '&ext=.jpg';
+                        $thumbnailUrl .= '&ext=.jpg';
                     }
                     $video->setThumbnailUrl($thumbnailUrl);
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                 }
 
                 break;
@@ -152,8 +159,8 @@ class RemoteVideoHandler extends AbstractMediaHandler
     public function createNew($data): ?Media
     {
         $result = null;
-        if (\is_string($data)) {
-            if (0 !== strpos($data, 'http')) {
+        if (is_string($data)) {
+            if (!str_starts_with($data, 'http')) {
                 $data = 'http://' . $data;
             }
             $parsedUrl = parse_url($data);
@@ -252,6 +259,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
      */
     private function endsWith(string $str, string $sub): bool
     {
-        return substr($str, \strlen($str) - \strlen($sub)) === $sub;
+        return substr($str, strlen($str) - strlen($sub)) === $sub;
     }
 }

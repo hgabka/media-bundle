@@ -80,7 +80,7 @@ abstract class AbstractRemoteType extends AbstractType
 
         $builder->addEventListener(
             FormEvents::PRE_SET_DATA,
-            function (FormEvent $event) {
+            static function (FormEvent $event) {
                 $helper = $event->getData();
                 $form = $event->getForm();
 
@@ -93,7 +93,7 @@ abstract class AbstractRemoteType extends AbstractType
                         [
                             'class' => Folder::class,
                             'choice_label' => 'optionLabel',
-                            'query_builder' => function (FolderRepository $er) {
+                            'query_builder' => static function (FolderRepository $er) {
                                 return $er->selectFolderQueryBuilder()
                                     ->andWhere('f.parent IS NOT NULL');
                             },

@@ -8,6 +8,7 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 abstract class AbstractMediaHandler
 {
     protected ?HgabkaUtils $hgabkaUtils = null;
+
     private $priority;
 
     /**

@@ -6,10 +6,15 @@ use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\File\FileType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Throwable;
+
+use function array_key_exists;
+use function count;
 
 /**
  * FileHandler.
@@ -118,9 +123,9 @@ class FileHandler extends AbstractMediaHandler
 
     public function canHandle($object): bool
     {
-        if ($object instanceof File ||
-            ($object instanceof Media &&
-            ((!empty($object->getContent()) && is_file($object->getContent())) || 'local' === $object->getLocation()))
+        if ($object instanceof File
+            || ($object instanceof Media
+            && ((!empty($object->getContent()) && is_file($object->getContent())) || 'local' === $object->getLocation()))
         ) {
             return true;
         }
@@ -134,7 +139,7 @@ class FileHandler extends AbstractMediaHandler
     }
 
     /**
-     * @throws \RuntimeException when the file does not exist
+     * @throws RuntimeException when the file does not exist
      */
     public function prepareMedia(Media $media): void
     {
@@ -150,7 +155,7 @@ class FileHandler extends AbstractMediaHandler
 
         if (!$content instanceof File) {
             if (!is_file($content)) {
-                throw new \RuntimeException('Invalid file');
+                throw new RuntimeException('Invalid file');
             }
 
             $file = new File($content);
@@ -161,7 +166,7 @@ class FileHandler extends AbstractMediaHandler
         if ($content instanceof UploadedFile) {
             $pathInfo = pathinfo($content->getClientOriginalName());
 
-            if (!\array_key_exists('extension', $pathInfo)) {
+            if (!array_key_exists('extension', $pathInfo)) {
                 $extensions = $this->mimeTypeGuesser()->getExtensions($contentType);
                 $pathInfo['extension'] = empty($extensions) ? null : reset($extensions);
             }
@@ -197,7 +202,7 @@ class FileHandler extends AbstractMediaHandler
             $allMyKeys = $adapter->keys();
             $everythingfromdir = preg_grep('/' . $folderPath, $allMyKeys);
 
-            if (1 === \count($everythingfromdir)) {
+            if (1 === count($everythingfromdir)) {
                 $adapter->delete($folderPath);
             }
         }
@@ -242,7 +247,7 @@ class FileHandler extends AbstractMediaHandler
     {
         try {
             $original = $this->getNonProtectedOriginalFile($media);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return false;
         }
 
@@ -261,7 +266,7 @@ class FileHandler extends AbstractMediaHandler
     {
         try {
             $original = $this->getProtectedOriginalFile($media);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return false;
         }
 
@@ -278,7 +283,7 @@ class FileHandler extends AbstractMediaHandler
     public function createNew($data): ?Media
     {
         if ($data instanceof File) {
-            /** @var $data File */
+            /** @var File $data */
             $media = new Media();
             if (method_exists($data, 'getClientOriginalName')) {
                 $media->setOriginalFilename($data->getClientOriginalName());
@@ -332,7 +337,7 @@ class FileHandler extends AbstractMediaHandler
 
         $parts = pathinfo($filename);
         $filename = $this->hgabkaUtils->slugify($parts['filename']);
-        if (\array_key_exists('extension', $parts)) {
+        if (array_key_exists('extension', $parts)) {
             $filename .= '.' . strtolower($parts['extension']);
         }
 
