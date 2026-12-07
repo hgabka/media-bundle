@@ -137,7 +137,7 @@ class FileHelper
     }
 
     /**
-     * @return UploadedFile|null
+     * @return File|null
      */
     public function getFile(): ?File
     {
