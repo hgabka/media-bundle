@@ -102,7 +102,7 @@ class FolderRepository extends NestedTreeRepository
      *
      * @return object
      */
-    public function getFolder(int $folderId): Folder
+    public function getFolder($folderId): Folder
     {
         $folder = $this->find($folderId);
         if (!$folder) {
