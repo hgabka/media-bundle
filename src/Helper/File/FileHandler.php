@@ -271,12 +271,12 @@ class FileHandler extends AbstractMediaHandler
         return $this->getFileSystemForMedia($media)->get($this->getFilePath($media), true);
     }
 
-    public function getProtectedOriginalFile(Media $media, bool $create = false)
+    public function getProtectedOriginalFile(Media $media, bool $create = false): \Gaufrette\File
     {
         return $this->protectedFileSystem->get($this->getFilePath($media), $create);
     }
 
-    public function getNonProtectedOriginalFile(Media $media, bool $create = false)
+    public function getNonProtectedOriginalFile(Media $media, bool $create = false): \Gaufrette\File
     {
         return $this->fileSystem->get($this->getFilePath($media), $create);
     }

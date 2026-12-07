@@ -30,7 +30,7 @@ abstract class AbstractRemoteHelper
     /**
      * @param string $name
      */
-    public function setName($name)
+    public function setName($name): void
     {
         $this->media->setName($name);
     }
@@ -46,7 +46,7 @@ abstract class AbstractRemoteHelper
     /**
      * @param string $copyright
      */
-    public function setCopyright($copyright)
+    public function setCopyright($copyright): void
     {
         $this->media->setCopyright($copyright);
     }
@@ -62,7 +62,7 @@ abstract class AbstractRemoteHelper
     /**
      * @param string $description
      */
-    public function setDescription($description)
+    public function setDescription($description): void
     {
         $this->media->setDescription($description);
     }
@@ -90,7 +90,7 @@ abstract class AbstractRemoteHelper
      *
      * @return self
      */
-    public function setCode($code)
+    public function setCode($code): static
     {
         $this->media->setMetadataValue('code', $code);
 
@@ -112,7 +112,7 @@ abstract class AbstractRemoteHelper
      *
      * @return self
      */
-    public function setThumbnailUrl($url)
+    public function setThumbnailUrl($url): static
     {
         $this->media->setMetadataValue('thumbnail_url', $url);
 
@@ -136,7 +136,7 @@ abstract class AbstractRemoteHelper
      *
      * @return self
      */
-    public function setType($type)
+    public function setType($type): static
     {
         $this->media->setMetadataValue('type', $type);
 
@@ -151,7 +151,7 @@ abstract class AbstractRemoteHelper
         return $this->media->getFolder();
     }
 
-    public function setFolder(Folder $folder)
+    public function setFolder(Folder $folder): void
     {
         $this->media->setFolder($folder);
     }

@@ -59,7 +59,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @return mixed
      */
-    public function getSoundcloudApiKey()
+    public function getSoundcloudApiKey(): ?string
     {
         return $this->soundcloudApiKey;
     }

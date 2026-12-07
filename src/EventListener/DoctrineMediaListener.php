@@ -89,7 +89,7 @@ class DoctrineMediaListener
         $this->saveMedia($eventArgs->getObject());
     }
 
-    public function preRemove(PreRemoveEventArgs $eventArgs)
+    public function preRemove(PreRemoveEventArgs $eventArgs): void
     {
     }
 

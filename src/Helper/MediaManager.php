@@ -201,7 +201,7 @@ class MediaManager
     /**
      * @return bool|string
      */
-    public function getMediaSize(Media $media)
+    public function getMediaSize(Media $media): int|false
     {
         /** @var SplFileInfo $file */
         $file = $this->getHandler($media)->getOriginalFile($media);

@@ -27,7 +27,7 @@ abstract class AbstractMediaHandler
         return $this->priority;
     }
 
-    public function setHgabkaUtils(HgabkaUtils $utils)
+    public function setHgabkaUtils(HgabkaUtils $utils): void
     {
         $this->hgabkaUtils = $utils;
     }
