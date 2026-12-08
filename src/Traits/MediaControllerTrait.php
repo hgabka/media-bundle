@@ -30,7 +30,6 @@ trait MediaControllerTrait
 {
     protected ?FilterBuilder $filterBuilder = null;
 
-    /** @var MediaAdmin */
     protected $admin;
 
     protected ?MediaManager $manager = null;

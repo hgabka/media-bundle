@@ -9,14 +9,14 @@ use Symfony\Component\Validator\Constraint;
  */
 class Media extends Constraint
 {
-    public const NOT_FOUND_ERROR = 1;
-    public const NOT_READABLE_ERROR = 2;
-    public const EMPTY_ERROR = 3;
-    public const INVALID_MIME_TYPE_ERROR = 5;
-    public const TOO_WIDE_ERROR = 11;
-    public const TOO_NARROW_ERROR = 12;
-    public const TOO_HIGH_ERROR = 13;
-    public const TOO_LOW_ERROR = 14;
+    public const int NOT_FOUND_ERROR = 1;
+    public const int NOT_READABLE_ERROR = 2;
+    public const int EMPTY_ERROR = 3;
+    public const int INVALID_MIME_TYPE_ERROR = 5;
+    public const int TOO_WIDE_ERROR = 11;
+    public const int TOO_NARROW_ERROR = 12;
+    public const int TOO_HIGH_ERROR = 13;
+    public const int TOO_LOW_ERROR = 14;
 
     public $minHeight;
 

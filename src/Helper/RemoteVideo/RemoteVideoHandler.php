@@ -19,11 +19,11 @@ class RemoteVideoHandler extends AbstractMediaHandler
     /**
      * @var string
      */
-    public const CONTENT_TYPE = 'remote/video';
+    public const string CONTENT_TYPE = 'remote/video';
     /**
      * @var string
      */
-    public const TYPE = 'video';
+    public const string TYPE = 'video';
 
     protected array $configuration = [];
 

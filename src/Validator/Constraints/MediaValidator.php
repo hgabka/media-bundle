@@ -14,8 +14,6 @@ use function in_array;
 class MediaValidator extends ConstraintValidator
 {
     /**
-     * @param MediaObject $value
-     *
      * @throws ConstraintDefinitionException
      */
     public function validate($value, Constraint $constraint): void

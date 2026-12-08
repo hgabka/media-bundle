@@ -18,9 +18,9 @@ class RemoteSlideHandler extends AbstractMediaHandler
     /**
      * @var string
      */
-    public const CONTENT_TYPE = 'remote/slide';
+    public const string CONTENT_TYPE = 'remote/slide';
 
-    public const TYPE = 'slide';
+    public const string TYPE = 'slide';
 
     public function getName(): string
     {
