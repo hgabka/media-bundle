@@ -5,6 +5,7 @@ namespace Hgabka\MediaBundle\Controller;
 use Doctrine\ORM\EntityManager;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Form\SubFolderType;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -12,7 +13,6 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Hgabka\UtilsBundle\Helper\RequestHelper;
 
 /**
  * FolderController.

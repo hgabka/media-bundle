@@ -8,8 +8,8 @@ use Hgabka\UtilsBundle\Helper\Menu\MenuAdaptorInterface;
 use Hgabka\UtilsBundle\Helper\Menu\MenuBuilder;
 use Hgabka\UtilsBundle\Helper\Menu\MenuItem;
 use Hgabka\UtilsBundle\Helper\Menu\TopMenuItem;
-use Symfony\Component\HttpFoundation\Request;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use Symfony\Component\HttpFoundation\Request;
 
 use function in_array;
 

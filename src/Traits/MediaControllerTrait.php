@@ -3,7 +3,6 @@
 namespace Hgabka\MediaBundle\Traits;
 
 use Doctrine\Persistence\ManagerRegistry;
-use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
 use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
@@ -15,6 +14,7 @@ use Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHandler;
 use Hgabka\UtilsBundle\AdminList\FilterBuilder;
 use Hgabka\UtilsBundle\AdminList\FilterType\FilterTypeInterface;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM;
+use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;

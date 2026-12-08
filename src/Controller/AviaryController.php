@@ -5,12 +5,12 @@ namespace Hgabka\MediaBundle\Controller;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Bridge\Doctrine\ManagerRegistry;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Hgabka\UtilsBundle\Helper\RequestHelper;
 
 /**
  * Controller class which Aviary can use to upload the edited image and add it to the database.

@@ -27,7 +27,7 @@ class MediaMultiType extends AbstractType
 
     /**
      * @param EntityManagerInterface $objectManager The media manager
-     * @param mixed         $utils
+     * @param mixed                  $utils
      */
     public function __construct(MediaManager $mediaManager, EntityManagerInterface $objectManager, $utils)
     {

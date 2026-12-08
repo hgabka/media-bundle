@@ -12,7 +12,6 @@ use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use SortDirection;
 
-
 /**
  * FolderRepository.
  *
