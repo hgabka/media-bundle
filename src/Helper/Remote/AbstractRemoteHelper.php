@@ -58,7 +58,6 @@ abstract class AbstractRemoteHelper
     /**
      * Set code.
      *
-     *
      * @return self
      */
     public function setCode(string $code): static
@@ -75,7 +74,6 @@ abstract class AbstractRemoteHelper
 
     /**
      * Set thumbnail url.
-     *
      *
      * @return self
      */
@@ -96,7 +94,6 @@ abstract class AbstractRemoteHelper
 
     /**
      * Set type.
-     *
      *
      * @return self
      */

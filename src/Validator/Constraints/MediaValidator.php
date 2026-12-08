@@ -7,8 +7,8 @@ use Hgabka\MediaBundle\Entity\Media as MediaObject;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\ConstraintDefinitionException;
-
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
+
 use function in_array;
 
 class MediaValidator extends ConstraintValidator

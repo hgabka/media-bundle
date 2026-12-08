@@ -28,6 +28,7 @@ class MediaMultiType extends AbstractType
     /**
      * @param MediaManager  $mediaManager  The media manager
      * @param ObjectManager $objectManager The media manager
+     * @param mixed         $utils
      */
     public function __construct(MediaManager $mediaManager, ObjectManager $objectManager, $utils)
     {
