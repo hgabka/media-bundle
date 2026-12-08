@@ -9,6 +9,7 @@ use Hgabka\MediaBundle\Helper\FolderManager;
 use Hgabka\MediaBundle\Traits\MediaControllerTrait;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -120,7 +121,7 @@ class MediaAdminController extends CRUDController
         return $this->renderWithExtraParams('@HgabkaMedia/Folder/show.html.twig', $params);
     }
 
-    private function createEmptyForm()
+    private function createEmptyForm(): FormInterface
     {
         $defaultData = ['checked' => false];
         $form = $this->createFormBuilder($defaultData)
