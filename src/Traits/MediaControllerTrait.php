@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Traits;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
 use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
@@ -174,9 +175,10 @@ trait MediaControllerTrait
         $filters = $this->getFilterBuilder()->getCurrentFilters();
         // @var Filter $filter
         foreach ($filters as $filter) {
-            // @var AbstractORMFilterType $type
             $type = $filter->getType();
-            $type->setQueryBuilder($queryBuilder);
+            if ($type instanceof AbstractORMFilterType) {
+                $type->setQueryBuilder($queryBuilder);
+            }
             $filter->apply();
         }
 

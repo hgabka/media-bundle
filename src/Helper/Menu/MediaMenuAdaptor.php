@@ -9,6 +9,7 @@ use Hgabka\UtilsBundle\Helper\Menu\MenuBuilder;
 use Hgabka\UtilsBundle\Helper\Menu\MenuItem;
 use Hgabka\UtilsBundle\Helper\Menu\TopMenuItem;
 use Symfony\Component\HttpFoundation\Request;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 
 use function in_array;
 
@@ -36,7 +37,7 @@ class MediaMenuAdaptor implements MenuAdaptorInterface
         if (null === $parent) {
             // Add menu item for root gallery
             $rootFolders = $this->repo->getRootNodes();
-            $currentId = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'folderId');
+            $currentId = RequestHelper::get($request, 'folderId');
             $currentFolder = null;
             if (isset($currentId)) {
                 // @var Folder $currentFolder

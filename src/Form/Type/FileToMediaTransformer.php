@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Form\Type;
 
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
@@ -36,7 +37,7 @@ class FileToMediaTransformer implements DataTransformerInterface
     }
 
     /**
-     * @param Media $entity The value in the original representation
+     * @param mixed $entity The value in the original representation (a Media or empty)
      *
      * @throws UnexpectedTypeException  when the argument is not an object
      * @throws InvalidArgumentException when the parameter is a collection
@@ -68,7 +69,7 @@ class FileToMediaTransformer implements DataTransformerInterface
      * @throws UnexpectedTypeException       when the parameter is not numeric
      * @throws TransformationFailedException when the media item cannot be loaded/found
      *
-     * @return Media
+     * @return null|Media
      */
     public function reverseTransform(mixed $value): mixed
     {

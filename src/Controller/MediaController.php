@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 
 use function array_key_exists;
 use function count;
@@ -161,7 +162,6 @@ class MediaController extends BaseMediaController
             $tempDir = sys_get_temp_dir();
         }
         $targetDir = rtrim($tempDir, '/') . DIRECTORY_SEPARATOR . 'plupload';
-        $cleanupTargetDir = true; // Remove old files
         $maxFileAge = 5 * 60 * 60; // Temp file age in seconds
 
         // Create target dir
@@ -190,32 +190,30 @@ class MediaController extends BaseMediaController
         }
 
         // Remove old temp files
-        if ($cleanupTargetDir) {
-            if (!is_dir($targetDir) || !$dir = opendir($targetDir)) {
-                return $this->returnJsonError('100', 'Failed to open temp directory.');
-            }
-
-            while (false !== ($file = readdir($dir))) {
-                $tmpFilePath = $targetDir . DIRECTORY_SEPARATOR . $file;
-
-                // If temp file is current file proceed to the next
-                if ($tmpFilePath === "{$filePath}.part") {
-                    continue;
-                }
-
-                // Remove temp file if it is older than the max age and is not the current file
-                if (preg_match('/\.part$/', $file) && (filemtime($tmpFilePath) < time() - $maxFileAge)) {
-                    $success = @unlink($tmpFilePath);
-                    if (true !== $success) {
-                        return $this->returnJsonError('106', 'Could not remove temp file: ' . $filePath);
-                    }
-                }
-            }
-            closedir($dir);
+        if (!is_dir($targetDir) || !$dir = opendir($targetDir)) {
+            return $this->returnJsonError('100', 'Failed to open temp directory.');
         }
 
+        while (false !== ($file = readdir($dir))) {
+            $tmpFilePath = $targetDir . DIRECTORY_SEPARATOR . $file;
+
+            // If temp file is current file proceed to the next
+            if ($tmpFilePath === "$filePath.part") {
+                continue;
+            }
+
+            // Remove temp file if it is older than the max age and is not the current file
+            if (preg_match('/\.part$/', $file) && (filemtime($tmpFilePath) < time() - $maxFileAge)) {
+                $success = @unlink($tmpFilePath);
+                if (true !== $success) {
+                    return $this->returnJsonError('106', 'Could not remove temp file: ' . $filePath);
+                }
+            }
+        }
+        closedir($dir);
+
         // Open temp file
-        if (!$out = @fopen("{$filePath}.part", $chunks ? 'ab' : 'wb')) {
+        if (!$out = @fopen("$filePath.part", $chunks ? 'ab' : 'wb')) {
             return $this->returnJsonError('102', 'Failed to open output stream.');
         }
 
@@ -244,7 +242,7 @@ class MediaController extends BaseMediaController
         // Check if file has been uploaded
         if (!$chunks || $chunk === $chunks - 1) {
             // Strip the temp .part suffix off
-            rename("{$filePath}.part", $filePath);
+            rename("$filePath.part", $filePath);
         }
 
         $em = $this->doctrine->getManager();
@@ -291,14 +289,12 @@ class MediaController extends BaseMediaController
         // @var Folder $folder
         $folder = $em->getRepository(Folder::class)->getFolder($folderId);
 
-        $drop = null;
-
         if (array_key_exists('files', $_FILES) && 0 === $_FILES['files']['error']) {
             $drop = $request->files->get('files');
         } elseif ($request->files->get('file')) {
             $drop = $request->files->get('file');
         } else {
-            $drop = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'text');
+            $drop = RequestHelper::get($request, 'text');
         }
         $media = $this->getManager()->createNew($drop);
         if ($media) {
@@ -308,7 +304,7 @@ class MediaController extends BaseMediaController
             return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_success')]));
         }
 
-        $request->getSession()->getFlashBag()->add(
+        $this->addFlash(
             FlashTypes::DANGER,
             $this->getTranslator()->trans('kuma_admin.media.flash.drop_unrecognized')
         );
@@ -348,8 +344,8 @@ class MediaController extends BaseMediaController
     {
         $this->getAdmin()->checkAccess('create');
 
-        $cKEditorFuncNum = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'CKEditorFuncNum');
-        $linkChooser = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'linkChooser');
+        $cKEditorFuncNum = RequestHelper::get($request, 'CKEditorFuncNum');
+        $linkChooser = RequestHelper::get($request, 'linkChooser');
 
         $extraParams = [];
         if (null !== $cKEditorFuncNum) {
@@ -469,7 +465,7 @@ class MediaController extends BaseMediaController
     {
         return new JsonResponse([
             'jsonrpc' => '2.0',
-            'error ' => [
+            'error' => [
                 'code' => $code,
                 'message' => $message,
             ],

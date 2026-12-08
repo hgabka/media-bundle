@@ -142,6 +142,17 @@ class FileHandlerTest extends TestCase
         $this->assertMatchesRegularExpression('#^/uploads/media/\w/\w/my-report\.txt$#', $media->getUrl());
     }
 
+    public function testAnUploadWithoutAnExtensionGetsOneFromItsContent(): void
+    {
+        $handler = $this->handler();
+        $media = $handler->createNew($this->upload('logo', base64_decode(self::PNG)));
+
+        $handler->prepareMedia($media);
+
+        $this->assertSame('logo.png', $media->getOriginalFilename());
+        $this->assertSame('image/png', $media->getContentType());
+    }
+
     public function testPrepareMediaWithoutContentOnlyAssignsAUuid(): void
     {
         $handler = $this->handler();

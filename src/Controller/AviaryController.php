@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 
 /**
  * Controller class which Aviary can use to upload the edited image and add it to the database.
@@ -37,7 +38,7 @@ class AviaryController extends BaseMediaController
         $media = clone $media;
         $handler = $mediaManager->getHandler($media);
         $fileHelper = $handler->getFormHelper($media);
-        $fileHelper->getMediaFromUrl(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'url'));
+        $fileHelper->getMediaFromUrl(RequestHelper::get($request, 'url'));
         $media = $fileHelper->getMedia();
 
         $media->setUuid(null);

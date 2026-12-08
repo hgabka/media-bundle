@@ -15,10 +15,10 @@ class ImageHandler extends FileHandler
     protected ?string $aviaryApiKey = null;
 
     /**
-     * @param int    $priority
-     * @param string $aviaryApiKey The aviary key
+     * @param int         $priority
+     * @param null|string $aviaryApiKey The aviary key
      */
-    public function __construct($priority, MimeTypes $mimeTypeGuesser, $aviaryApiKey)
+    public function __construct($priority, MimeTypes $mimeTypeGuesser, ?string $aviaryApiKey)
     {
         parent::__construct($priority, $mimeTypeGuesser);
         $this->aviaryApiKey = $aviaryApiKey;

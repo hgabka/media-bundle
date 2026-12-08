@@ -135,12 +135,6 @@ class FileHelper
 
         $upload = new UploadedFile($path, $filename);
         $this->getMedia()->setContent($upload);
-
-        if (null === $this->getMedia()) {
-            unlink($path);
-
-            throw new AccessDeniedException('Can not link file');
-        }
     }
 
     public function getMedia(): Media
