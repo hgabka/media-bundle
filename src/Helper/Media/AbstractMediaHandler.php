@@ -42,9 +42,6 @@ abstract class AbstractMediaHandler
 
     abstract public function canHandle($media): bool;
 
-    /**
-     * @return mixed
-     */
     abstract public function getFormHelper(Media $media): object;
 
     abstract public function prepareMedia(Media $media): void;

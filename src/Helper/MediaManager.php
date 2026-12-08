@@ -33,8 +33,6 @@ class MediaManager
 
     /**
      * @param AbstractMediaHandler $handler Media handler
-     *
-     * @return MediaManager
      */
     public function addHandler(AbstractMediaHandler $handler): static
     {
@@ -46,8 +44,6 @@ class MediaManager
 
     /**
      * @param AbstractMediaHandler $handler Media handler
-     *
-     * @return MediaManager
      */
     public function setDefaultHandler(AbstractMediaHandler $handler): static
     {
@@ -58,8 +54,6 @@ class MediaManager
 
     /**
      * Returns handler with the highest priority to handle the Media item which can handle the item. If no handler is found, it returns FileHandler.
-     *
-     * @param mixed $media
      */
     public function getHandler($media): AbstractMediaHandler
     {
@@ -96,9 +90,6 @@ class MediaManager
         return $this->handlers;
     }
 
-    /**
-     * @return MediaManager
-     */
     public function prepareMedia(Media $media): static
     {
         $handler = $this->getHandler($media);

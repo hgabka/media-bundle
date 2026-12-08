@@ -482,7 +482,6 @@ class MediaController extends BaseMediaController
      * @param string $type        The type
      * @param string $redirectUrl The url where we want to redirect to on success
      * @param array  $extraParams The extra parameters that will be passed wen redirecting
-     * @param mixed  $isInModal
      *
      * @return array
      */
