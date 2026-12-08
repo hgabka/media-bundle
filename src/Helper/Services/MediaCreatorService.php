@@ -33,6 +33,7 @@ class MediaCreatorService
     /**
      * @param       $filePath string  The full filepath of the asset you want to upload. The filetype will be automatically detected.
      * @param       $folderId integer For now you still have to manually pass the correct folder ID
+     * @param mixed $andFlush
      */
     public function createFile(string $filePath, $folderId, $andFlush = true): Media
     {
