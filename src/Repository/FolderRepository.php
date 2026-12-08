@@ -30,8 +30,6 @@ use function is_string;
 class FolderRepository extends NestedTreeRepository
 {
     /**
-     * @param Folder $folder The folder
-     *
      * @throws Exception
      */
     public function save(Folder $folder): void
@@ -96,8 +94,6 @@ class FolderRepository extends NestedTreeRepository
 
     /**
      * @throws EntityNotFoundException
-     *
-     * @return object
      */
     public function getFolder(int $folderId): Folder
     {
@@ -211,7 +207,7 @@ class FolderRepository extends NestedTreeRepository
     public function getNodesHierarchyQueryBuilder(
         $node = null,
         $direct = false,
-        $options = [],
+        array $options = [],
         $includeNode = false,
     ): QueryBuilder {
         $qb = parent::getNodesHierarchyQueryBuilder($node, $direct, $options, $includeNode);
@@ -225,7 +221,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * {@inheritdoc}
      */
-    public function getNodesHierarchy($node = null, $direct = false, $options = [], $includeNode = false): array
+    public function getNodesHierarchy($node = null, $direct = false, array $options = [], $includeNode = false): array
     {
         $query = $this->getNodesHierarchyQuery($node, $direct, $options, $includeNode);
         $query->setHint(

@@ -253,9 +253,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
 
     /**
      * String helper.
-     *
-     * @param string $str string
-     * @param string $sub substring
      */
     private function endsWith(string $str, string $sub): bool
     {

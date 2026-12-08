@@ -188,8 +188,6 @@ class Media implements TranslatableInterface
 
     /**
      * Set the specified metadata value.
-     *
-     * @return Media
      */
     public function setMetadataValue(string $key, mixed $value): static
     {
@@ -200,8 +198,6 @@ class Media implements TranslatableInterface
 
     /**
      * Get the specified metadata value.
-     *
-     * @return null|mixed
      */
     public function getMetadataValue(string $key): mixed
     {

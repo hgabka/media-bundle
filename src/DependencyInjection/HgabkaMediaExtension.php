@@ -19,8 +19,7 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
     /**
      * Loads configuration.
      *
-     * @param array            $configs   Configuration
-     * @param ContainerBuilder $container Container
+     * @param array $configs Configuration
      */
     public function load(array $configs, ContainerBuilder $container): void
     {

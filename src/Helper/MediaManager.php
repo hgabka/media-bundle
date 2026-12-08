@@ -33,8 +33,6 @@ class MediaManager
 
     /**
      * @param AbstractMediaHandler $handler Media handler
-     *
-     * @return MediaManager
      */
     public function addHandler(AbstractMediaHandler $handler): static
     {
@@ -46,8 +44,6 @@ class MediaManager
 
     /**
      * @param AbstractMediaHandler $handler Media handler
-     *
-     * @return MediaManager
      */
     public function setDefaultHandler(AbstractMediaHandler $handler): static
     {
@@ -96,9 +92,6 @@ class MediaManager
         return $this->handlers;
     }
 
-    /**
-     * @return MediaManager
-     */
     public function prepareMedia(Media $media): static
     {
         $handler = $this->getHandler($media);
@@ -107,10 +100,6 @@ class MediaManager
         return $this;
     }
 
-    /**
-     * @param Media $media The media
-     * @param bool  $new   Is new
-     */
     public function saveMedia(Media $media, bool $new = false): void
     {
         $handler = $this->getHandler($media);
@@ -179,9 +168,6 @@ class MediaManager
         }
     }
 
-    /**
-     * @return bool|string
-     */
     public function getMediaSize(Media $media): int|false
     {
         /** @var SplFileInfo $file */

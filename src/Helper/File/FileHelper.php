@@ -126,8 +126,6 @@ class FileHelper
         curl_setopt($ch, CURLOPT_FILE, $saveFile);
         curl_exec($ch);
         $effectiveUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-        curl_close($ch);
-
         fclose($saveFile);
         chmod($path, 0o777);
 
