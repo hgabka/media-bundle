@@ -175,3 +175,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 
 - Docblock- és típusjavítások, `curl_close()` eltávolítva (PHP 8.0 óta hatástalan).
 - BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
+
+## 8.9.1
+
+- `FolderRepository::rebuildTree()` DBAL 4-kompatibilis (`executeStatement()`); két osztály `readonly class` lett.

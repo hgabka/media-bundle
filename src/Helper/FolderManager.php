@@ -6,7 +6,7 @@ use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 
-class FolderManager
+readonly class FolderManager
 {
     public function __construct(private FolderRepository $repository, private Security $security)
     {
