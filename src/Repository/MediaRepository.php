@@ -4,6 +4,7 @@ namespace Hgabka\MediaBundle\Repository;
 
 use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\EntityRepository;
+use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use SortDirection;
 
@@ -53,7 +54,7 @@ class MediaRepository extends EntityRepository
         return $this->findBy(['deleted' => true, 'removedFromFileSystem' => false]);
     }
 
-    public function getMediaForFolder($folder, $orderByField = null, string $orderDirection = 'ASC', bool $includeDeleted = false): mixed
+    public function getMediaForFolder(Folder $folder, ?string $orderByField = null, string $orderDirection = 'ASC', bool $includeDeleted = false): mixed
     {
         $qb =
             $this
