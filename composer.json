@@ -69,7 +69,7 @@
     "require": {
         "php": "^8.4",
         "doctrine/orm": "^3.7",
-        "hgabka/utils-bundle": "^8.8",
+        "hgabka/utils-bundle": "^8.9",
         "liip/imagine-bundle": "^2.1",
         "knplabs/gaufrette": "^0.10",
         "symfony/framework-bundle": "^7.0|^8.0",
