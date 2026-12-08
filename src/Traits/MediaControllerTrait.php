@@ -70,9 +70,9 @@ trait MediaControllerTrait
      * @param array               $options    Options
      */
     public function addFilter(
-        $columnName,
+        string $columnName,
         ?FilterTypeInterface $type = null,
-        $filterName = null,
+        ?string $filterName = null,
         array $options = [],
     ): static {
         $this->getFilterBuilder()->add($columnName, $type, $filterName, $options);

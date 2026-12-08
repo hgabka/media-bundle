@@ -19,10 +19,7 @@ class MediaMenuAdaptor implements MenuAdaptorInterface
 {
     private ?FolderRepository $repo = null;
 
-    /**
-     * @param FolderRepository $repo
-     */
-    public function __construct($repo)
+    public function __construct(FolderRepository $repo)
     {
         $this->repo = $repo;
     }

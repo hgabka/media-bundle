@@ -17,10 +17,7 @@ class CurrentValueContainer
         return $this->currentValue;
     }
 
-    /**
-     * @param object $currentValue
-     */
-    public function setCurrentValue($currentValue): void
+    public function setCurrentValue(object $currentValue): void
     {
         $this->currentValue = $currentValue;
     }

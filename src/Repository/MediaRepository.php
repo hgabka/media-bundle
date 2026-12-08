@@ -30,11 +30,9 @@ class MediaRepository extends EntityRepository
     }
 
     /**
-     * @param int $mediaId
-     *
      * @throws EntityNotFoundException
      */
-    public function getMedia($mediaId): object
+    public function getMedia(int $mediaId): object
     {
         $media = $this->find($mediaId);
         if (!$media) {

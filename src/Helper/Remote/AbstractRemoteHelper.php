@@ -20,10 +20,7 @@ abstract class AbstractRemoteHelper
         return $this->media->getName();
     }
 
-    /**
-     * @param string $name
-     */
-    public function setName($name): void
+    public function setName(string $name): void
     {
         $this->media->setName($name);
     }
@@ -33,10 +30,7 @@ abstract class AbstractRemoteHelper
         return $this->media->getCopyright();
     }
 
-    /**
-     * @param string $copyright
-     */
-    public function setCopyright($copyright): void
+    public function setCopyright(string $copyright): void
     {
         $this->media->setCopyright($copyright);
     }
@@ -46,10 +40,7 @@ abstract class AbstractRemoteHelper
         return $this->media->getDescription();
     }
 
-    /**
-     * @param string $description
-     */
-    public function setDescription($description): void
+    public function setDescription(string $description): void
     {
         $this->media->setDescription($description);
     }
@@ -67,11 +58,10 @@ abstract class AbstractRemoteHelper
     /**
      * Set code.
      *
-     * @param string $code
      *
      * @return self
      */
-    public function setCode($code): static
+    public function setCode(string $code): static
     {
         $this->media->setMetadataValue('code', $code);
 
@@ -86,11 +76,10 @@ abstract class AbstractRemoteHelper
     /**
      * Set thumbnail url.
      *
-     * @param string $url
      *
      * @return self
      */
-    public function setThumbnailUrl($url): static
+    public function setThumbnailUrl(string $url): static
     {
         $this->media->setMetadataValue('thumbnail_url', $url);
 
@@ -108,11 +97,10 @@ abstract class AbstractRemoteHelper
     /**
      * Set type.
      *
-     * @param string $type
      *
      * @return self
      */
-    public function setType($type): static
+    public function setType(string $type): static
     {
         $this->media->setMetadataValue('type', $type);
 
