@@ -31,7 +31,6 @@ class RemoteVideoHandler extends AbstractMediaHandler
      * Constructor. Takes the configuration of the RemoveVideoHandler.
      *
      * @param array $configuration
-     * @param mixed $priority
      */
     public function __construct($priority, $configuration = [])
     {
@@ -234,7 +233,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      */
-    public function getImageUrl(Media $media, $basepath): ?string
+    public function getImageUrl(Media $media, string $basepath): ?string
     {
         $helper = new RemoteVideoHelper($media);
 

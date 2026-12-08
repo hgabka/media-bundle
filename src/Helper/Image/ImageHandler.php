@@ -60,7 +60,7 @@ class ImageHandler extends FileHandler
      * @param Media  $media    The media entity
      * @param string $basepath The base path
      */
-    public function getImageUrl(Media $media, $basepath): ?string
+    public function getImageUrl(Media $media, string $basepath): ?string
     {
         if (!$media->isProtected()) {
             return 'local' === $media->getLocation() ? ($basepath . $media->getUrl()) : $media->getUrl();
