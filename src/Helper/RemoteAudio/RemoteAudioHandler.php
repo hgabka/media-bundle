@@ -17,12 +17,12 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * @var string
      */
-    public const CONTENT_TYPE = 'remote/audio';
+    public const string CONTENT_TYPE = 'remote/audio';
 
     /**
      * @var string
      */
-    public const TYPE = 'audio';
+    public const string TYPE = 'audio';
 
     private ?string $soundcloudApiKey = null;
 

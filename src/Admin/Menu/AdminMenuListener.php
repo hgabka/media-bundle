@@ -9,7 +9,7 @@ use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
 class AdminMenuListener
 {
-    public const ICONS = [
+    public const array ICONS = [
         'default' => 'fa fa-file-o',
         'offline' => 'fa fa-chain-broken',
         'folder' => 'fa fa-folder-o',

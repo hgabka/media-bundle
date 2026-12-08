@@ -24,7 +24,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * @var string
      */
-    public const TYPE = 'file';
+    public const string TYPE = 'file';
 
     public ?string $mediaPath = null;
 
