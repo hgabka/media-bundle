@@ -7,7 +7,7 @@ use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
-class AdminMenuListener
+readonly class AdminMenuListener
 {
     public const array ICONS = [
         'default' => 'fa fa-file-o',
