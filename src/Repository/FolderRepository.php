@@ -241,8 +241,7 @@ class FolderRepository extends NestedTreeRepository
 
         // Reset tree...
         $sql = 'UPDATE hg_media_folders SET lvl=NULL,lft=NULL,rgt=NULL';
-        $stmt = $em->getConnection()->prepare($sql);
-        $stmt->execute();
+        $em->getConnection()->executeStatement($sql);
 
         $folders =
             $this
