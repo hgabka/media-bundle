@@ -21,7 +21,6 @@ class MediaType extends AbstractType
     protected ?ObjectManager $objectManager = null;
 
     /**
-     * @param MediaManager  $mediaManager  The media manager
      * @param ObjectManager $objectManager The media manager
      */
     public function __construct(MediaManager $mediaManager, ObjectManager $objectManager)
@@ -37,7 +36,6 @@ class MediaType extends AbstractType
      * top most type. Type extensions can further modify the form.
      *
      * @param FormBuilderInterface $builder The form builder
-     * @param array                $options The options
      *
      * @see FormTypeExtensionInterface::buildForm()
      */

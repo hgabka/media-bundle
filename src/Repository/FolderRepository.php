@@ -30,8 +30,6 @@ use function is_string;
 class FolderRepository extends NestedTreeRepository
 {
     /**
-     * @param Folder $folder The folder
-     *
      * @throws Exception
      */
     public function save(Folder $folder): void

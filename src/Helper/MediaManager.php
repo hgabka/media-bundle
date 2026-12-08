@@ -98,10 +98,6 @@ class MediaManager
         return $this;
     }
 
-    /**
-     * @param Media $media The media
-     * @param bool  $new   Is new
-     */
     public function saveMedia(Media $media, bool $new = false): void
     {
         $handler = $this->getHandler($media);

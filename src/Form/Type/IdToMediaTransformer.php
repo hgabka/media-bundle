@@ -20,10 +20,6 @@ class IdToMediaTransformer implements DataTransformerInterface
 {
     private bool $protected = false;
 
-    /**
-     * @param ObjectManager         $objectManager         The object manager
-     * @param CurrentValueContainer $currentValueContainer The current value container
-     */
     public function __construct(
         private EntityManagerInterface $objectManager,
         private CurrentValueContainer $currentValueContainer,
@@ -58,8 +54,6 @@ class IdToMediaTransformer implements DataTransformerInterface
     }
 
     /**
-     * @param string $key
-     *
      * @throws UnexpectedTypeException       when the parameter is not numeric
      * @throws TransformationFailedException when the media item cannot be loaded/found
      *
