@@ -31,6 +31,7 @@ class RemoteVideoHandler extends AbstractMediaHandler
      * Constructor. Takes the configuration of the RemoveVideoHandler.
      *
      * @param array $configuration
+     * @param mixed $priority
      */
     public function __construct($priority, $configuration = [])
     {

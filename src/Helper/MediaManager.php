@@ -54,6 +54,8 @@ class MediaManager
 
     /**
      * Returns handler with the highest priority to handle the Media item which can handle the item. If no handler is found, it returns FileHandler.
+     *
+     * @param mixed $media
      */
     public function getHandler($media): AbstractMediaHandler
     {

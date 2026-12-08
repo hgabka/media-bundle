@@ -4,7 +4,6 @@ namespace Hgabka\MediaBundle\Form\Type;
 
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ObjectManager;
 use Hgabka\MediaBundle\Entity\Media;
 use InvalidArgumentException;
 use Symfony\Component\Form\DataTransformerInterface;

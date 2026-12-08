@@ -3,7 +3,6 @@
 namespace Hgabka\MediaBundle\Form\Type;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ObjectManager;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
@@ -22,7 +21,7 @@ class FileToMediaTransformer implements DataTransformerInterface
     private ?MediaManager $mediaManager = null;
 
     /**
-     * @param null|mixed            $mediaName
+     * @param null|mixed $mediaName
      */
     public function __construct(
         private EntityManagerInterface $objectManager,

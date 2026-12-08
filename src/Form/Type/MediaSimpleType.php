@@ -25,6 +25,7 @@ class MediaSimpleType extends AbstractType
 
     /**
      * @param ObjectManager $objectManager The media manager
+     * @param mixed         $utils
      */
     public function __construct(MediaManager $mediaManager, ObjectManager $objectManager, $utils)
     {

@@ -21,7 +21,7 @@ class FileAndIdToMediaTransformer implements DataTransformerInterface
     private ?MediaManager $mediaManager = null;
 
     /**
-     * @param null|mixed            $mediaName
+     * @param null|mixed $mediaName
      */
     public function __construct(
         private EntityManagerInterface $objectManager,

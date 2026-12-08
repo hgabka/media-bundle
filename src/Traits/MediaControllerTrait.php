@@ -63,7 +63,7 @@ trait MediaControllerTrait
     }
 
     /**
-     * @param FilterTypeInterface $type       The filter type
+     * @param FilterTypeInterface $type The filter type
      */
     public function addFilter(
         string $columnName,
