@@ -12,7 +12,7 @@ use Symfony\Component\Mime\MimeTypes;
  */
 class ImageHandler extends FileHandler
 {
-    protected $aviaryApiKey;
+    protected ?string $aviaryApiKey = null;
 
     /**
      * @param int    $priority

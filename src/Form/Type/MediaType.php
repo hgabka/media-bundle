@@ -24,7 +24,7 @@ class MediaType extends AbstractType
      * @param MediaManager  $mediaManager  The media manager
      * @param ObjectManager $objectManager The media manager
      */
-    public function __construct($mediaManager, $objectManager)
+    public function __construct(MediaManager $mediaManager, ObjectManager $objectManager)
     {
         $this->mediaManager = $mediaManager;
         $this->objectManager = $objectManager;

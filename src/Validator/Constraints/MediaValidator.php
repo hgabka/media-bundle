@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Validator\Constraints;
 
+use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Entity\Media as MediaObject;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;

@@ -80,10 +80,8 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * Inject the path used in media urls.
-     *
-     * @param string $mediaPath
      */
-    public function setMediaPath($mediaPath): void
+    public function setMediaPath(string $mediaPath): void
     {
         $this->mediaPath = $mediaPath;
     }

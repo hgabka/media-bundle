@@ -11,15 +11,11 @@ use const DIRECTORY_SEPARATOR;
 
 class WebPathResolver extends \Liip\ImagineBundle\Imagine\Cache\Resolver\WebPathResolver
 {
-    /**
-     * @param string $webRootDir
-     * @param string $cachePrefix
-     */
     public function __construct(
         Filesystem $filesystem,
         RequestContext $requestContext,
-        $webRootDir,
-        $cachePrefix,
+        string $webRootDir,
+        string $cachePrefix,
         protected FilterConfiguration $filterConfig,
     ) {
         parent::__construct($filesystem, $requestContext, $webRootDir, $cachePrefix);

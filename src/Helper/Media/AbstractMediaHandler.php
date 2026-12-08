@@ -9,7 +9,7 @@ abstract class AbstractMediaHandler
 {
     protected ?HgabkaUtils $hgabkaUtils = null;
 
-    private $priority;
+    private ?int $priority = null;
 
     /**
      * @param int $priority

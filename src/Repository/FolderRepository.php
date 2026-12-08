@@ -95,13 +95,11 @@ class FolderRepository extends NestedTreeRepository
     }
 
     /**
-     * @param int $folderId
-     *
      * @throws EntityNotFoundException
      *
      * @return object
      */
-    public function getFolder($folderId): Folder
+    public function getFolder(int $folderId): Folder
     {
         $folder = $this->find($folderId);
         if (!$folder) {
