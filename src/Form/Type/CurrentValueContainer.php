@@ -7,10 +7,7 @@ namespace Hgabka\MediaBundle\Form\Type;
  */
 class CurrentValueContainer
 {
-    /**
-     * @var object
-     */
-    private $currentValue;
+    private ?object $currentValue = null;
 
     public function getCurrentValue(): ?object
     {

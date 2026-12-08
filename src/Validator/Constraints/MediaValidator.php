@@ -14,8 +14,6 @@ use function in_array;
 class MediaValidator extends ConstraintValidator
 {
     /**
-     * @param mixed $value
-     *
      * @throws ConstraintDefinitionException
      */
     public function validate($value, Constraint $constraint): void
@@ -76,7 +74,7 @@ class MediaValidator extends ConstraintValidator
         return round($help / 1024, 1) . ' MB';
     }
 
-    private function validateMimeType(MediaObject $value, $allowedMimeTypes): bool
+    private function validateMimeType(MediaObject $value, array $allowedMimeTypes): bool
     {
         $mimeType = strtolower($value->getContentType());
 

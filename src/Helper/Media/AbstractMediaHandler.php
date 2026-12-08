@@ -11,10 +11,7 @@ abstract class AbstractMediaHandler
 
     private ?int $priority = null;
 
-    /**
-     * @param int $priority
-     */
-    public function __construct($priority = 0)
+    public function __construct(?int $priority = 0)
     {
         $this->priority = $priority;
     }
