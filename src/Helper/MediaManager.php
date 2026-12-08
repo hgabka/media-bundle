@@ -166,9 +166,6 @@ class MediaManager
         }
     }
 
-    /**
-     * @return bool|string
-     */
     public function getMediaSize(Media $media): int|false
     {
         /** @var SplFileInfo $file */

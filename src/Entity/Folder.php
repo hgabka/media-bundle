@@ -107,7 +107,7 @@ class Folder implements TranslatableInterface
     }
 
     /**
-     * @return Folder[]:
+     * @return list<Folder> the ancestors, nearest first
      */
     public function getParents(): array
     {

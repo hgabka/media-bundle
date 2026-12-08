@@ -94,8 +94,6 @@ class FolderRepository extends NestedTreeRepository
 
     /**
      * @throws EntityNotFoundException
-     *
-     * @return object
      */
     public function getFolder(int $folderId): Folder
     {
