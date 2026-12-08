@@ -35,7 +35,7 @@ class MediaCreatorService
      * @param       $folderId integer For now you still have to manually pass the correct folder ID
      * @param mixed $andFlush
      */
-    public function createFile(string $filePath, $folderId, $andFlush = true): Media
+    public function createFile(string $filePath, $folderId, bool $andFlush = true): Media
     {
         $fileHandler = $this->container->get('hgabka_media.media_handlers.file');
 
