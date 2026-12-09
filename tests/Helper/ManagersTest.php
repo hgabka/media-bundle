@@ -38,6 +38,19 @@ class ManagersTest extends TestCase
         $this->assertSame($file, $manager->getHandlerForType('unknown'));
     }
 
+    public function testARemoteMediaHasNoFileContentOrSize(): void
+    {
+        $file = new FileHandler(0, new MimeTypes());
+        $video = new RemoteVideoHandler(1, []);
+        $manager = $this->mediaManager()->setDefaultHandler($file);
+        $manager->addHandler($file)->addHandler($video);
+        $remote = (new Media())->setContentType('remote/video');
+
+        $this->assertNull($manager->getMediaContent($remote));
+        $this->assertSame(0, $manager->getMediaSize($remote));
+        $this->assertNull($manager->getMediaInfo($remote)['width']);
+    }
+
     public function testMediaPathOfAPublicAndAProtectedMedia(): void
     {
         $manager = $this->mediaManager();

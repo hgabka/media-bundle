@@ -2,7 +2,6 @@
 
 namespace Hgabka\MediaBundle\Validator\Constraints;
 
-use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Entity\Media as MediaObject;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -49,7 +48,7 @@ class MediaValidator extends ConstraintValidator
                 $this->context->buildViolation($constraint->maxSizeErrorMessage)
                               ->setParameter('{{ size }}', $value->getFileSize())
                               ->setParameter('{{ maxSize }}', $this->getFileSizeText($constraint->maxSize))
-                              ->setCode(Media::INVALID_MIME_TYPE_ERROR)
+                              ->setCode(Media::TOO_LARGE_ERROR)
                               ->addViolation();
 
                 return;

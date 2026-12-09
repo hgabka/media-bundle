@@ -150,6 +150,8 @@ hg_media:
         choose: Choose
         delete: Delete
         media_chooser: Media-chooser
+        icon_chooser: Icon chooser
+        icon_chooser_empty: No icons found in the font
         choose_from_media: Choose from Media
         choose_or: OR
 

@@ -17,8 +17,6 @@ use function is_object;
  */
 class IdToMediaTransformer implements DataTransformerInterface
 {
-    private bool $protected = false;
-
     public function __construct(
         private EntityManagerInterface $objectManager,
         private CurrentValueContainer $currentValueContainer,
@@ -26,7 +24,7 @@ class IdToMediaTransformer implements DataTransformerInterface
     }
 
     /**
-     * @param Media $entity The value in the original representation
+     * @param mixed $entity The value in the original representation (a Media or empty)
      *
      * @throws UnexpectedTypeException  when the argument is not an object
      * @throws InvalidArgumentException when the parameter is a collection
@@ -56,7 +54,7 @@ class IdToMediaTransformer implements DataTransformerInterface
      * @throws UnexpectedTypeException       when the parameter is not numeric
      * @throws TransformationFailedException when the media item cannot be loaded/found
      *
-     * @return Media
+     * @return null|Media
      */
     public function reverseTransform(mixed $key): mixed
     {

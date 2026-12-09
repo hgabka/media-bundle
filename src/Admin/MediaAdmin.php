@@ -2,18 +2,10 @@
 
 namespace Hgabka\MediaBundle\Admin;
 
-use Hgabka\MediaBundle\Helper\MediaManager;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 
 class MediaAdmin extends AbstractAdmin
 {
-    private ?MediaManager $manager = null;
-
-    public function setManager(MediaManager $manager): void
-    {
-        $this->manager = $manager;
-    }
-
     public function generateBaseRoutePattern(bool $isChildAdmin = false): string
     {
         return 'mediatar';

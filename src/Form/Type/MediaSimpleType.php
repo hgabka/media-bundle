@@ -2,7 +2,7 @@
 
 namespace Hgabka\MediaBundle\Form\Type;
 
-use Doctrine\Persistence\ObjectManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
@@ -19,15 +19,15 @@ class MediaSimpleType extends AbstractType
 {
     protected ?MediaManager $mediaManager = null;
 
-    protected ?ObjectManager $objectManager = null;
+    protected EntityManagerInterface $objectManager;
 
     protected ?HgabkaUtils $hgabkaUtils = null;
 
     /**
-     * @param ObjectManager $objectManager The media manager
-     * @param mixed         $utils
+     * @param EntityManagerInterface $objectManager The media manager
+     * @param mixed                  $utils
      */
-    public function __construct(MediaManager $mediaManager, ObjectManager $objectManager, $utils)
+    public function __construct(MediaManager $mediaManager, EntityManagerInterface $objectManager, $utils)
     {
         $this->mediaManager = $mediaManager;
         $this->objectManager = $objectManager;
@@ -50,12 +50,12 @@ class MediaSimpleType extends AbstractType
         $repo = $this->objectManager->getRepository(Folder::class);
         if (!empty($options['folderid'])) {
             $folder = $repo->getFolder($options['folderid']);
-            if ($folder && $folder->isDeleted()) {
+            if ($folder->isDeleted()) {
                 $folder = null;
             }
         }
         if (!$folder && !empty($options['foldername'])) {
-            $folder = $repo->findOneByInternalName($options['foldername']);
+            $folder = $repo->findOneBy(['internalName' => $options['foldername']]);
             if ($folder && $folder->isDeleted()) {
                 $folder = null;
             }
@@ -66,8 +66,8 @@ class MediaSimpleType extends AbstractType
         if (!$folder) {
             if (!empty($options['foldername']) && !empty($options['parentfolder'])) {
                 $parentFolder = $options['parentfolder'] instanceof Folder
-                    ? $parentFolder
-                    : $repo->findOneByInternalName($options['parentfolder']);
+                    ? $options['parentfolder']
+                    : $repo->findOneBy(['internalName' => $options['parentfolder']]);
                 if (!$parentFolder) {
                     $parentFolder = $repo->getFirstTopFolder();
                 }

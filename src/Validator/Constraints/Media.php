@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Validator\Constraints;
 
+use Symfony\Component\Validator\Attribute\HasNamedArguments;
 use Symfony\Component\Validator\Constraint;
 
 /**
@@ -9,28 +10,29 @@ use Symfony\Component\Validator\Constraint;
  */
 class Media extends Constraint
 {
-    public const int NOT_FOUND_ERROR = 1;
-    public const int NOT_READABLE_ERROR = 2;
-    public const int EMPTY_ERROR = 3;
-    public const int INVALID_MIME_TYPE_ERROR = 5;
-    public const int TOO_WIDE_ERROR = 11;
-    public const int TOO_NARROW_ERROR = 12;
-    public const int TOO_HIGH_ERROR = 13;
-    public const int TOO_LOW_ERROR = 14;
+    public const string NOT_FOUND_ERROR = 'hg_media_not_found_error';
+    public const string NOT_READABLE_ERROR = 'hg_media_not_readable_error';
+    public const string EMPTY_ERROR = 'hg_media_empty_error';
+    public const string TOO_LARGE_ERROR = 'hg_media_too_large_error';
+    public const string INVALID_MIME_TYPE_ERROR = 'hg_media_invalid_mime_type_error';
+    public const string TOO_WIDE_ERROR = 'hg_media_too_wide_error';
+    public const string TOO_NARROW_ERROR = 'hg_media_too_narrow_error';
+    public const string TOO_HIGH_ERROR = 'hg_media_too_high_error';
+    public const string TOO_LOW_ERROR = 'hg_media_too_low_error';
 
-    public $minHeight;
+    public ?int $minHeight = null;
 
-    public $maxHeight;
+    public ?int $maxHeight = null;
 
-    public $minWidth;
+    public ?int $minWidth = null;
 
-    public $maxWidth;
+    public ?int $maxWidth = null;
 
-    public $binaryFormat;
+    public ?bool $binaryFormat = null;
 
     public ?array $mimeTypes = [];
 
-    public $maxSize;
+    public ?int $maxSize = null;
 
     public ?string $notFoundMessage = 'hg_media.errors.not_found';
 
@@ -66,6 +68,7 @@ class Media extends Constraint
         self::NOT_FOUND_ERROR => 'NOT_FOUND_ERROR',
         self::NOT_READABLE_ERROR => 'NOT_READABLE_ERROR',
         self::EMPTY_ERROR => 'EMPTY_ERROR',
+        self::TOO_LARGE_ERROR => 'TOO_LARGE_ERROR',
         self::INVALID_MIME_TYPE_ERROR => 'INVALID_MIME_TYPE_ERROR',
         self::TOO_HIGH_ERROR => 'TOO_HIGH_ERROR',
         self::TOO_LOW_ERROR => 'TOO_LOW_ERROR',
@@ -73,8 +76,29 @@ class Media extends Constraint
         self::TOO_NARROW_ERROR => 'TOO_NARROW_ERROR',
     ];
 
-    public function __construct($options = null)
-    {
-        parent::__construct($options);
+    /**
+     * Since Symfony 8 the options of a constraint are named arguments (an options array is ignored).
+     */
+    #[HasNamedArguments]
+    public function __construct(
+        ?array $mimeTypes = null,
+        ?int $maxSize = null,
+        ?int $minWidth = null,
+        ?int $maxWidth = null,
+        ?int $minHeight = null,
+        ?int $maxHeight = null,
+        ?bool $binaryFormat = null,
+        ?array $groups = null,
+        mixed $payload = null,
+    ) {
+        parent::__construct(null, $groups, $payload);
+
+        $this->mimeTypes = $mimeTypes ?? $this->mimeTypes;
+        $this->maxSize = $maxSize ?? $this->maxSize;
+        $this->minWidth = $minWidth ?? $this->minWidth;
+        $this->maxWidth = $maxWidth ?? $this->maxWidth;
+        $this->minHeight = $minHeight ?? $this->minHeight;
+        $this->maxHeight = $maxHeight ?? $this->maxHeight;
+        $this->binaryFormat = $binaryFormat ?? $this->binaryFormat;
     }
 }

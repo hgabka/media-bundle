@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Helper\File;
 
+use Gaufrette\File as GaufretteFile;
 use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\File\FileType;
@@ -33,11 +34,6 @@ class FileHandler extends AbstractMediaHandler
     public ?Filesystem $fileSystem = null;
 
     public ?Filesystem $protectedFileSystem = null;
-
-    /**
-     * @var ExtensionGuesserInterface
-     */
-    public $extensionGuesser;
 
     protected ?UrlGeneratorInterface $urlGenerator = null;
 
@@ -119,11 +115,11 @@ class FileHandler extends AbstractMediaHandler
         return FileType::class;
     }
 
-    public function canHandle($object): bool
+    public function canHandle($media): bool
     {
-        if ($object instanceof File
-            || ($object instanceof Media
-            && ((!empty($object->getContent()) && is_file($object->getContent())) || 'local' === $object->getLocation()))
+        if ($media instanceof File
+            || ($media instanceof Media
+            && ((!empty($media->getContent()) && is_file($media->getContent())) || 'local' === $media->getLocation()))
         ) {
             return true;
         }
@@ -165,7 +161,7 @@ class FileHandler extends AbstractMediaHandler
             $pathInfo = pathinfo($content->getClientOriginalName());
 
             if (!array_key_exists('extension', $pathInfo)) {
-                $extensions = $this->mimeTypeGuesser()->getExtensions($contentType);
+                $extensions = $this->mimeTypeGuesser->getExtensions($contentType);
                 $pathInfo['extension'] = empty($extensions) ? null : reset($extensions);
             }
 
@@ -226,17 +222,17 @@ class FileHandler extends AbstractMediaHandler
         $originalFile->setContent(file_get_contents($media->getContent()->getRealPath()));
     }
 
-    public function getOriginalFile(Media $media): \Gaufrette\File
+    public function getOriginalFile(Media $media): GaufretteFile
     {
         return $this->getFileSystemForMedia($media)->get($this->getFilePath($media), true);
     }
 
-    public function getProtectedOriginalFile(Media $media, bool $create = false): \Gaufrette\File
+    public function getProtectedOriginalFile(Media $media, bool $create = false): GaufretteFile
     {
         return $this->protectedFileSystem->get($this->getFilePath($media), $create);
     }
 
-    public function getNonProtectedOriginalFile(Media $media, bool $create = false): \Gaufrette\File
+    public function getNonProtectedOriginalFile(Media $media, bool $create = false): GaufretteFile
     {
         return $this->fileSystem->get($this->getFilePath($media), $create);
     }
@@ -245,7 +241,7 @@ class FileHandler extends AbstractMediaHandler
     {
         try {
             $original = $this->getNonProtectedOriginalFile($media);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return false;
         }
 
@@ -264,7 +260,7 @@ class FileHandler extends AbstractMediaHandler
     {
         try {
             $original = $this->getProtectedOriginalFile($media);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return false;
         }
 

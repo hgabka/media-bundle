@@ -14,6 +14,7 @@ use Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHandler;
 use Hgabka\UtilsBundle\AdminList\FilterBuilder;
 use Hgabka\UtilsBundle\AdminList\FilterType\FilterTypeInterface;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM;
+use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
@@ -174,9 +175,10 @@ trait MediaControllerTrait
         $filters = $this->getFilterBuilder()->getCurrentFilters();
         // @var Filter $filter
         foreach ($filters as $filter) {
-            // @var AbstractORMFilterType $type
             $type = $filter->getType();
-            $type->setQueryBuilder($queryBuilder);
+            if ($type instanceof AbstractORMFilterType) {
+                $type->setQueryBuilder($queryBuilder);
+            }
             $filter->apply();
         }
 

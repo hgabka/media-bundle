@@ -2,7 +2,7 @@
 
 namespace Hgabka\MediaBundle\Form\Type;
 
-use Doctrine\Persistence\ObjectManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -18,12 +18,12 @@ class MediaType extends AbstractType
 {
     protected ?MediaManager $mediaManager = null;
 
-    protected ?ObjectManager $objectManager = null;
+    protected EntityManagerInterface $objectManager;
 
     /**
-     * @param ObjectManager $objectManager The media manager
+     * @param EntityManagerInterface $objectManager The media manager
      */
-    public function __construct(MediaManager $mediaManager, ObjectManager $objectManager)
+    public function __construct(MediaManager $mediaManager, EntityManagerInterface $objectManager)
     {
         $this->mediaManager = $mediaManager;
         $this->objectManager = $objectManager;

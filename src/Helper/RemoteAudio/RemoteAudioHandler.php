@@ -52,11 +52,11 @@ class RemoteAudioHandler extends AbstractMediaHandler
         return $this->soundcloudApiKey;
     }
 
-    public function canHandle($object): bool
+    public function canHandle($media): bool
     {
         if (
-            is_string($object)
-            || ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
+            is_string($media)
+            || ($media instanceof Media && self::CONTENT_TYPE === $media->getContentType())
         ) {
             return true;
         }

@@ -7,8 +7,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\SubFolderType;
-use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
 use Hgabka\MediaBundle\Helper\MediaManager;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,24 +31,23 @@ class ChooserController extends BaseMediaController
 
         $em = $doctrine->getManager();
         $session = $request->getSession();
-        $folderId = false;
 
-        $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type', 'all');
-        $cKEditorFuncNum = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'CKEditorFuncNum');
-        $linkChooser = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'linkChooser');
+        $type = RequestHelper::get($request, 'type', 'all');
+        $cKEditorFuncNum = RequestHelper::get($request, 'CKEditorFuncNum');
+        $linkChooser = RequestHelper::get($request, 'linkChooser');
 
-        $folderName = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'foldername');
+        $folderName = RequestHelper::get($request, 'foldername');
 
         $folderId = false;
 
         if (!empty($folderName)) {
-            $folder = $em->getRepository(Folder::class)->findOneByInternalName($folderName);
+            $folder = $em->getRepository(Folder::class)->findOneBy(['internalName' => $folderName]);
             if ($folder) {
                 $folderId = $folder->getId();
             }
         }
 
-        $fid = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'folderid');
+        $fid = RequestHelper::get($request, 'folderid');
         if (empty($folderId) && !empty($fid)) {
             $folder = $em->getRepository(Folder::class)->find($fid);
             if ($folder) {
@@ -61,12 +60,10 @@ class ChooserController extends BaseMediaController
             try {
                 $em->getRepository(Folder::class)->getFolder($session->get('last-media-folder'));
                 $folderId = $session->get('last-media-folder');
-            } catch (EntityNotFoundException $e) {
-                $folderId = false;
+            } catch (EntityNotFoundException) {
+                // the last visited folder does not exist any more: the default one is used
             }
         }
-
-        $folderConfig = $this->getParameter('hgabka_media.default_ckeditor_folders');
 
         if (!$folderId) {
             $folderConfig = $this->getParameter('hgabka_media.default_ckeditor_folders');
@@ -99,7 +96,7 @@ class ChooserController extends BaseMediaController
             'admin' => $this->getAdmin(),
         ];
 
-        return $this->redirect($this->generateUrl('HgabkaMediaBundle_chooser_show_folder', $params));
+        return $this->redirectToRoute('HgabkaMediaBundle_chooser_show_folder', $params);
     }
 
     #[Route(
@@ -113,18 +110,18 @@ class ChooserController extends BaseMediaController
         $em = $doctrine->getManager();
         $session = $request->getSession();
 
-        $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
-        $cKEditorFuncNum = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'CKEditorFuncNum');
-        $linkChooser = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'linkChooser');
+        $type = RequestHelper::get($request, 'type');
+        $cKEditorFuncNum = RequestHelper::get($request, 'CKEditorFuncNum');
+        $linkChooser = RequestHelper::get($request, 'linkChooser');
 
         // Remember the last visited folder in the session
         $session->set('last-media-folder', $folderId);
 
         // Check when user switches between thumb -and list view
         $viewMode = $request->query->get('viewMode');
-        if ($viewMode && 'list-view' === $viewMode) {
+        if ('list-view' === $viewMode) {
             $session->set('media-list-view', true);
-        } elseif ($viewMode && 'thumb-view' === $viewMode) {
+        } elseif ('thumb-view' === $viewMode) {
             $session->remove('media-list-view');
         }
 
@@ -137,11 +134,7 @@ class ChooserController extends BaseMediaController
         // @var Folder $folder
         $folder = empty($folderId) ? $repo->getFirstTopFolder() : $repo->getFolder($folderId);
 
-        /** @var AbstractMediaHandler $handler */
-        $handler = null;
-        if ($type) {
-            $handler = $mediaHandler->getHandlerForType($type);
-        }
+        $handler = $type ? $mediaHandler->getHandlerForType($type) : null;
 
         $mediaManager = $this->getManager();
 

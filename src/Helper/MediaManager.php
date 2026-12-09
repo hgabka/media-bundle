@@ -144,10 +144,10 @@ class MediaManager
 
     public function getMediaContent(Media $media): ?string
     {
-        /** @var SplFileInfo $file */
-        $file = $this->getHandler($media)->getOriginalFile($media);
+        // only the file handlers keep the original file (a remote video or audio has none)
+        $handler = $this->getHandler($media);
 
-        return $file ? $file->getContent() : null;
+        return $handler instanceof FileHandler ? $handler->getOriginalFile($media)->getContent() : null;
     }
 
     public function convertToProtected(Media $media): void
@@ -170,10 +170,9 @@ class MediaManager
 
     public function getMediaSize(Media $media): int|false
     {
-        /** @var SplFileInfo $file */
-        $file = $this->getHandler($media)->getOriginalFile($media);
+        $handler = $this->getHandler($media);
 
-        return $file ? $file->getSize() : 0;
+        return $handler instanceof FileHandler ? $handler->getOriginalFile($media)->getSize() : 0;
     }
 
     public function getMediaPath(Media $media): string
@@ -187,18 +186,14 @@ class MediaManager
     }
 
     /**
-     * @return array|null[]
+     * @return array<string, mixed>
      */
     public function getMediaInfo(Media $media): array
     {
         $handler = $this->getHandler($media);
-        if (!$handler) {
-            $file = null;
-        } else {
-            $file = $handler->getOriginalFile($media);
-        }
-        /** @var \Gaufrette\File $file */
-        if (!$file || !$file->exists()) {
+        $file = $handler instanceof FileHandler ? $handler->getOriginalFile($media) : null;
+
+        if (null === $file || !$file->exists()) {
             return [
                 'imageinfo' => null,
                 'extrainfo' => null,
@@ -212,16 +207,17 @@ class MediaManager
         $filePath = $this->getMediaPath($media);
         $fileInfo = new SplFileInfo($filePath);
 
-        $info = getimagesize($filePath, $additionalInfo);
+        // false for a file that is not an image
+        $info = @getimagesize($filePath, $additionalInfo) ?: null;
 
         return [
             'imageinfo' => $info,
             'extrainfo' => $additionalInfo,
             'fileinfo' => $fileInfo,
-            'width' => $info[0],
-            'height' => $info[1],
-            'type' => $info[2],
-            'attr' => $info[3],
+            'width' => $info[0] ?? null,
+            'height' => $info[1] ?? null,
+            'type' => $info[2] ?? null,
+            'attr' => $info[3] ?? null,
         ];
     }
 
@@ -229,7 +225,7 @@ class MediaManager
     {
         $fileContent = $this->getMediaContent($media);
 
-        $response = new Response($fileContent);
+        $response = new Response($fileContent ?? '');
 
         if (null === $fileName) {
             $fileName = $media->getOriginalFilename();
@@ -244,7 +240,7 @@ class MediaManager
         );
 
         $response->headers->set('Content-Type', $media->getContentType());
-        $response->headers->set('Content-Length', strlen($fileContent));
+        $response->headers->set('Content-Length', (string) strlen((string) $fileContent));
 
         $response->headers->set('Content-Disposition', $disposition);
 

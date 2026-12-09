@@ -3,13 +3,14 @@
 namespace Hgabka\MediaBundle\Helper\Imagine;
 
 use Liip\ImagineBundle\Binary\BinaryInterface;
+use Liip\ImagineBundle\Imagine\Cache\Resolver\WebPathResolver as LiipWebPathResolver;
 use Liip\ImagineBundle\Imagine\Filter\FilterConfiguration;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Routing\RequestContext;
 
 use const DIRECTORY_SEPARATOR;
 
-class WebPathResolver extends \Liip\ImagineBundle\Imagine\Cache\Resolver\WebPathResolver
+class WebPathResolver extends LiipWebPathResolver
 {
     public function __construct(
         Filesystem $filesystem,
@@ -53,16 +54,7 @@ class WebPathResolver extends \Liip\ImagineBundle\Imagine\Cache\Resolver\WebPath
         }
 
         $info = pathinfo($path);
-        $path = $info['dirname'] . DIRECTORY_SEPARATOR . $info['filename'] . '.' . $format;
 
-        return $path;
-    }
-
-    private function getFullPath($path, $filter): string
-    {
-        // crude way of sanitizing URL scheme ("protocol") part
-        $path = str_replace('://', '---', $path);
-
-        return $this->cachePrefix . '/' . $filter . '/' . ltrim($path, '/');
+        return $info['dirname'] . DIRECTORY_SEPARATOR . $info['filename'] . '.' . $format;
     }
 }

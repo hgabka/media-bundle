@@ -38,6 +38,29 @@ services:
             - { name: form.type}
         public: true
 
+    form.type.iconfont:
+        class: Hgabka\MediaBundle\Form\Type\IconFontType
+        arguments: ['@hgabka_media.icon_font_manager']
+        tags:
+            - { name: form.type }
+
+    hgabka_media.icon_font_manager:
+        class: Hgabka\MediaBundle\Helper\IconFont\IconFontManager
+        calls:
+            - [ setDefaultLoader, [ '@hgabka_media.icon_font.default_loader' ] ]
+
+    hgabka_media.icon_font.default_loader:
+        class: Hgabka\MediaBundle\Helper\IconFont\DefaultIconFontLoader
+        arguments: ['%kernel.project_dir%/public']
+        tags:
+            - { name: 'hgabka_media.icon_font.loader' }
+
+    Hgabka\MediaBundle\Controller\IconFontController:
+        autoconfigure: true
+        autowire: true
+        arguments: ['@hgabka_media.icon_font_manager']
+        tags: ['controller.service_arguments']
+
     form.type.media_simple:
         class: '%hgabka_media.form.type.media_simple.class%'
         arguments:
@@ -159,8 +182,6 @@ services:
         class: Hgabka\MediaBundle\Admin\MediaAdmin
         tags:
             - { name: sonata.admin, model_class: Hgabka\MediaBundle\Entity\Media, controller: Hgabka\MediaBundle\Controller\MediaAdminController, manager_type: orm, group: hg_media.group, icon: '<i class="fas fa-image"></i>', translation_domain: 'messages', label: hg_media.admin.label, label_translator_strategy: 'sonata.admin.label.strategy.underscore' }
-        calls:
-          - [setManager, ["@hgabka_media.media_manager"]]
 
     Hgabka\MediaBundle\DataFixtures\ORM\FolderFixtures:
         tags:

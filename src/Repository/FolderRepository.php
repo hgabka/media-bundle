@@ -6,12 +6,11 @@ use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Exception;
+use Gedmo\Translatable\Query\TreeWalker\TranslationWalker;
 use Gedmo\Tree\Entity\Repository\NestedTreeRepository;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use SortDirection;
-
-use function is_string;
 
 /**
  * FolderRepository.
@@ -226,7 +225,7 @@ class FolderRepository extends NestedTreeRepository
         $query = $this->getNodesHierarchyQuery($node, $direct, $options, $includeNode);
         $query->setHint(
             Query::HINT_CUSTOM_OUTPUT_WALKER,
-            'Gedmo\\Translatable\\Query\\TreeWalker\\TranslationWalker'
+            TranslationWalker::class
         );
 
         return $query->getArrayResult();
@@ -298,15 +297,11 @@ class FolderRepository extends NestedTreeRepository
 
     public function selectParentFolderQueryBuilder(?Folder $parent = null, bool $includeParent = true): QueryBuilder
     {
-        if (is_string($parent)) {
-            $parentFolder = $this->findOneByInternalName($parent);
-        } else {
-            $parentFolder = $parent;
-        }
-
-        if (null === $parentFolder || !$parentFolder instanceof Folder) {
+        if (null === $parent) {
             return $this->selectFolderQueryBuilder();
         }
+
+        $parentFolder = $parent;
 
         $qb = $this->createQueryBuilder('f');
         $qb->where('f.deleted != true');

@@ -53,9 +53,9 @@ class MediaAdminController extends CRUDController
 
         // Check when user switches between thumb -and list view
         $viewMode = $request->query->get('viewMode');
-        if ($viewMode && 'list-view' === $viewMode) {
+        if ('list-view' === $viewMode) {
             $session->set('media-list-view', true);
-        } elseif ($viewMode && 'thumb-view' === $viewMode) {
+        } elseif ('thumb-view' === $viewMode) {
             $session->remove('media-list-view');
         }
 
@@ -64,8 +64,7 @@ class MediaAdminController extends CRUDController
         $em = $this->doctrine;
         $repo = $em->getRepository(Folder::class);
 
-        $folderId = $request->query->get('folderId');
-        // @var Folder $folder
+        $folderId = $request->query->getInt('folderId');
         $folder = empty($folderId) ? $repo->getFirstTopFolder() : $repo->getFolder($folderId);
 
         $sub = new Folder();

@@ -5,6 +5,7 @@ namespace Hgabka\MediaBundle\Controller;
 use Doctrine\ORM\EntityManager;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Form\SubFolderType;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,7 +24,7 @@ class FolderController extends BaseMediaController
         name: 'HgabkaMediaBundle_folder_delete',
         requirements: ['folderId' => '\d+']
     )]
-    public function deleteAction(int $folderId): RedirectResponse
+    public function deleteAction(Request $request, int $folderId): RedirectResponse
     {
         $this->getAdmin()->checkAccess('delete');
 
@@ -60,13 +61,13 @@ class FolderController extends BaseMediaController
             );
             $folderId = $parentFolder->getId();
         }
-        if (strpos($_SERVER['HTTP_REFERER'], 'chooser')) {
+        if (str_contains((string) $request->headers->get('referer'), 'chooser')) {
             $redirect = 'HgabkaMediaBundle_chooser_show_folder';
         } else {
             $redirect = 'admin_hgabka_media_media_list';
         }
 
-        $type = $this->getRequestStack()->getCurrentRequest()->get('type');
+        $type = RequestHelper::get($request, 'type');
 
         return new RedirectResponse(
             $this->generateUrl(
@@ -108,13 +109,13 @@ class FolderController extends BaseMediaController
                         '%folder%' => $folder->getName(),
                     ])
                 );
-                if (str_contains($_SERVER['HTTP_REFERER'], 'chooser')) {
+                if (str_contains((string) $request->headers->get('referer'), 'chooser')) {
                     $redirect = 'HgabkaMediaBundle_chooser_show_folder';
                 } else {
                     $redirect = 'admin_hgabka_media_media_list';
                 }
 
-                $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
+                $type = RequestHelper::get($request, 'type');
 
                 return new RedirectResponse(
                     $this->generateUrl(
@@ -174,7 +175,7 @@ class FolderController extends BaseMediaController
                         '%folder%' => $folder->getName(),
                     ])
                 );
-                if (str_contains($_SERVER['HTTP_REFERER'], 'chooser')) {
+                if (str_contains((string) $request->headers->get('referer'), 'chooser')) {
                     $redirect = 'HgabkaMediaBundle_chooser_show_folder';
                 } else {
                     $redirect = 'admin_hgabka_media_media_list';
@@ -208,21 +209,19 @@ class FolderController extends BaseMediaController
     {
         $this->getAdmin()->checkAccess('edit');
         $folders = [];
-        $nodeIds = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'nodes');
-        $changeParents = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'parent');
+        $nodeIds = RequestHelper::get($request, 'nodes');
+        $changeParents = RequestHelper::get($request, 'parent');
 
         $em = $this->doctrine->getManager();
         $repository = $em->getRepository(Folder::class);
 
         foreach ($nodeIds as $id) {
-            // @var Folder $folder
-            $folder = $repository->find($id);
-            $folders[] = $folder;
+            $folders[] = $repository->find($id);
         }
 
         if (!empty($changeParents)) {
-            foreach ($folders as $id => $folder) {
-                $newParentId = isset($changeParents[$folder->getId()]) ? $changeParents[$folder->getId()] : null;
+            foreach ($folders as $folder) {
+                $newParentId = $changeParents[$folder->getId()] ?? null;
                 if ($newParentId) {
                     $parent = $repository->find($newParentId);
                     if ($parent) {
@@ -233,7 +232,7 @@ class FolderController extends BaseMediaController
             $em->flush();
         }
 
-        foreach ($folders as $id => $folder) {
+        foreach ($folders as $folder) {
             $repository->moveDown($folder, true);
         }
 

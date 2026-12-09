@@ -5,6 +5,7 @@ namespace Hgabka\MediaBundle\Controller;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Bridge\Doctrine\ManagerRegistry;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,7 +38,7 @@ class AviaryController extends BaseMediaController
         $media = clone $media;
         $handler = $mediaManager->getHandler($media);
         $fileHelper = $handler->getFormHelper($media);
-        $fileHelper->getMediaFromUrl(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'url'));
+        $fileHelper->getMediaFromUrl(RequestHelper::get($request, 'url'));
         $media = $fileHelper->getMedia();
 
         $media->setUuid(null);
