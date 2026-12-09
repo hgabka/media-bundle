@@ -179,3 +179,8 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.9.1
 
 - `FolderRepository::rebuildTree()` DBAL 4-kompatibilis (`executeStatement()`); két osztály `readonly class` lett.
+
+## 8.9.4
+
+- Új: `IconFontType` – egy ikonbetűtípus ikonjának kiválasztása (a Kunstmaan `IconFontType`-ja alapján): `loader` / `loader_data` opciók, ikonválasztó modál, az ikonlistát az `IconFontController` adja. Az alap loader (`DefaultIconFontLoader`) egy css fájl `.osztály:before` szabályaiból olvassa az ikonokat (`loader_data: ['css' => 'path/to/font.css']`, a `public/` mappához képest, a mappából kilépő útvonal nem megengedett); további loader a `hgabka_media.icon_font.loader` taggel adható. A választó JS-e a `hgabka/utils-bundle`-ben van.
+- A `symfony/form` függőségként deklarálva. Minimum `hgabka/utils-bundle` ^8.9.4.
