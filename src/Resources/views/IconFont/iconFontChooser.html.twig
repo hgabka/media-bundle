@@ -1,0 +1,21 @@
+{% extends '@HgabkaUtils/Default/layout.html.twig' %}
+
+{# Shown in the iframe of the icon chooser modal: no header, no sidebar, just the icons #}
+{% block sonata_header %}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" type="text/css" href="{{ loader.cssLink }}">
+{% endblock %}
+
+{% block sonata_wrapper %}
+    <div class="container-fluid">
+        <div class="content iconfont-list" style="padding-top:15px">
+            {% for class in classes %}
+                <div class="js-icon-chooser__icon {{ class }}" data-icon-class="{{ class }}" title="{{ class }}" style="font-size:30px;padding:15px;cursor:pointer;margin:5px;border:1px solid #ccc;display:inline-block;"></div>
+            {% else %}
+                <p class="text-muted">{{ 'hg_media.widget.icon_chooser_empty'|trans }}</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
