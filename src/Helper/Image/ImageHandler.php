@@ -39,9 +39,9 @@ class ImageHandler extends FileHandler
         return 'image';
     }
 
-    public function canHandle($object): bool
+    public function canHandle(mixed $media): bool
     {
-        if (parent::canHandle($object) && ($object instanceof File || str_starts_with($object->getContentType(), 'image'))) {
+        if (parent::canHandle($media) && ($media instanceof File || ($media instanceof Media && str_starts_with((string) $media->getContentType(), 'image')))) {
             return true;
         }
 

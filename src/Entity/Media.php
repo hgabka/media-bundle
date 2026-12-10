@@ -15,6 +15,7 @@ use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 #[ORM\Entity(repositoryClass: MediaRepository::class)]
 #[ORM\Table(name: 'hg_media_media')]
 #[ORM\Index(name: 'idx_media_deleted', columns: ['deleted'])]
+#[ORM\HasLifecycleCallbacks]
 class Media implements TranslatableInterface
 {
     use TimestampableEntity;
@@ -36,6 +37,7 @@ class Media implements TranslatableInterface
     #[ORM\Column(name: 'content_type', type: 'string')]
     protected ?string $contentType = null;
 
+    /** @var null|array<string, mixed> */
     #[ORM\Column(name: 'metadata', type: 'json')]
     protected ?array $metadata = [];
 
@@ -43,7 +45,7 @@ class Media implements TranslatableInterface
     #[ORM\JoinColumn(name: 'folder_id', referencedColumnName: 'id')]
     protected ?Folder $folder = null;
 
-    protected $content;
+    protected mixed $content = null;
 
     #[ORM\Column(name: 'filesize', type: 'integer', nullable: true)]
     protected ?int $filesize = null;
@@ -64,10 +66,12 @@ class Media implements TranslatableInterface
     protected ?bool $protected = false;
 
     /**
+     * @var Collection<int, MediaTranslation>
+     *
      * @Hgabka\Translations(targetEntity="Hgabka\MediaBundle\Entity\MediaTranslation")
      */
     #[Hgabka\Translations(targetEntity: MediaTranslation::class)]
-    private Collection|array|null $translations = null;
+    private Collection $translations; // @phpstan-ignore property.onlyWritten
 
     /**
      * constructor.
@@ -170,6 +174,8 @@ class Media implements TranslatableInterface
 
     /**
      * Set metadata.
+     *
+     * @param null|array<string, mixed> $metadata
      */
     public function setMetadata(?array $metadata): self
     {
@@ -180,6 +186,8 @@ class Media implements TranslatableInterface
 
     /**
      * Get metadata.
+     *
+     * @return null|array<string, mixed>
      */
     public function getMetadata(): ?array
     {

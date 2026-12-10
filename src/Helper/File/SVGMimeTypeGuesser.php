@@ -21,6 +21,7 @@ use const LIBXML_NOERROR;
  */
 class SVGMimeTypeGuesser implements MimeTypeGuesserInterface
 {
+    /** @var array<string, string> */
     private array $_MIMETYPE_NAMESPACES = [
         'http://www.w3.org/2000/svg' => 'image/svg+xml',
     ];
@@ -45,7 +46,8 @@ class SVGMimeTypeGuesser implements MimeTypeGuesserInterface
             return null;
         }
         $xpath = new DOMXPath($dom);
-        foreach ($xpath->query('namespace::*') as $node) {
+        $nodes = $xpath->query('namespace::*');
+        foreach (false === $nodes ? [] : $nodes as $node) {
             if (isset($this->_MIMETYPE_NAMESPACES[$node->nodeValue])) {
                 return $this->_MIMETYPE_NAMESPACES[$node->nodeValue];
             }

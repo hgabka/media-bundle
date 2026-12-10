@@ -10,6 +10,8 @@ use RuntimeException;
 
 use function is_string;
 
+use const PHP_URL_HOST;
+
 /**
  * RemoteSlideStrategy.
  */
@@ -37,11 +39,11 @@ class RemoteSlideHandler extends AbstractMediaHandler
         return RemoteSlideType::class;
     }
 
-    public function canHandle($object): bool
+    public function canHandle(mixed $media): bool
     {
         if (
-            is_string($object)
-            || ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
+            is_string($media)
+            || ($media instanceof Media && self::CONTENT_TYPE === $media->getContentType())
         ) {
             return true;
         }
@@ -66,20 +68,17 @@ class RemoteSlideHandler extends AbstractMediaHandler
         $slide = new RemoteSlideHelper($media);
         $code = $slide->getCode();
         // update thumbnail
-        switch ($slide->getType()) {
-            case 'slideshare':
-                try {
-                    $json = json_decode(
-                        file_get_contents(
-                            'https://www.slideshare.net/api/oembed/2?url=https://www.slideshare.net/slideshow/embed_code/key/' . $code . '&format=json'
-                        )
-                    );
+        if ('slideshare' === $slide->getType()) {
+            try {
+                $json = $this->fetchJson(
+                    'https://www.slideshare.net/api/oembed/2?url=https://www.slideshare.net/slideshow/embed_code/key/' . $code . '&format=json'
+                );
+                if (isset($json->thumbnail) && is_string($json->thumbnail)) {
                     $slide->setThumbnailUrl($json->thumbnail);
-                } catch (ErrorException $e) {
-                    // Silent exception - should not bubble up since failure to create a thumbnail is not a fatal error
                 }
-
-                break;
+            } catch (ErrorException) {
+                // Silent exception - should not bubble up since failure to create a thumbnail is not a fatal error
+            }
         }
     }
 
@@ -98,6 +97,11 @@ class RemoteSlideHandler extends AbstractMediaHandler
     {
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, array{path: string, params: array<string, mixed>}>
+     */
     public function getAddUrlFor(array $params = []): array
     {
         return [
@@ -110,28 +114,23 @@ class RemoteSlideHandler extends AbstractMediaHandler
         ];
     }
 
-    public function createNew($data): ?Media
+    public function createNew(mixed $data): ?Media
     {
         $result = null;
         if (is_string($data)) {
             if (!str_starts_with($data, 'http')) {
                 $data = 'https://' . $data;
             }
-            $parsedUrl = parse_url($data);
-            switch ($parsedUrl['host']) {
-                case 'www.slideshare.net':
-                case 'slideshare.net':
+            if (in_array(parse_url($data, PHP_URL_HOST), ['www.slideshare.net', 'slideshare.net'], true)) {
+                $json = $this->fetchJson('https://www.slideshare.net/api/oembed/2?url=' . $data . '&format=json');
+                if (isset($json->slideshow_id) && (is_string($json->slideshow_id) || is_int($json->slideshow_id))) {
                     $result = new Media();
                     $slide = new RemoteSlideHelper($result);
                     $slide->setType('slideshare');
-                    $json = json_decode(
-                        file_get_contents('https://www.slideshare.net/api/oembed/2?url=' . $data . '&format=json')
-                    );
-                    $slide->setCode($json->{'slideshow_id'});
+                    $slide->setCode((string) $json->slideshow_id);
                     $result = $slide->getMedia();
                     $result->setName('SlideShare ' . $data);
-
-                    break;
+                }
             }
             if ($result instanceof Media) {
                 $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());

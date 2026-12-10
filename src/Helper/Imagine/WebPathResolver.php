@@ -55,6 +55,6 @@ class WebPathResolver extends LiipWebPathResolver
 
         $info = pathinfo($path);
 
-        return $info['dirname'] . DIRECTORY_SEPARATOR . $info['filename'] . '.' . $format;
+        return ($info['dirname'] ?? '.') . DIRECTORY_SEPARATOR . $info['filename'] . '.' . $format;
     }
 }

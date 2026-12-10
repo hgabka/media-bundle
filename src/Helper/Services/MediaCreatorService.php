@@ -2,10 +2,13 @@
 
 namespace Hgabka\MediaBundle\Helper\Services;
 
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
+use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Repository\FolderRepository;
+use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\File\File;
 
@@ -17,37 +20,52 @@ use Symfony\Component\HttpFoundation\File\File;
  */
 class MediaCreatorService
 {
-    protected ?EntityManager $em = null;
+    protected EntityManagerInterface $em;
 
-    protected ?FolderRepository $folderRepository = null;
+    protected FolderRepository $folderRepository;
 
     /**
      * Constructor.
+     *
+     * @throws LogicException when the container does not provide the ORM entity manager
      */
     public function __construct(protected ContainerInterface $container)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $registry = $container->get('doctrine');
+        $em = $registry instanceof ManagerRegistry ? $registry->getManager() : null;
+        if (!$em instanceof EntityManagerInterface) {
+            throw new LogicException('The media creator needs the ORM entity manager');
+        }
+        $this->em = $em;
+
         $this->folderRepository = $this->em->getRepository(Folder::class);
     }
 
     /**
-     * @param $filePath string  The full filepath of the asset you want to upload. The filetype will be automatically detected.
-     * @param $folderId integer For now you still have to manually pass the correct folder ID
+     * @param string     $filePath The full filepath of the asset you want to upload. The filetype will be automatically detected.
+     * @param Folder|int $folderId For now you still have to manually pass the correct folder ID
+     *
+     * @throws LogicException when the file handler cannot create a media from the file
      */
-    public function createFile(string $filePath, $folderId, bool $andFlush = true): Media
+    public function createFile(string $filePath, Folder|int $folderId, bool $andFlush = true): Media
     {
         $fileHandler = $this->container->get('hgabka_media.media_handlers.file');
+        if (!$fileHandler instanceof FileHandler) {
+            throw new LogicException('The "hgabka_media.media_handlers.file" service must be a FileHandler');
+        }
 
         // Get file from FilePath.
         $data = new File($filePath, true);
 
-        /** @var Media $media */
         $media = $fileHandler->createNew($data);
+        if (null === $media) {
+            throw new LogicException(sprintf('The file "%s" cannot be handled', $filePath));
+        }
+
         if ($folderId instanceof Folder) {
             $folder = $folderId;
         } else {
-            /** @var Folder $folder */
-            $folder = $this->folderRepository->getFolder($folderId);
+            $folder = $this->folderRepository->getFolder((int) $folderId);
         }
         $media->setFolder($folder);
 

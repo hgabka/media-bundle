@@ -5,6 +5,11 @@ namespace Hgabka\MediaBundle\Helper\IconFont;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 
+use function is_string;
+
+use const DIRECTORY_SEPARATOR;
+use const PATHINFO_EXTENSION;
+
 /**
  * Reads the icons of an icon font from its css file: every `.class:before { content: ... }` rule is an icon.
  *
@@ -20,12 +25,12 @@ class DefaultIconFontLoader extends AbstractIconFontLoader
      */
     public function setData(array $data): void
     {
-        if (!isset($data['css']) || !\is_string($data['css'])) {
+        if (!isset($data['css']) || !is_string($data['css'])) {
             throw new MissingOptionsException('Missing required loader_data option: "css"');
         }
 
         $cssPath = trim($data['css'], '/');
-        $extension = pathinfo($cssPath, \PATHINFO_EXTENSION);
+        $extension = pathinfo($cssPath, PATHINFO_EXTENSION);
         if ('css' !== $extension) {
             throw new InvalidOptionsException(sprintf('The loader data requires a valid css file. "%s" given', $extension));
         }
@@ -37,7 +42,7 @@ class DefaultIconFontLoader extends AbstractIconFontLoader
         }
 
         // the css has to be inside the public directory ("../" must not lead out of it)
-        if (!str_starts_with($absolutePath, $publicDir . \DIRECTORY_SEPARATOR)) {
+        if (!str_starts_with($absolutePath, $publicDir . DIRECTORY_SEPARATOR)) {
             throw new InvalidOptionsException(sprintf('The css file "%s" is outside of the public directory', $cssPath));
         }
 

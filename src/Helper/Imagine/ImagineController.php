@@ -37,7 +37,8 @@ class ImagineController extends LiipImagineController
         }
 
         $info = pathinfo($path);
-        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . DIRECTORY_SEPARATOR;
+        $dirname = $info['dirname'] ?? '.';
+        $directory = '.' === $dirname ? '' : $dirname . DIRECTORY_SEPARATOR;
 
         return $directory . $info['filename'] . '.' . $extension;
     }

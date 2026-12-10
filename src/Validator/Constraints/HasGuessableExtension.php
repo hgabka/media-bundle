@@ -14,6 +14,7 @@ class HasGuessableExtension extends Constraint
 
     public ?string $notGuessableErrorMessage = 'The uploaded file has no extension and could not be automatically guessed by the system.';
 
+    /** @var array<string, string> */
     protected static array $errorNames = [
         self::NOT_GUESSABLE_ERROR => 'NOT_GUESSABLE_ERROR',
     ];

@@ -15,11 +15,14 @@ use function is_object;
 /**
  * IdToMediaTransformer.
  */
+/**
+ * @implements DataTransformerInterface<null|Media, array<string, mixed>|string>
+ */
 class IdToMediaTransformer implements DataTransformerInterface
 {
     public function __construct(
-        private EntityManagerInterface $objectManager,
-        private CurrentValueContainer $currentValueContainer,
+        private readonly EntityManagerInterface $objectManager,
+        private readonly CurrentValueContainer $currentValueContainer,
     ) {
     }
 
@@ -41,6 +44,9 @@ class IdToMediaTransformer implements DataTransformerInterface
         }
         if ($entity instanceof Collection) {
             throw new InvalidArgumentException('Expected an object, but got a collection. Did you forget to pass "multiple=true" to an entity field?');
+        }
+        if (!$entity instanceof Media) {
+            throw new UnexpectedTypeException($entity, Media::class);
         }
         $this->currentValueContainer->setCurrentValue($entity);
 

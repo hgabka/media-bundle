@@ -26,7 +26,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
 
     private ?string $soundcloudApiKey = null;
 
-    public function __construct($priority, $soundcloudApiKey)
+    public function __construct(?int $priority, ?string $soundcloudApiKey)
     {
         parent::__construct($priority);
         $this->soundcloudApiKey = $soundcloudApiKey;
@@ -52,7 +52,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
         return $this->soundcloudApiKey;
     }
 
-    public function canHandle($media): bool
+    public function canHandle(mixed $media): bool
     {
         if (
             is_string($media)
@@ -81,18 +81,13 @@ class RemoteAudioHandler extends AbstractMediaHandler
         $audio = new RemoteAudioHelper($media);
         $code = $audio->getCode();
         // update thumbnail
-        switch ($audio->getType()) {
-            case 'soundcloud':
-                $scData = json_decode(
-                    file_get_contents(
-                        'http://api.soundcloud.com/tracks/' . $code . '.json?client_id=' . $this->getSoundcloudApiKey()
-                    )
-                );
-                $artworkUrl = $scData->artwork_url;
-                $artworkUrl = str_replace('large.jpg', 't500x500.jpg', $artworkUrl);
-                $audio->setThumbnailUrl($artworkUrl);
-
-                break;
+        if ('soundcloud' === $audio->getType()) {
+            $scData = $this->fetchJson(
+                'https://api.soundcloud.com/tracks/' . $code . '.json?client_id=' . $this->getSoundcloudApiKey()
+            );
+            if (isset($scData->artwork_url) && is_string($scData->artwork_url)) {
+                $audio->setThumbnailUrl(str_replace('large.jpg', 't500x500.jpg', $scData->artwork_url));
+            }
         }
     }
 
@@ -114,7 +109,7 @@ class RemoteAudioHandler extends AbstractMediaHandler
     /**
      * {@inheritdoc}
      */
-    public function createNew($data): ?Media
+    public function createNew(mixed $data): ?Media
     {
         return null;
     }

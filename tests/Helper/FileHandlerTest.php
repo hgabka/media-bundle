@@ -223,6 +223,20 @@ class FileHandlerTest extends TestCase
         $this->assertTrue($media->isRemovedFromFileSystem());
     }
 
+    public function testRemoveMediaDeletesTheContainingFolderWhenItIsEmpty(): void
+    {
+        $handler = $this->handler();
+        $media = $handler->createNew($this->upload('lonely.txt', 'bye'));
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+        $folder = dirname($this->dir . '/public/' . substr($media->getUrl(), strlen('/uploads/media/')));
+        $this->assertDirectoryExists($folder);
+
+        $handler->removeMedia($media);
+
+        $this->assertDirectoryDoesNotExist($folder);
+    }
+
     public function testConvertToProtectedAndBack(): void
     {
         $handler = $this->handler();

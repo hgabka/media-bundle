@@ -14,23 +14,22 @@ use Symfony\Component\Form\Exception\UnexpectedTypeException;
 
 use function is_object;
 
+/**
+ * @implements DataTransformerInterface<null|Media, array<string, mixed>|string>
+ */
 class FileToMediaTransformer implements DataTransformerInterface
 {
-    /** @var null|string */
-    protected $mediaName;
+    protected ?string $mediaName;
 
     private ?MediaManager $mediaManager = null;
 
-    /**
-     * @param null|mixed $mediaName
-     */
     public function __construct(
-        private EntityManagerInterface $objectManager,
-        private CurrentValueContainer $currentValueContainer,
+        private readonly EntityManagerInterface $objectManager,
+        private readonly CurrentValueContainer $currentValueContainer,
         MediaManager $manager,
-        private ?Folder $folder = null,
-        $mediaName = null,
-        private bool $protected = false,
+        private readonly ?Folder $folder = null,
+        ?string $mediaName = null,
+        private readonly bool $protected = false,
     ) {
         $this->mediaManager = $manager;
         $this->mediaName = $mediaName;
@@ -57,6 +56,9 @@ class FileToMediaTransformer implements DataTransformerInterface
         if ($entity instanceof Collection) {
             throw new InvalidArgumentException('Expected an object, but got a collection. Did you forget to pass "multiple=true" to an entity field?');
         }
+        if (!$entity instanceof Media) {
+            throw new UnexpectedTypeException($entity, Media::class);
+        }
         $this->currentValueContainer->setCurrentValue($entity);
 
         return [
@@ -76,6 +78,9 @@ class FileToMediaTransformer implements DataTransformerInterface
         if (!empty($value) && !empty($value['file'])) {
             if ($value['file']->isValid()) {
                 $entity = $this->mediaManager->createNew($value['file']);
+                if (null === $entity) {
+                    throw new TransformationFailedException('The uploaded file cannot be handled');
+                }
                 $this->objectManager->persist($entity);
                 if (!empty($this->mediaName)) {
                     $entity->setName($this->mediaName);

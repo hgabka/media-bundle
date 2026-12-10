@@ -29,17 +29,19 @@ class Folder implements TranslatableInterface
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children', fetch: 'LAZY')]
+    #[ORM\ManyToOne(targetEntity: self::class, fetch: 'LAZY', inversedBy: 'children')]
     #[ORM\JoinColumn(name: 'parent_id', referencedColumnName: 'id', nullable: true)]
     #[Gedmo\TreeParent]
     protected ?Folder $parent = null;
 
+    /** @var Collection<int, Folder> */
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent', fetch: 'LAZY')]
     #[ORM\OrderBy(['lft' => SortDirection::Ascending])]
-    protected Collection|array|null $children = null;
+    protected Collection $children;
 
+    /** @var Collection<int, Media> */
     #[ORM\OneToMany(targetEntity: Media::class, mappedBy: 'folder', fetch: 'LAZY')]
-    protected Collection|array|null $media = null;
+    protected Collection $media;
 
     #[ORM\Column(name: 'rel', type: 'string', nullable: true)]
     protected ?string $rel = null;
@@ -66,10 +68,12 @@ class Folder implements TranslatableInterface
     protected ?bool $internal = false;
 
     /**
+     * @var Collection<int, FolderTranslation>
+     *
      * @Hgabka\Translations(targetEntity="Hgabka\MediaBundle\Entity\FolderTranslation")
      */
     #[Hgabka\Translations(targetEntity: FolderTranslation::class)]
-    private Collection|array|null $translations = null;
+    private Collection $translations; // @phpstan-ignore property.onlyWritten
 
     /**
      * constructor.
@@ -148,7 +152,10 @@ class Folder implements TranslatableInterface
         return $this;
     }
 
-    public function getMedia(?bool $includeDeleted = false): Collection|array|null
+    /**
+     * @return Collection<int, Media>
+     */
+    public function getMedia(?bool $includeDeleted = false): Collection
     {
         if ($includeDeleted) {
             return $this->media;
@@ -176,7 +183,10 @@ class Folder implements TranslatableInterface
         return false;
     }
 
-    public function getChildren(?bool $includeDeleted = false): Collection|array|null
+    /**
+     * @return Collection<int, Folder>
+     */
+    public function getChildren(?bool $includeDeleted = false): Collection
     {
         if ($includeDeleted) {
             return $this->children;
@@ -193,9 +203,12 @@ class Folder implements TranslatableInterface
         );
     }
 
+    /**
+     * @param null|Collection<int, Folder>|list<Folder> $children
+     */
     public function setChildren(Collection|array|null $children): self
     {
-        $this->children = $children;
+        $this->children = $children instanceof Collection ? $children : new ArrayCollection($children ?? []);
 
         return $this;
     }

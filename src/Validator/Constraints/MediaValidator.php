@@ -62,7 +62,7 @@ class MediaValidator extends ConstraintValidator
         $this->validateDimensions($value, $constraint);
     }
 
-    public function getFileSizeText($size): string
+    public function getFileSizeText(int|float $size): string
     {
         if ($size < 1024) {
             return $size . ' B';
@@ -75,6 +75,9 @@ class MediaValidator extends ConstraintValidator
         return round($help / 1024, 1) . ' MB';
     }
 
+    /**
+     * @param list<string> $allowedMimeTypes
+     */
     private function validateMimeType(MediaObject $value, array $allowedMimeTypes): bool
     {
         $mimeType = strtolower($value->getContentType());

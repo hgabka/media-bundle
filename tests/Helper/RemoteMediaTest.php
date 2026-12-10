@@ -51,6 +51,21 @@ class RemoteMediaTest extends TestCase
         $this->assertSame(RemoteVideoHandler::CONTENT_TYPE, $media->getContentType());
     }
 
+    #[DataProvider('incompleteVideoUrls')]
+    public function testVideoUrlsWithoutACodeAreNotHandled(string $url): void
+    {
+        $this->assertNull($this->videoHandler()->createNew($url));
+    }
+
+    public static function incompleteVideoUrls(): array
+    {
+        return [
+            'youtube without v' => ['https://www.youtube.com/watch'],
+            'youtu.be root' => ['https://youtu.be/'],
+            'vimeo root' => ['https://vimeo.com'],
+        ];
+    }
+
     public function testUnknownHostsAndNonStringsAreNotHandled(): void
     {
         $handler = $this->videoHandler();

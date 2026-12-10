@@ -21,7 +21,7 @@ class FolderTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\MediaBundle\Entity\Folder")
      */
     #[Hgabka\Translatable(targetEntity: Folder::class)]
-    private ?TranslatableInterface $translatable = null;
+    private ?TranslatableInterface $translatable = null; // @phpstan-ignore property.onlyWritten, property.unusedType
 
     public function getName(): ?string
     {

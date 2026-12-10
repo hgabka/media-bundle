@@ -30,6 +30,7 @@ class Media extends Constraint
 
     public ?bool $binaryFormat = null;
 
+    /** @var null|list<string> */
     public ?array $mimeTypes = [];
 
     public ?int $maxSize = null;
@@ -64,6 +65,7 @@ class Media extends Constraint
 
     public ?string $maxSizeErrorMessage = 'hg_media.errors.too_big';
 
+    /** @var array<string, string> */
     protected static array $errorNames = [
         self::NOT_FOUND_ERROR => 'NOT_FOUND_ERROR',
         self::NOT_READABLE_ERROR => 'NOT_READABLE_ERROR',
@@ -78,6 +80,9 @@ class Media extends Constraint
 
     /**
      * Since Symfony 8 the options of a constraint are named arguments (an options array is ignored).
+     */
+    /**
+     * @param null|list<string> $mimeTypes
      */
     #[HasNamedArguments]
     public function __construct(

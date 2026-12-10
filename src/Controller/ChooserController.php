@@ -66,8 +66,8 @@ class ChooserController extends BaseMediaController
         }
 
         if (!$folderId) {
-            $folderConfig = $this->getParameter('hgabka_media.default_ckeditor_folders');
-            $defaultFolder = 'image' === $type ? $folderConfig['images'] : $folderConfig['files'];
+            $folderConfig = (array) $this->getParameter('hgabka_media.default_ckeditor_folders');
+            $defaultFolder = 'image' === $type ? ($folderConfig['images'] ?? null) : ($folderConfig['files'] ?? null);
 
             $repo = $em->getRepository(Folder::class);
             if (!empty($defaultFolder)) {
@@ -107,7 +107,6 @@ class ChooserController extends BaseMediaController
     public function chooserShowFolderAction(Request $request, ManagerRegistry $doctrine, int $folderId): Response
     {
         $this->getAdmin()->checkAccess('list');
-        $em = $doctrine->getManager();
         $session = $request->getSession();
 
         $type = RequestHelper::get($request, 'type');
@@ -128,8 +127,7 @@ class ChooserController extends BaseMediaController
         // @var MediaManager $mediaHandler
         $mediaHandler = $this->getManager();
 
-        $em = $doctrine;
-        $repo = $em->getRepository(Folder::class);
+        $repo = $doctrine->getRepository(Folder::class);
 
         // @var Folder $folder
         $folder = empty($folderId) ? $repo->getFirstTopFolder() : $repo->getFolder($folderId);

@@ -15,14 +15,15 @@
 		<th>Name</th>
 		<th>Value</th>
 	</tr>
-	<?php $count = 0; foreach ($_POST as $name => $value) {
-    ?>
+	<?php $count = 0;
+	foreach ($_POST as $name => $value) {
+	    ?>
 	<tr class="<?php echo 0 === $count % 2 ? 'alt' : ''; ?>">
 		<td><?php echo htmlentities(stripslashes($name)); ?></td>
 		<td><?php echo nl2br(htmlentities(stripslashes($value))); ?></td>
 	</tr>
 	<?php
-} ?>
+	} ?>
 </table>
 
 </body>

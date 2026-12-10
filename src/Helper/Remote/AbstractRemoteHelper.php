@@ -4,12 +4,13 @@ namespace Hgabka\MediaBundle\Helper\Remote;
 
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
+use Hgabka\MediaBundle\Helper\Media\MediaHelperInterface;
 
 /**
  * Hgabka\MediaBundle\Entity\Abstract
  * Class that defines a remote entity in the system.
  */
-abstract class AbstractRemoteHelper
+abstract class AbstractRemoteHelper implements MediaHelperInterface
 {
     public function __construct(protected Media $media)
     {
