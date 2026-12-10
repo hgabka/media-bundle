@@ -75,9 +75,9 @@ class FolderRepository extends NestedTreeRepository
     }
 
     /**
-     * @return array
+     * @return list<Folder>
      */
-    public function getAllFolders(?int $limit = null): mixed
+    public function getAllFolders(?int $limit = null): array
     {
         $qb = $this->createQueryBuilder('folder')
             ->select('folder')
@@ -114,16 +114,18 @@ class FolderRepository extends NestedTreeRepository
         return $folder;
     }
 
-    public function getParentIds(Folder $folder): mixed
+    /**
+     * @return list<int>
+     */
+    public function getParentIds(Folder $folder): array
     {
         /** @var QueryBuilder $qb */
         $qb = $this->getPathQueryBuilder($folder)
             ->select('node.id');
 
         $result = $qb->getQuery()->getScalarResult();
-        $ids = array_map('current', $result);
 
-        return $ids;
+        return array_values(array_map(static fn (array $row): int => (int) current($row), $result));
     }
 
     /**
@@ -219,6 +221,10 @@ class FolderRepository extends NestedTreeRepository
 
     /**
      * {@inheritdoc}
+     *
+     * It returns the hierarchy as arrays (array hydration), not as entities
+     *
+     * @return array<int|string, mixed>
      */
     public function getNodesHierarchy($node = null, $direct = false, array $options = [], $includeNode = false): array
     {
@@ -351,7 +357,7 @@ class FolderRepository extends NestedTreeRepository
         }
     }
 
-    private function persistInOrderedTree(Folder $folder, object $parent): void
+    private function persistInOrderedTree(Folder $folder, Folder $parent): void
     {
         // Find where to insert the new item
         $children = $parent->getChildren(true);

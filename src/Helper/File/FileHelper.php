@@ -4,6 +4,8 @@ namespace Hgabka\MediaBundle\Helper\File;
 
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
+use Hgabka\MediaBundle\Helper\Media\MediaHelperInterface;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -11,11 +13,12 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use const CURLINFO_EFFECTIVE_URL;
 use const CURLOPT_FILE;
 use const CURLOPT_FOLLOWLOCATION;
+use const PHP_URL_PATH;
 
 /**
  * FileHelper.
  */
-class FileHelper
+class FileHelper implements MediaHelperInterface
 {
     protected ?File $file = null;
 
@@ -114,11 +117,15 @@ class FileHelper
 
     /**
      * @throws AccessDeniedException
+     * @throws RuntimeException      when the temporary file cannot be created
      */
     public function getMediaFromUrl(string $mediaUrl): void
     {
         $path = tempnam(sys_get_temp_dir(), 'kuma_');
-        $saveFile = fopen($path, 'w');
+        $saveFile = false === $path ? false : fopen($path, 'w');
+        if (false === $path || false === $saveFile) {
+            throw new RuntimeException('The temporary file for the download cannot be created.');
+        }
         $this->path = $path;
 
         $ch = curl_init($mediaUrl);
@@ -129,9 +136,8 @@ class FileHelper
         fclose($saveFile);
         chmod($path, 0o777);
 
-        $url = parse_url($effectiveUrl);
-        $info = pathinfo($url['path']);
-        $filename = $info['filename'] . '.' . $info['extension'];
+        $info = pathinfo((string) parse_url((string) $effectiveUrl, PHP_URL_PATH));
+        $filename = $info['filename'] . (isset($info['extension']) ? '.' . $info['extension'] : '');
 
         $upload = new UploadedFile($path, $filename);
         $this->getMedia()->setContent($upload);

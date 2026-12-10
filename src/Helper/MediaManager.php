@@ -117,7 +117,7 @@ class MediaManager
         $handler->removeMedia($media);
     }
 
-    public function createNew($data): ?Media
+    public function createNew(mixed $data): ?Media
     {
         foreach ($this->handlers as $handler) {
             $result = $handler->createNew($data);
@@ -129,6 +129,9 @@ class MediaManager
         return null;
     }
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     public function getFolderAddActions(): array
     {
         $result = [];

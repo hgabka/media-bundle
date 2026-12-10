@@ -12,6 +12,9 @@ readonly class FolderManager
     {
     }
 
+    /**
+     * @return array<int, array<string, mixed>>|string
+     */
     public function getFolderHierarchy(Folder $rootFolder): array|string
     {
         return $this->repository->childrenHierarchy($rootFolder);
@@ -24,11 +27,17 @@ readonly class FolderManager
         return $this->repository->getFolder($parentIds[0]);
     }
 
+    /**
+     * @return list<int>
+     */
     public function getParentIds(Folder $folder): array
     {
         return $this->repository->getParentIds($folder);
     }
 
+    /**
+     * @return array<int, Folder>
+     */
     public function getParents(Folder $folder): array
     {
         return $this->repository->getPath($folder);

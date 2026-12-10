@@ -16,6 +16,7 @@ use Hgabka\UtilsBundle\AdminList\FilterType\FilterTypeInterface;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use LogicException;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 use Sonata\AdminBundle\Templating\TemplateRegistryInterface;
@@ -31,17 +32,16 @@ trait MediaControllerTrait
 {
     protected ?FilterBuilder $filterBuilder = null;
 
+    /** @var MediaAdmin */
     protected $admin;
 
     protected ?MediaManager $manager = null;
 
     protected ?HgabkaUtils $utils = null;
 
-    /** @var FolderManager */
-    protected $folderManager;
+    protected FolderManager $folderManager;
 
-    /** @var TranslatorInterface */
-    protected $translator;
+    protected TranslatorInterface $translator;
 
     protected ?RequestStack $requestStack = null;
 
@@ -64,7 +64,8 @@ trait MediaControllerTrait
     }
 
     /**
-     * @param FilterTypeInterface $type The filter type
+     * @param FilterTypeInterface  $type    The filter type
+     * @param array<string, mixed> $options
      */
     public function addFilter(
         string $columnName,
@@ -86,8 +87,15 @@ trait MediaControllerTrait
         return $this->filterBuilder;
     }
 
-    public function getAdmin()
+    /**
+     * @throws LogicException when the controller was not created with the media admin
+     */
+    public function getAdmin(): MediaAdmin
     {
+        if (!$this->admin instanceof MediaAdmin) {
+            throw new LogicException('The media controllers need the media admin');
+        }
+
         return $this->admin;
     }
 
@@ -121,6 +129,9 @@ trait MediaControllerTrait
         $this->globalTemplateRegistry = $globalTemplateRegistry;
     }
 
+    /**
+     * @return Pagerfanta<Media>
+     */
     protected function getPager(Request $request, Folder $folder): Pagerfanta
     {
         $queryBuilder = $this
@@ -186,7 +197,7 @@ trait MediaControllerTrait
         $pagerfanta = new Pagerfanta($adapter);
         $pagerfanta->setNormalizeOutOfRangePages(true);
         $pagerfanta->setMaxPerPage(250);
-        $pagerfanta->setCurrentPage($request->query->get('page', 1));
+        $pagerfanta->setCurrentPage($request->query->getInt('page', 1));
 
         return $pagerfanta;
     }

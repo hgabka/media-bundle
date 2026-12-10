@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Controller;
 
 use Hgabka\MediaBundle\Entity\Folder;
+use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\FolderType;
 use Hgabka\MediaBundle\Form\SubFolderType;
 use Hgabka\MediaBundle\Helper\FolderManager;
@@ -16,6 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @extends CRUDController<Media>
+ */
 class MediaAdminController extends CRUDController
 {
     use MediaControllerTrait;
@@ -115,9 +119,10 @@ class MediaAdminController extends CRUDController
             'orderBy' => $orderBy,
             'orderDirection' => $orderDirection,
             'filter' => $this->getFilterBuilder(),
+            'admin' => $this->getAdmin(),
         ];
 
-        return $this->renderWithExtraParams('@HgabkaMedia/Folder/show.html.twig', $params);
+        return $this->render('@HgabkaMedia/Folder/show.html.twig', $params);
     }
 
     private function createEmptyForm(): FormInterface

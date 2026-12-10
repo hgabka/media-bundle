@@ -40,6 +40,7 @@ class FileHandler extends AbstractMediaHandler
     /**
      * Files with a blacklisted extension will be converted to txt.
      */
+    /** @var list<string> */
     protected array $blacklistedExtensions = [];
 
     protected ?int $folderDepth = null;
@@ -68,6 +69,8 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * Inject the blacklisted.
+     *
+     * @param list<string> $blacklistedExtensions
      */
     public function setBlacklistedExtensions(array $blacklistedExtensions): void
     {
@@ -115,7 +118,7 @@ class FileHandler extends AbstractMediaHandler
         return FileType::class;
     }
 
-    public function canHandle($media): bool
+    public function canHandle(mixed $media): bool
     {
         if ($media instanceof File
             || ($media instanceof Media
@@ -174,7 +177,8 @@ class FileHandler extends AbstractMediaHandler
         }
 
         $media->setContentType($contentType);
-        $media->setFileSize(filesize($media->getContent()));
+        $size = filesize($media->getContent());
+        $media->setFileSize(false === $size ? null : $size);
 
         $media->setUrl(($media->isProtected() ? $this->protectedMediaPath : $this->mediaPath) . $this->getFilePath($media));
         $media->setLocation('local');
@@ -191,12 +195,11 @@ class FileHandler extends AbstractMediaHandler
         }
 
         // Remove the files containing folder if there's nothing left
-        $folderPath = $this->getFileFolderPath($media);
-        if ($adapter->exists($folderPath) && $adapter->isDirectory($folderPath) && !empty($folderPath)) {
-            $allMyKeys = $adapter->keys();
-            $everythingfromdir = preg_grep('/' . $folderPath, $allMyKeys);
+        $folderPath = rtrim($this->getFileFolderPath($media), '/');
+        if ('' !== $folderPath && $adapter->isDirectory($folderPath)) {
+            $inFolder = preg_grep('/^' . preg_quote($folderPath, '/') . '(\/|$)/', $adapter->keys());
 
-            if (1 === count($everythingfromdir)) {
+            if (is_array($inFolder) && 1 === count($inFolder)) {
                 $adapter->delete($folderPath);
             }
         }
@@ -212,6 +215,9 @@ class FileHandler extends AbstractMediaHandler
         $this->saveMedia($media);
     }
 
+    /**
+     * @throws RuntimeException when the uploaded file cannot be read
+     */
     public function saveMedia(Media $media): void
     {
         if (!$media->getContent() instanceof File) {
@@ -219,7 +225,11 @@ class FileHandler extends AbstractMediaHandler
         }
 
         $originalFile = $this->getOriginalFile($media);
-        $originalFile->setContent(file_get_contents($media->getContent()->getRealPath()));
+        $content = file_get_contents((string) $media->getContent()->getRealPath());
+        if (false === $content) {
+            throw new RuntimeException(sprintf('The content of the media "%s" cannot be read.', $media->getOriginalFilename()));
+        }
+        $originalFile->setContent($content);
     }
 
     public function getOriginalFile(Media $media): GaufretteFile
@@ -274,7 +284,7 @@ class FileHandler extends AbstractMediaHandler
         return true;
     }
 
-    public function createNew($data): ?Media
+    public function createNew(mixed $data): ?Media
     {
         if ($data instanceof File) {
             /** @var File $data */
@@ -356,6 +366,9 @@ class FileHandler extends AbstractMediaHandler
 
     protected function getFileFolderPath(Media $media): string
     {
-        return substr($this->getFilePath($media), 0, strrpos($this->getFilePath($media), $media->getOriginalFilename()));
+        $path = $this->getFilePath($media);
+        $position = strrpos($path, (string) $media->getOriginalFilename());
+
+        return false === $position ? '' : substr($path, 0, $position);
     }
 }

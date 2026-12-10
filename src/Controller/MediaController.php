@@ -6,7 +6,6 @@ use Exception;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\BulkMoveMediaType;
-use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -22,6 +21,7 @@ use function array_key_exists;
 use function count;
 
 use const DIRECTORY_SEPARATOR;
+use const JSON_THROW_ON_ERROR;
 
 /**
  * MediaController.
@@ -75,7 +75,7 @@ class MediaController extends BaseMediaController
                 'helper' => $helper,
                 'folder' => $folder,
                 'admin' => $this->getAdmin(),
-                'base_template' => $this->getParameter('sonata.admin.configuration.templates')['layout'],
+                'base_template' => $this->getBaseTemplate(),
             ]
         );
     }
@@ -133,7 +133,7 @@ class MediaController extends BaseMediaController
 
         return $this->render('@HgabkaMedia/Media/bulkUpload.html.twig', [
             'folder' => $folder,
-            'base_template' => $this->getParameter('sonata.admin.configuration.templates')['layout'],
+            'base_template' => $this->getBaseTemplate(),
             'foldermanager' => $this->getFolderManager(),
             'admin' => $this->getAdmin(),
         ]);
@@ -301,7 +301,7 @@ class MediaController extends BaseMediaController
             $media->setFolder($folder);
             $em->getRepository(Media::class)->save($media);
 
-            return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_success')]));
+            return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_success')], JSON_THROW_ON_ERROR));
         }
 
         $this->addFlash(
@@ -309,7 +309,7 @@ class MediaController extends BaseMediaController
             $this->getTranslator()->trans('kuma_admin.media.flash.drop_unrecognized')
         );
 
-        return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_unrecognized')]));
+        return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_unrecognized')], JSON_THROW_ON_ERROR));
     }
 
     #[Route(
@@ -327,7 +327,7 @@ class MediaController extends BaseMediaController
             return $params;
         }
 
-        $params['base_template'] = $this->getParameter('sonata.admin.configuration.templates')['layout'];
+        $params['base_template'] = $this->getBaseTemplate();
         $params['foldermanager'] = $this->getFolderManager();
         $params['admin'] = $this->getAdmin();
 
@@ -380,8 +380,8 @@ class MediaController extends BaseMediaController
     {
         $this->getAdmin()->checkAccess('edit');
 
-        $mediaId = $request->request->get('mediaId');
-        $folderId = $request->request->get('folderId');
+        $mediaId = $request->request->getInt('mediaId');
+        $folderId = $request->request->getInt('folderId');
 
         if (empty($mediaId) || empty($folderId)) {
             return new JsonResponse(['error' => ['title' => 'Missing media id or folder id']], 400);
@@ -474,10 +474,10 @@ class MediaController extends BaseMediaController
     }
 
     /**
-     * @param string $redirectUrl The url where we want to redirect to on success
-     * @param array  $extraParams The extra parameters that will be passed wen redirecting
+     * @param string               $redirectUrl The url where we want to redirect to on success
+     * @param array<string, mixed> $extraParams The extra parameters that will be passed wen redirecting
      *
-     * @return array
+     * @return array<string, mixed>|Response
      */
     private function createAndRedirect(Request $request, int $folderId, string $type, string $redirectUrl, array $extraParams = [], bool $isInModal = false): array|Response
     {

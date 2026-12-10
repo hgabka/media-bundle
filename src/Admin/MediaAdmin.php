@@ -2,8 +2,12 @@
 
 namespace Hgabka\MediaBundle\Admin;
 
+use Hgabka\MediaBundle\Entity\Media;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 
+/**
+ * @extends AbstractAdmin<Media>
+ */
 class MediaAdmin extends AbstractAdmin
 {
     public function generateBaseRoutePattern(bool $isChildAdmin = false): string

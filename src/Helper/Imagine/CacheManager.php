@@ -21,6 +21,8 @@ class CacheManager extends LiipCacheManager
 {
     /**
      * {@inheritdoc}
+     *
+     * @param array<string, mixed> $runtimeConfig
      */
     public function generateUrl($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
@@ -41,6 +43,8 @@ class CacheManager extends LiipCacheManager
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<string, mixed> $runtimeConfig
      */
     public function getBrowserPath($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
@@ -70,7 +74,8 @@ class CacheManager extends LiipCacheManager
         }
 
         $info = pathinfo($path);
-        $directory = '.' === $info['dirname'] ? '' : $info['dirname'] . DIRECTORY_SEPARATOR;
+        $dirname = $info['dirname'] ?? '.';
+        $directory = '.' === $dirname ? '' : $dirname . DIRECTORY_SEPARATOR;
 
         return $directory . $info['filename'] . '.' . $format;
     }

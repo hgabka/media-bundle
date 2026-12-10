@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\EventListener;
 
+use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
@@ -10,7 +11,6 @@ use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\MediaManager;
-use Hgabka\UtilsBundle\Helper\ClassLookup;
 
 use function dirname;
 
@@ -21,27 +21,31 @@ use const PATHINFO_EXTENSION;
  */
 class DoctrineMediaListener
 {
+    /** @var array<string, string> */
     private array $fileUrlMap = [];
 
-    public function __construct(private MediaManager $mediaManager)
+    public function __construct(private readonly MediaManager $mediaManager)
     {
     }
 
     public function prePersist(PrePersistEventArgs $eventArgs): void
     {
-        $this->prepareMedia($eventArgs->getObject());
+        $entity = $eventArgs->getObject();
+        if ($entity instanceof Media) {
+            $this->prepareMedia($entity);
+        }
     }
 
     public function preUpdate(PreUpdateEventArgs $eventArgs): void
     {
         $entity = $eventArgs->getObject();
-        if ($this->prepareMedia($entity)) {
+        if ($entity instanceof Media && $this->prepareMedia($entity)) {
             // Hack ? Don't know, that's the behaviour Doctrine 2 seems to want
             // See : http://www.doctrine-project.org/jira/browse/DDC-1020
             $em = $eventArgs->getObjectManager();
             $uow = $em->getUnitOfWork();
             $uow->recomputeSingleEntityChangeSet(
-                $em->getClassMetadata(ClassLookup::getClass($entity)),
+                $em->getClassMetadata(ClassUtils::getClass($entity)),
                 $eventArgs->getObject(),
             );
 
@@ -88,12 +92,8 @@ class DoctrineMediaListener
     {
     }
 
-    private function prepareMedia(object $entity): bool
+    private function prepareMedia(Media $entity): bool
     {
-        if (!$entity instanceof Media) {
-            return false;
-        }
-
         $this->mediaManager->prepareMedia($entity);
 
         return true;

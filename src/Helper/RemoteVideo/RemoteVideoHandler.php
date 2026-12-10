@@ -9,7 +9,6 @@ use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
 use RuntimeException;
 
 use function is_string;
-use function strlen;
 
 /**
  * RemoteVideoStrategy.
@@ -25,15 +24,15 @@ class RemoteVideoHandler extends AbstractMediaHandler
      */
     public const string TYPE = 'video';
 
+    /** @var array<string, mixed> */
     protected array $configuration = [];
 
     /**
      * Constructor. Takes the configuration of the RemoveVideoHandler.
      *
-     * @param array $configuration
-     * @param mixed $priority
+     * @param array<string, mixed> $configuration
      */
-    public function __construct($priority, $configuration = [])
+    public function __construct(?int $priority, array $configuration = [])
     {
         parent::__construct($priority);
         $this->configuration = $configuration;
@@ -56,17 +55,19 @@ class RemoteVideoHandler extends AbstractMediaHandler
 
     /**
      * Return the default form type options.
+     *
+     * @return array<string, mixed>
      */
     public function getFormTypeOptions(): array
     {
         return ['configuration' => $this->configuration];
     }
 
-    public function canHandle($object): bool
+    public function canHandle(mixed $media): bool
     {
         if (
-            is_string($object)
-            || ($object instanceof Media && self::CONTENT_TYPE === $object->getContentType())
+            is_string($media)
+            || ($media instanceof Media && self::CONTENT_TYPE === $media->getContentType())
         ) {
             return true;
         }
@@ -99,30 +100,32 @@ class RemoteVideoHandler extends AbstractMediaHandler
                     } else {
                         $video->setThumbnailUrl('https://img.youtube.com/vi/' . $code . '/maxresdefault.jpg');
                     }
-                } catch (Exception $e) {
+                } catch (Exception) {
                 }
 
                 break;
             case 'vimeo':
                 try {
                     $xml = simplexml_load_file('https://vimeo.com/api/v2/video/' . $code . '.xml');
-                    $video->setThumbnailUrl((string) $xml->video->thumbnail_large);
-                } catch (Exception $e) {
+                    if (false !== $xml) {
+                        $video->setThumbnailUrl((string) $xml->video->thumbnail_large);
+                    }
+                } catch (Exception) {
                 }
 
                 break;
             case 'dailymotion':
                 try {
-                    $json = json_decode(
-                        file_get_contents('https://api.dailymotion.com/video/' . $code . '?fields=thumbnail_large_url')
-                    );
-                    $thumbnailUrl = $json->{'thumbnail_large_url'};
-                    // dirty hack to fix urls for imagine
-                    if (!$this->endsWith($thumbnailUrl, '.jpg') && !$this->endsWith($thumbnailUrl, '.png')) {
-                        $thumbnailUrl .= '&ext=.jpg';
+                    $json = $this->fetchJson('https://api.dailymotion.com/video/' . $code . '?fields=thumbnail_large_url');
+                    $thumbnailUrl = $json->thumbnail_large_url ?? null;
+                    if (is_string($thumbnailUrl)) {
+                        // dirty hack to fix urls for imagine
+                        if (!str_ends_with($thumbnailUrl, '.jpg') && !str_ends_with($thumbnailUrl, '.png')) {
+                            $thumbnailUrl .= '&ext=.jpg';
+                        }
+                        $video->setThumbnailUrl($thumbnailUrl);
                     }
-                    $video->setThumbnailUrl($thumbnailUrl);
-                } catch (Exception $e) {
+                } catch (Exception) {
                 }
 
                 break;
@@ -144,6 +147,11 @@ class RemoteVideoHandler extends AbstractMediaHandler
     {
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, array{path: string, params: array<string, mixed>}>
+     */
     public function getAddUrlFor(array $params = []): array
     {
         return [
@@ -156,68 +164,59 @@ class RemoteVideoHandler extends AbstractMediaHandler
         ];
     }
 
-    public function createNew($data): ?Media
+    public function createNew(mixed $data): ?Media
     {
-        $result = null;
-        if (is_string($data)) {
-            if (!str_starts_with($data, 'http')) {
-                $data = 'http://' . $data;
-            }
-            $parsedUrl = parse_url($data);
-            switch ($parsedUrl['host']) {
-                case 'youtu.be':
-                    $code = substr($parsedUrl['path'], 1); // remove slash
-                    $result = new Media();
-                    $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());
-                    $video = new RemoteVideoHelper($result);
-                    $video->setType('youtube');
-                    $video->setCode($code);
-                    $result = $video->getMedia();
-                    $result->setName('Youtube ' . $code);
-
-                    break;
-                case 'www.youtube.com':
-                case 'youtube.com':
-                    parse_str($parsedUrl['query'], $queryFields);
-                    $code = $queryFields['v'];
-                    $result = new Media();
-                    $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());
-                    $video = new RemoteVideoHelper($result);
-                    $video->setType('youtube');
-                    $video->setCode($code);
-                    $result = $video->getMedia();
-                    $result->setName('Youtube ' . $code);
-
-                    break;
-                case 'www.vimeo.com':
-                case 'vimeo.com':
-                    $code = substr($parsedUrl['path'], 1);
-                    $result = new Media();
-                    $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());
-                    $video = new RemoteVideoHelper($result);
-                    $video->setType('vimeo');
-                    $video->setCode($code);
-                    $result = $video->getMedia();
-                    $result->setName('Vimeo ' . $code);
-
-                    break;
-                case 'www.dailymotion.com':
-                case 'dailymotion.com':
-                    $code = substr($parsedUrl['path'], 7);
-                    $result = new Media();
-                    $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());
-                    $video = new RemoteVideoHelper($result);
-                    $video->setType('dailymotion');
-                    $video->setCode($code);
-                    $result = $video->getMedia();
-                    $result->setName('Dailymotion ' . $code);
-
-                    break;
-            }
-            if ($result instanceof Media) {
-                $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());
-            }
+        if (!is_string($data)) {
+            return null;
         }
+
+        if (!str_starts_with($data, 'http')) {
+            $data = 'http://' . $data;
+        }
+        $parsedUrl = parse_url($data);
+        $path = $parsedUrl['path'] ?? '';
+        $code = null;
+
+        switch ($parsedUrl['host'] ?? null) {
+            case 'youtu.be':
+                $type = 'youtube';
+                $code = substr($path, 1); // remove slash
+
+                break;
+            case 'www.youtube.com':
+            case 'youtube.com':
+                $type = 'youtube';
+                parse_str($parsedUrl['query'] ?? '', $queryFields);
+                $code = $queryFields['v'] ?? null;
+
+                break;
+            case 'www.vimeo.com':
+            case 'vimeo.com':
+                $type = 'vimeo';
+                $code = substr($path, 1);
+
+                break;
+            case 'www.dailymotion.com':
+            case 'dailymotion.com':
+                $type = 'dailymotion';
+                $code = substr($path, 7);
+
+                break;
+            default:
+                return null;
+        }
+
+        if (!is_string($code) || '' === $code) {
+            return null;
+        }
+
+        $result = new Media();
+        $result->setCurrentLocale($this->hgabkaUtils->getCurrentLocale());
+        $video = new RemoteVideoHelper($result);
+        $video->setType($type);
+        $video->setCode($code);
+        $result = $video->getMedia();
+        $result->setName(ucfirst($type) . ' ' . $code);
 
         return $result;
     }
@@ -249,13 +248,5 @@ class RemoteVideoHandler extends AbstractMediaHandler
                 'name' => 'hg_media.video.add',
             ],
         ];
-    }
-
-    /**
-     * String helper.
-     */
-    private function endsWith(string $str, string $sub): bool
-    {
-        return substr($str, strlen($str) - strlen($sub)) === $sub;
     }
 }

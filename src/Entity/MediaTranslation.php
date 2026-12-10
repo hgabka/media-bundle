@@ -27,7 +27,7 @@ class MediaTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\MediaBundle\Entity\Media")
      */
     #[Hgabka\Translatable(targetEntity: Media::class)]
-    private ?TranslatableInterface $translatable = null;
+    private ?TranslatableInterface $translatable = null; // @phpstan-ignore property.onlyWritten, property.unusedType
 
     public function getName(): ?string
     {

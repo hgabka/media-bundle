@@ -28,6 +28,8 @@ abstract class AbstractMediaHandler
 
     /**
      * Return the default form type options.
+     *
+     * @return array<string, mixed>
      */
     public function getFormTypeOptions(): array
     {
@@ -40,9 +42,9 @@ abstract class AbstractMediaHandler
 
     abstract public function getFormType(): string;
 
-    abstract public function canHandle($media): bool;
+    abstract public function canHandle(mixed $media): bool;
 
-    abstract public function getFormHelper(Media $media): object;
+    abstract public function getFormHelper(Media $media): MediaHelperInterface;
 
     abstract public function prepareMedia(Media $media): void;
 
@@ -52,7 +54,7 @@ abstract class AbstractMediaHandler
 
     abstract public function removeMedia(Media $media): void;
 
-    abstract public function createNew($data): ?Media;
+    abstract public function createNew(mixed $data): ?Media;
 
     public function getShowTemplate(Media $media): string
     {
@@ -68,5 +70,22 @@ abstract class AbstractMediaHandler
         return null;
     }
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     abstract public function getAddFolderActions(): array;
+
+    /**
+     * Downloads and decodes a JSON document; null when it cannot be fetched or is not a JSON object.
+     */
+    protected function fetchJson(string $url): ?object
+    {
+        $content = file_get_contents($url);
+        if (false === $content) {
+            return null;
+        }
+        $data = json_decode($content);
+
+        return is_object($data) ? $data : null;
+    }
 }

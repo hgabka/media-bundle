@@ -65,7 +65,12 @@ class RemoteVideoType extends AbstractRemoteType
         );
     }
 
-    protected function getRemoteVideoChoices($configuration): array
+    /**
+     * @param array<string, mixed> $configuration
+     *
+     * @return array<string, string>
+     */
+    protected function getRemoteVideoChoices(array $configuration): array
     {
         $choices = [];
         if (count($configuration)) {

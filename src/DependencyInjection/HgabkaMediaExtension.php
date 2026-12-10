@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\DependencyInjection;
 
+use RuntimeException;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -19,7 +20,7 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
     /**
      * Loads configuration.
      *
-     * @param array $configs Configuration
+     * @param array<int, array<string, mixed>> $configs Configuration
      */
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -28,10 +29,11 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
 
+        $formResources = $container->getParameter('twig.form.resources');
         $container->setParameter(
             'twig.form.resources',
             array_merge(
-                $container->getParameter('twig.form.resources'),
+                is_array($formResources) ? $formResources : [],
                 ['@HgabkaMedia/Form/formWidgets.html.twig']
             )
         );
@@ -53,6 +55,9 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $loader->load('imagine.yaml');
     }
 
+    /**
+     * @throws RuntimeException when the bundled imagine filter configuration cannot be read
+     */
     public function prepend(ContainerBuilder $container): void
     {
         if (!$container->hasParameter('hgabka_media.upload_dir')) {
@@ -65,7 +70,12 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $twigConfig['globals']['mediamanager'] = '@hgabka_media.media_manager';
         $container->prependExtensionConfig('twig', $twigConfig);
 
-        $liipConfig = Yaml::parse(file_get_contents(__DIR__ . '/../Resources/config/imagine_filters.yaml'));
+        $filtersFile = __DIR__ . '/../Resources/config/imagine_filters.yaml';
+        $filtersYaml = file_get_contents($filtersFile);
+        if (false === $filtersYaml) {
+            throw new RuntimeException(sprintf('The imagine filter configuration "%s" cannot be read.', $filtersFile));
+        }
+        $liipConfig = Yaml::parse($filtersYaml);
         $container->prependExtensionConfig('liip_imagine', $liipConfig['liip_imagine']);
 
         $configs = $container->getExtensionConfig($this->getAlias());

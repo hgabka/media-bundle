@@ -33,7 +33,7 @@ class MediaRepository extends EntityRepository
     /**
      * @throws EntityNotFoundException
      */
-    public function getMedia(int $mediaId): object
+    public function getMedia(int $mediaId): Media
     {
         $media = $this->find($mediaId);
         if (!$media) {
@@ -47,14 +47,17 @@ class MediaRepository extends EntityRepository
      * Finds all Media  that has their deleted flag set to 1
      * and have their remove_from_file_system flag set to 0.
      *
-     * @return object[]
+     * @return list<Media>
      */
     public function findAllDeleted(): array
     {
         return $this->findBy(['deleted' => true, 'removedFromFileSystem' => false]);
     }
 
-    public function getMediaForFolder(Folder $folder, ?string $orderByField = null, string $orderDirection = 'ASC', bool $includeDeleted = false): mixed
+    /**
+     * @return list<Media>
+     */
+    public function getMediaForFolder(Folder $folder, ?string $orderByField = null, string $orderDirection = 'ASC', bool $includeDeleted = false): array
     {
         $qb =
             $this

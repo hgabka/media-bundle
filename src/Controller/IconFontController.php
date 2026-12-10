@@ -24,6 +24,9 @@ final class IconFontController extends AbstractController
     {
         $loaderData = json_decode((string) $request->query->get('loader_data'), true);
 
+        $templates = $this->getParameter('sonata.admin.configuration.templates');
+        $baseTemplate = is_array($templates) && is_string($templates['layout'] ?? null) ? $templates['layout'] : '@SonataAdmin/standard_layout.html.twig';
+
         try {
             $loader = $this->iconFontManager->resolveLoader($request->query->get('loader'));
             $loader->setData(\is_array($loaderData) ? $loaderData : []);
@@ -33,7 +36,7 @@ final class IconFontController extends AbstractController
         }
 
         return $this->render('@HgabkaMedia/IconFont/iconFontChooser.html.twig', [
-            'base_template' => $this->getParameter('sonata.admin.configuration.templates')['layout'],
+            'base_template' => $baseTemplate,
             'loader' => $loader,
             'classes' => $classes,
         ]);
