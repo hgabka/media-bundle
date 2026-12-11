@@ -15,7 +15,7 @@ class MediaExtensionTest extends TestCase
 {
     private function process(array $config = []): array
     {
-        return (new Processor())->processConfiguration(new Configuration(), [$config]);
+        return new Processor()->processConfiguration(new Configuration(), [$config]);
     }
 
     private function container(): ContainerBuilder
@@ -43,7 +43,7 @@ class MediaExtensionTest extends TestCase
     {
         $container = $this->container();
 
-        (new HgabkaMediaExtension())->load([['folder_depth' => 2, 'blacklisted_extensions' => ['exe'], 'soundcloud_api_key' => 'KEY']], $container);
+        new HgabkaMediaExtension()->load([['folder_depth' => 2, 'blacklisted_extensions' => ['exe'], 'soundcloud_api_key' => 'KEY']], $container);
 
         $this->assertSame(2, $container->getParameter('hgabka_media.folder_depth'));
         $this->assertSame(['exe'], $container->getParameter('hgabka_media.blacklisted_extensions'));
@@ -56,9 +56,9 @@ class MediaExtensionTest extends TestCase
     public function testTheRemovedPdfPreviewOptionDoesNothing(): void
     {
         $off = $this->container();
-        (new HgabkaMediaExtension())->load([[]], $off);
+        new HgabkaMediaExtension()->load([[]], $off);
         $on = $this->container();
-        (new HgabkaMediaExtension())->load([['enable_pdf_preview' => true]], $on);
+        new HgabkaMediaExtension()->load([['enable_pdf_preview' => true]], $on);
 
         $this->assertFalse($on->hasDefinition('hgabka_media.pdf_transformer'));
         $this->assertCount(count($off->getDefinitions()), $on->getDefinitions());
@@ -68,23 +68,23 @@ class MediaExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new HgabkaMediaExtension())->prepend($container);
+        new HgabkaMediaExtension()->prepend($container);
 
         $twig = $container->getExtensionConfig('twig')[0];
         $this->assertSame('/uploads/media/', $twig['globals']['upload_dir']);
         $this->assertTrue($twig['globals']['mediabundleisactive']);
         $this->assertArrayHasKey('media_list_thumbnail', $container->getExtensionConfig('liip_imagine')[0]['filter_sets']);
-        $this->assertSame('hgabka_media', (new HgabkaMediaExtension())->getAlias());
+        $this->assertSame('hgabka_media', new HgabkaMediaExtension()->getAlias());
     }
 
     public function testCompilerPassCollectsHandlers(): void
     {
         $container = new ContainerBuilder();
         $container->setDefinition('hgabka_media.media_manager', new Definition('stdClass'));
-        $container->setDefinition('handler.a', (new Definition('stdClass'))->addTag('hgabka_media.media_handler'));
-        $container->setDefinition('handler.b', (new Definition('stdClass'))->addTag('hgabka_media.media_handler'));
+        $container->setDefinition('handler.a', new Definition('stdClass')->addTag('hgabka_media.media_handler'));
+        $container->setDefinition('handler.b', new Definition('stdClass')->addTag('hgabka_media.media_handler'));
 
-        (new MediaHandlerCompilerPass())->process($container);
+        new MediaHandlerCompilerPass()->process($container);
 
         $calls = $container->getDefinition('hgabka_media.media_manager')->getMethodCalls();
         $this->assertEquals([['addHandler', [new Reference('handler.a')]], ['addHandler', [new Reference('handler.b')]]], $calls);
@@ -94,7 +94,7 @@ class MediaExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new MediaHandlerCompilerPass())->process($container);
+        new MediaHandlerCompilerPass()->process($container);
 
         $this->assertCount(1, $container->getDefinitions()); // only the synthetic service_container
     }

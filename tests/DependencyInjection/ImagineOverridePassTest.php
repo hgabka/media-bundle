@@ -19,7 +19,7 @@ class ImagineOverridePassTest extends TestCase
         $container->setDefinition('liip_imagine.cache.manager', new Definition(LiipCacheManager::class, ['a']));
         $container->setDefinition(LiipImagineController::class, new Definition(LiipImagineController::class, ['b']));
 
-        (new ImagineOverridePass())->process($container);
+        new ImagineOverridePass()->process($container);
 
         $this->assertSame(CacheManager::class, $container->getDefinition('liip_imagine.cache.manager')->getClass());
         $this->assertSame(['a'], $container->getDefinition('liip_imagine.cache.manager')->getArguments());
@@ -30,7 +30,7 @@ class ImagineOverridePassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new ImagineOverridePass())->process($container);
+        new ImagineOverridePass()->process($container);
 
         $this->assertCount(1, $container->getDefinitions());
     }

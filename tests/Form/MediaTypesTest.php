@@ -127,7 +127,7 @@ class MediaTypesTest extends TypeTestCase
 
     public function testADeletedFolderFallsBackToTheFirstTopFolder(): void
     {
-        $deleted = (new Folder())->setDeleted(true);
+        $deleted = new Folder()->setDeleted(true);
         $top = new Folder();
         $this->folders->method('getFolder')->willReturn($deleted);
         $this->folders->method('getFirstTopFolder')->willReturn($top);
