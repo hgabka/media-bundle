@@ -2,10 +2,6 @@
 
 namespace Hgabka\MediaBundle\Form\Type;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Hgabka\MediaBundle\Helper\MediaManager;
-use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
@@ -14,21 +10,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * MediaType.
  */
-class MediaType extends AbstractType
+class MediaType extends AbstractMediaFormType
 {
-    protected ?MediaManager $mediaManager = null;
-
-    protected EntityManagerInterface $objectManager;
-
-    /**
-     * @param EntityManagerInterface $objectManager The media manager
-     */
-    public function __construct(MediaManager $mediaManager, EntityManagerInterface $objectManager)
-    {
-        $this->mediaManager = $mediaManager;
-        $this->objectManager = $objectManager;
-    }
-
     /**
      * Builds the form.
      *
@@ -45,17 +28,8 @@ class MediaType extends AbstractType
             new IdToMediaTransformer($this->objectManager, $options['current_value_container']),
             true
         );
-        $builder->setAttribute('chooser', $options['chooser']);
-        $builder->setAttribute('mediatype', $options['mediatype']);
-        $builder->setAttribute('foldername', $options['foldername']);
-        $builder->setAttribute('folderid', $options['folderid']);
-        $builder->setAttribute('editor_filter', $options['editor_filter']);
-        $builder->setAttribute('editor_filter_retina', $options['editor_filter_retina']);
-    }
-
-    public function getParent(): ?string
-    {
-        return FormType::class;
+        $this->setChooserAttributes($builder, $options);
+        $this->setCommonAttributes($builder, $options);
     }
 
     /**
@@ -70,13 +44,7 @@ class MediaType extends AbstractType
                 'compound' => false,
                 'chooser' => 'HgabkaMediaBundle_chooser',
                 'mediatype' => null,
-                'current_value_container' => new CurrentValueContainer(),
-                'foldername' => null,
-                'folderid' => null,
-                'editor_filter' => 'media_list_thumbnail',
-                'editor_filter_retina' => 'media_list_thumbnail_retina',
-                'protected' => false,
-            ]
+            ] + $this->getCommonDefaults()
         );
     }
 
@@ -95,12 +63,7 @@ class MediaType extends AbstractType
      */
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $view->vars['chooser'] = $form->getConfig()->getAttribute('chooser');
-        $view->vars['mediatype'] = $form->getConfig()->getAttribute('mediatype');
-        $view->vars['mediamanager'] = $this->mediaManager;
-        $view->vars['foldername'] = $form->getConfig()->getAttribute('foldername');
-        $view->vars['folderid'] = $form->getConfig()->getAttribute('folderid');
-        $view->vars['editor_filter'] = $form->getConfig()->getAttribute('editor_filter');
-        $view->vars['editor_filter_retina'] = $form->getConfig()->getAttribute('editor_filter_retina');
+        $this->setChooserViewVars($view, $form);
+        $this->setCommonViewVars($view, $form);
     }
 }
