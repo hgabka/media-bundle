@@ -2,6 +2,11 @@
 
 namespace Hgabka\MediaBundle\Tests\Helper;
 
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionProperty;
+use RuntimeException;
 use Gaufrette\Adapter\Local;
 use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Entity\Media;
@@ -30,7 +35,7 @@ class FileHandlerTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->dir);
@@ -84,7 +89,7 @@ class FileHandlerTest extends TestCase
     {
         $helper = $this->handler()->getFormHelper(new Media());
 
-        $this->assertSame('/uploads/media/', new \ReflectionProperty($helper, 'mediaPath')->getValue($helper));
+        $this->assertSame('/uploads/media/', new ReflectionProperty($helper, 'mediaPath')->getValue($helper));
     }
 
     public function testBasicInformation(): void
@@ -166,7 +171,7 @@ class FileHandlerTest extends TestCase
 
     public function testPrepareMediaRejectsMissingFiles(): void
     {
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->handler()->prepareMedia(new Media()->setContent($this->dir . '/missing.txt'));
     }
 

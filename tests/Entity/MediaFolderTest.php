@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Tests\Entity;
 
+use DateTimeImmutable;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\FolderTranslation;
 use Hgabka\MediaBundle\Entity\Media;
@@ -51,12 +52,12 @@ class MediaFolderTest extends TestCase
     public function testSettingContentTouchesTheUpdateTimestamp(): void
     {
         $media = new Media();
-        $media->setUpdatedAt(new \DateTimeImmutable('2000-01-01'));
+        $media->setUpdatedAt(new DateTimeImmutable('2000-01-01'));
 
         $media->setContent('x');
 
         $this->assertSame('x', $media->getContent());
-        $this->assertGreaterThan(new \DateTimeImmutable('2001-01-01'), $media->getUpdatedAt());
+        $this->assertGreaterThan(new DateTimeImmutable('2001-01-01'), $media->getUpdatedAt());
     }
 
     public function testFlagsAndSimpleAccessors(): void

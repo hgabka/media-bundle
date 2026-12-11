@@ -2,6 +2,8 @@
 
 namespace Hgabka\MediaBundle\Tests\Helper;
 
+use ReflectionClass;
+use ReflectionMethod;
 use Hgabka\MediaBundle\Helper\Imagine\CacheManager;
 use Hgabka\MediaBundle\Helper\Imagine\ImagineController;
 use Liip\ImagineBundle\Imagine\Cache\Signer;
@@ -75,7 +77,7 @@ class ImagineTest extends TestCase
 
     public function testTheControllerRestoresTheOriginalExtension(): void
     {
-        $restore = new \ReflectionMethod(ImagineController::class, 'restoreOriginalExtension');
+        $restore = new ReflectionMethod(ImagineController::class, 'restoreOriginalExtension');
 
         $this->assertSame('photos/a.jpg', $restore->invoke($this->controller(), new Request(['originalExtension' => 'jpg']), 'photos/a.png'));
         $this->assertSame('a.jpg', $restore->invoke($this->controller(), new Request(['originalExtension' => 'jpg']), 'a.png'));
@@ -86,6 +88,6 @@ class ImagineTest extends TestCase
 
     private function controller(): ImagineController
     {
-        return new \ReflectionClass(ImagineController::class)->newInstanceWithoutConstructor();
+        return new ReflectionClass(ImagineController::class)->newInstanceWithoutConstructor();
     }
 }
