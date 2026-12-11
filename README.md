@@ -188,3 +188,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.10.0
 
 - Kódkarbantartás: PHPStan 5-7. szint hibamentes, a duplikált kód közös absztrakt ősosztályokba került (`AbstractMediaFormType`, `AbstractUploadMediaFormType`, `AbstractFileUploadTransformer`), `render()` a `renderWithExtraParams()` helyett.
+
+## 8.10.1
+
+- Javítás: a `MediaAdminController` és a `MediaControllerTrait` ütköző `$folderManager`/`$translator` property-deklarációja (fatal error a konténer fordításakor).

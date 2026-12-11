@@ -24,12 +24,6 @@ class MediaAdminController extends CRUDController
 {
     use MediaControllerTrait;
 
-    /** @var FolderManager */
-    protected $folderManager;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
     #[Required]
     public function setFolderManager(FolderManager $folderManager): void
     {
