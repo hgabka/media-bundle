@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Tests\Helper;
 
+use stdClass;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteVideo\RemoteVideoType;
 use Hgabka\MediaBundle\Helper\RemoteAudio\RemoteAudioHandler;
@@ -71,7 +72,7 @@ class RemoteMediaTest extends TestCase
         $handler = $this->videoHandler();
 
         $this->assertNull($handler->createNew('https://example.com/video/1'));
-        $this->assertNull($handler->createNew(new \stdClass()));
+        $this->assertNull($handler->createNew(new stdClass()));
     }
 
     public function testVideoHandlerInformation(): void

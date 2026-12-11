@@ -2,6 +2,8 @@
 
 namespace Hgabka\MediaBundle\Tests\Form;
 
+use LogicException;
+use ReflectionObject;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Form\Type\CurrentValueContainer;
@@ -117,8 +119,8 @@ class MediaTypesTest extends TypeTestCase
     public function testTheFolderIsFoundById(): void
     {
         $folder = new Folder();
-        $this->folders->method('getFolder')->willReturnCallback(static fn (int $id): Folder => 7 === $id ? $folder : throw new \LogicException('unexpected folder id'));
-        $this->folders->method('getFirstTopFolder')->willThrowException(new \LogicException('the top folder is not needed'));
+        $this->folders->method('getFolder')->willReturnCallback(static fn (int $id): Folder => 7 === $id ? $folder : throw new LogicException('unexpected folder id'));
+        $this->folders->method('getFirstTopFolder')->willThrowException(new LogicException('the top folder is not needed'));
 
         $this->factory->create(MediaSimpleType::class, null, ['folderid' => 7]);
 
@@ -174,7 +176,7 @@ class MediaTypesTest extends TypeTestCase
 
     private function property(object $object, string $name): mixed
     {
-        $class = new \ReflectionObject($object);
+        $class = new ReflectionObject($object);
         while (!$class->hasProperty($name) && $class->getParentClass()) {
             $class = $class->getParentClass();
         }

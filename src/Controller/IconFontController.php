@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\OptionsResolver\Exception\ExceptionInterface as OptionsException;
 use Symfony\Component\Routing\Attribute\Route;
 
+use function is_array;
+
 /**
  * Lists the icons of an icon font; shown in the modal of the IconFontType widget.
  */
@@ -29,7 +31,7 @@ final class IconFontController extends AbstractController
 
         try {
             $loader = $this->iconFontManager->resolveLoader($request->query->get('loader'));
-            $loader->setData(\is_array($loaderData) ? $loaderData : []);
+            $loader->setData(is_array($loaderData) ? $loaderData : []);
             $classes = $loader->getCssClasses();
         } catch (InvalidArgumentException|OptionsException $e) {
             throw $this->createNotFoundException($e->getMessage(), $e);
