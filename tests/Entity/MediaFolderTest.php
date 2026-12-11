@@ -14,7 +14,7 @@ class MediaFolderTest extends TestCase
     #[DataProvider('fileSizes')]
     public function testHumanReadableFileSize(int $bytes, string $expected): void
     {
-        $this->assertSame($expected, (new Media())->setFileSize($bytes)->getFileSize());
+        $this->assertSame($expected, new Media()->setFileSize($bytes)->getFileSize());
     }
 
     public static function fileSizes(): array
@@ -28,13 +28,13 @@ class MediaFolderTest extends TestCase
 
     public function testFileSizeInBytes(): void
     {
-        $this->assertSame(2048, (new Media())->setFileSize(2048)->getFileSizeBytes());
+        $this->assertSame(2048, new Media()->setFileSize(2048)->getFileSizeBytes());
     }
 
     public function testContentTypeShort(): void
     {
-        $this->assertSame('png', (new Media())->setContentType('image/png')->getContentTypeShort());
-        $this->assertSame('video', (new Media())->setContentType('remote/video')->getContentTypeShort());
+        $this->assertSame('png', new Media()->setContentType('image/png')->getContentTypeShort());
+        $this->assertSame('video', new Media()->setContentType('remote/video')->getContentTypeShort());
     }
 
     public function testMetadataValues(): void
@@ -61,7 +61,7 @@ class MediaFolderTest extends TestCase
 
     public function testFlagsAndSimpleAccessors(): void
     {
-        $media = (new Media())->setUuid('u')->setLocation('local')->setUrl('/uploads/a.png')->setOriginalFilename('a.png')->setProtected(true)->setDeleted(true)->setRemovedFromFileSystem(true);
+        $media = new Media()->setUuid('u')->setLocation('local')->setUrl('/uploads/a.png')->setOriginalFilename('a.png')->setProtected(true)->setDeleted(true)->setRemovedFromFileSystem(true);
 
         $this->assertSame(['u', 'local', '/uploads/a.png', 'a.png', true, true, true], [
             $media->getUuid(), $media->getLocation(), $media->getUrl(), $media->getOriginalFilename(), $media->isProtected(), $media->isDeleted(), $media->isRemovedFromFileSystem(),
@@ -80,9 +80,9 @@ class MediaFolderTest extends TestCase
 
     public function testFolderTreeNavigation(): void
     {
-        $root = (new Folder())->setId(1);
-        $middle = (new Folder())->setId(2);
-        $leaf = (new Folder())->setId(3);
+        $root = new Folder()->setId(1);
+        $middle = new Folder()->setId(2);
+        $leaf = new Folder()->setId(3);
         $root->addChild($middle);
         $middle->addChild($leaf);
 
@@ -98,9 +98,9 @@ class MediaFolderTest extends TestCase
     {
         $folder = new Folder();
         $folder->addChild(new Folder());
-        $folder->addChild((new Folder())->setDeleted(true));
+        $folder->addChild(new Folder()->setDeleted(true));
         $folder->addMedia(new Media());
-        $folder->addMedia((new Media())->setDeleted(true));
+        $folder->addMedia(new Media()->setDeleted(true));
 
         $this->assertCount(1, $folder->getChildren());
         $this->assertCount(2, $folder->getChildren(true));
@@ -110,7 +110,7 @@ class MediaFolderTest extends TestCase
 
     public function testFolderAccessors(): void
     {
-        $folder = (new Folder())->setRel('media')->setInternalName('imageroot')->setInternal(true)->setLeft(1)->setRight(4)->setLevel(2);
+        $folder = new Folder()->setRel('media')->setInternalName('imageroot')->setInternal(true)->setLeft(1)->setRight(4)->setLevel(2);
         $folder->setName('Képek', 'hu');
         $folder->setCurrentLocale('hu');
 

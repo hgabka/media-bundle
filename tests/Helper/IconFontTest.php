@@ -96,7 +96,7 @@ CSS);
     {
         $this->expectException(MissingOptionsException::class);
 
-        (new DefaultIconFontLoader($this->dir . '/public'))->getCssLink();
+        new DefaultIconFontLoader($this->dir . '/public')->getCssLink();
     }
 
     public function testTheManagerFindsLoadersByServiceIdAndFallsBackToTheDefault(): void
@@ -130,9 +130,9 @@ CSS);
     {
         $container = new ContainerBuilder();
         $container->setDefinition('hgabka_media.icon_font_manager', new Definition(IconFontManager::class));
-        $container->setDefinition('app.icons', (new Definition(DefaultIconFontLoader::class, ['/x']))->addTag('hgabka_media.icon_font.loader'));
+        $container->setDefinition('app.icons', new Definition(DefaultIconFontLoader::class, ['/x'])->addTag('hgabka_media.icon_font.loader'));
 
-        (new MediaHandlerCompilerPass())->process($container);
+        new MediaHandlerCompilerPass()->process($container);
 
         $calls = $container->getDefinition('hgabka_media.icon_font_manager')->getMethodCalls();
         $this->assertSame('addLoader', $calls[0][0]);

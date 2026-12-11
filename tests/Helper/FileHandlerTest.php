@@ -84,7 +84,7 @@ class FileHandlerTest extends TestCase
     {
         $helper = $this->handler()->getFormHelper(new Media());
 
-        $this->assertSame('/uploads/media/', (new \ReflectionProperty($helper, 'mediaPath'))->getValue($helper));
+        $this->assertSame('/uploads/media/', new \ReflectionProperty($helper, 'mediaPath')->getValue($helper));
     }
 
     public function testBasicInformation(): void
@@ -103,9 +103,9 @@ class FileHandlerTest extends TestCase
         $file = new File(__FILE__);
 
         $this->assertTrue($handler->canHandle($file));
-        $this->assertTrue($handler->canHandle((new Media())->setLocation('local')));
-        $this->assertTrue($handler->canHandle((new Media())->setContent(__FILE__)));
-        $this->assertFalse($handler->canHandle((new Media())->setLocation('remote')));
+        $this->assertTrue($handler->canHandle(new Media()->setLocation('local')));
+        $this->assertTrue($handler->canHandle(new Media()->setContent(__FILE__)));
+        $this->assertFalse($handler->canHandle(new Media()->setLocation('remote')));
         $this->assertFalse($handler->canHandle('a string'));
     }
 
@@ -167,7 +167,7 @@ class FileHandlerTest extends TestCase
     public function testPrepareMediaRejectsMissingFiles(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->handler()->prepareMedia((new Media())->setContent($this->dir . '/missing.txt'));
+        $this->handler()->prepareMedia(new Media()->setContent($this->dir . '/missing.txt'));
     }
 
     public function testSaveMediaStoresTheFileInThePublicFilesystem(): void
@@ -258,7 +258,7 @@ class FileHandlerTest extends TestCase
 
     public function testConvertingAMissingFileFails(): void
     {
-        $media = (new Media())->setUuid('abc')->setOriginalFilename('nothing.txt');
+        $media = new Media()->setUuid('abc')->setOriginalFilename('nothing.txt');
 
         $this->assertFalse($this->handler()->convertToProtected($media));
         $this->assertFalse($this->handler()->convertToNonProtected($media));
@@ -272,8 +272,8 @@ class FileHandlerTest extends TestCase
 
         $this->assertSame('image', $handler->getType());
         $this->assertTrue($handler->canHandle(new File($png)));
-        $this->assertTrue($handler->canHandle((new Media())->setLocation('local')->setContentType('image/jpeg')));
-        $this->assertFalse($handler->canHandle((new Media())->setLocation('local')->setContentType('application/pdf')));
+        $this->assertTrue($handler->canHandle(new Media()->setLocation('local')->setContentType('image/jpeg')));
+        $this->assertFalse($handler->canHandle(new Media()->setLocation('local')->setContentType('application/pdf')));
     }
 
     public function testImageHandlerRecordsTheOriginalDimensions(): void
@@ -292,8 +292,8 @@ class FileHandlerTest extends TestCase
     {
         $handler = $this->imageHandler();
 
-        $this->assertSame('/base/uploads/a.png', $handler->getImageUrl((new Media())->setLocation('local')->setUrl('/uploads/a.png'), '/base'));
-        $this->assertSame('http://cdn/a.png', $handler->getImageUrl((new Media())->setLocation('remote')->setUrl('http://cdn/a.png'), '/base'));
+        $this->assertSame('/base/uploads/a.png', $handler->getImageUrl(new Media()->setLocation('local')->setUrl('/uploads/a.png'), '/base'));
+        $this->assertSame('http://cdn/a.png', $handler->getImageUrl(new Media()->setLocation('remote')->setUrl('http://cdn/a.png'), '/base'));
     }
 
     public function testProtectedImagesAreServedThroughTheDownloadRoute(): void
@@ -303,6 +303,6 @@ class FileHandlerTest extends TestCase
         $handler = $this->imageHandler();
         $handler->setUrlGenerator($urls);
 
-        $this->assertSame('/download/7', $handler->getImageUrl((new Media())->setId(7)->setProtected(true), ''));
+        $this->assertSame('/download/7', $handler->getImageUrl(new Media()->setId(7)->setProtected(true), ''));
     }
 }

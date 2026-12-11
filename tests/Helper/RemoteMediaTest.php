@@ -82,15 +82,15 @@ class RemoteMediaTest extends TestCase
         $this->assertSame(RemoteVideoType::class, $handler->getFormType());
         $this->assertSame(['configuration' => ['youtube' => true, 'vimeo' => false]], $handler->getFormTypeOptions());
         $this->assertTrue($handler->canHandle('https://youtu.be/x'));
-        $this->assertTrue($handler->canHandle((new Media())->setContentType('remote/video')));
-        $this->assertFalse($handler->canHandle((new Media())->setContentType('image/png')));
+        $this->assertTrue($handler->canHandle(new Media()->setContentType('remote/video')));
+        $this->assertFalse($handler->canHandle(new Media()->setContentType('image/png')));
         $this->assertSame(['video' => ['type' => 'video', 'name' => 'hg_media.video.add']], $handler->getAddFolderActions());
     }
 
     public function testVideoThumbnailIsTheImageUrl(): void
     {
-        $media = (new Media())->setContentType('remote/video');
-        (new RemoteVideoHelper($media))->setThumbnailUrl('https://img/thumb.jpg');
+        $media = new Media()->setContentType('remote/video');
+        new RemoteVideoHelper($media)->setThumbnailUrl('https://img/thumb.jpg');
 
         $this->assertSame('https://img/thumb.jpg', $this->videoHandler()->getImageUrl($media, '/base'));
     }
@@ -129,8 +129,8 @@ class RemoteMediaTest extends TestCase
     {
         $audioHandler = new RemoteAudioHandler(1, 'key');
         $slideHandler = new RemoteSlideHandler(1);
-        $audio = (new Media())->setContentType(RemoteAudioHandler::CONTENT_TYPE);
-        $slide = (new Media())->setContentType(RemoteSlideHandler::CONTENT_TYPE);
+        $audio = new Media()->setContentType(RemoteAudioHandler::CONTENT_TYPE);
+        $slide = new Media()->setContentType(RemoteSlideHandler::CONTENT_TYPE);
 
         $this->assertTrue($audioHandler->canHandle($audio));
         $this->assertFalse($audioHandler->canHandle($slide));

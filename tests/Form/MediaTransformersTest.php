@@ -33,7 +33,7 @@ class MediaTransformersTest extends TestCase
 
     public function testAnEmptyValueIsNoMedia(): void
     {
-        $this->assertNull((new IdToMediaTransformer($this->em(), new CurrentValueContainer()))->reverseTransform(''));
+        $this->assertNull(new IdToMediaTransformer($this->em(), new CurrentValueContainer())->reverseTransform(''));
         $this->assertNull($this->fileAndId()->reverseTransform(['id' => '']));
     }
 

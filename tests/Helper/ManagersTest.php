@@ -32,8 +32,8 @@ class ManagersTest extends TestCase
         $manager->addHandler($file)->addHandler($video);
 
         $this->assertSame($video, $manager->getHandler('https://youtu.be/abc'));
-        $this->assertSame($video, $manager->getHandler((new Media())->setContentType('remote/video')));
-        $this->assertSame($file, $manager->getHandler((new Media())->setContentType('application/pdf')));
+        $this->assertSame($video, $manager->getHandler(new Media()->setContentType('remote/video')));
+        $this->assertSame($file, $manager->getHandler(new Media()->setContentType('application/pdf')));
         $this->assertSame($video, $manager->getHandlerForType('video'));
         $this->assertSame($file, $manager->getHandlerForType('unknown'));
     }
@@ -44,7 +44,7 @@ class ManagersTest extends TestCase
         $video = new RemoteVideoHandler(1, []);
         $manager = $this->mediaManager()->setDefaultHandler($file);
         $manager->addHandler($file)->addHandler($video);
-        $remote = (new Media())->setContentType('remote/video');
+        $remote = new Media()->setContentType('remote/video');
 
         $this->assertNull($manager->getMediaContent($remote));
         $this->assertSame(0, $manager->getMediaSize($remote));
@@ -55,8 +55,8 @@ class ManagersTest extends TestCase
     {
         $manager = $this->mediaManager();
 
-        $this->assertSame('/project/public/uploads/media/a/b/cv.pdf', $manager->getMediaPath((new Media())->setUrl('/uploads/media/a/b/cv.pdf')));
-        $this->assertSame('/project/data/media/a/b/cv.pdf', $manager->getMediaPath((new Media())->setProtected(true)->setUrl('data/media/a/b/cv.pdf')));
+        $this->assertSame('/project/public/uploads/media/a/b/cv.pdf', $manager->getMediaPath(new Media()->setUrl('/uploads/media/a/b/cv.pdf')));
+        $this->assertSame('/project/data/media/a/b/cv.pdf', $manager->getMediaPath(new Media()->setProtected(true)->setUrl('data/media/a/b/cv.pdf')));
     }
 
     public function testHandlersAreRegisteredByName(): void
@@ -89,8 +89,8 @@ class ManagersTest extends TestCase
 
     public function testFolderManagerDelegatesToTheRepository(): void
     {
-        $folder = (new Folder())->setId(5);
-        $root = (new Folder())->setId(1);
+        $folder = new Folder()->setId(5);
+        $root = new Folder()->setId(1);
         $repository = $this->createStub(FolderRepository::class);
         $repository->method('childrenHierarchy')->willReturn(['tree']);
         $repository->method('getParentIds')->willReturn([1, 3]);
@@ -107,9 +107,9 @@ class ManagersTest extends TestCase
 
     public function testFoldersAreTraversableAccordingToTheRole(): void
     {
-        $normal = (new Folder())->setLevel(2)->setInternal(false);
-        $internal = (new Folder())->setLevel(2)->setInternal(true);
-        $rootLevel = (new Folder())->setLevel(1)->setInternal(true);
+        $normal = new Folder()->setLevel(2)->setInternal(false);
+        $internal = new Folder()->setLevel(2)->setInternal(true);
+        $rootLevel = new Folder()->setLevel(1)->setInternal(true);
         $repository = $this->createStub(FolderRepository::class);
         $repository->method('find')->willReturnCallback(static fn ($id) => ['n' => $normal, 'i' => $internal][$id] ?? null);
 
@@ -118,11 +118,11 @@ class ManagersTest extends TestCase
         $admin = $this->createStub(Security::class);
         $admin->method('isGranted')->willReturnCallback(static fn (string $role): bool => 'ROLE_SUPER_ADMIN' === $role);
 
-        $this->assertTrue((new FolderManager($repository, $user))->isFolderTraversable($normal));
-        $this->assertFalse((new FolderManager($repository, $user))->isFolderTraversable($internal));
-        $this->assertTrue((new FolderManager($repository, $admin))->isFolderTraversable($internal));
-        $this->assertFalse((new FolderManager($repository, $admin))->isFolderTraversable($rootLevel));
-        $this->assertTrue((new FolderManager($repository, $user))->isFolderTraversable('n'));
-        $this->assertFalse((new FolderManager($repository, $user))->isFolderTraversable('missing'));
+        $this->assertTrue(new FolderManager($repository, $user)->isFolderTraversable($normal));
+        $this->assertFalse(new FolderManager($repository, $user)->isFolderTraversable($internal));
+        $this->assertTrue(new FolderManager($repository, $admin)->isFolderTraversable($internal));
+        $this->assertFalse(new FolderManager($repository, $admin)->isFolderTraversable($rootLevel));
+        $this->assertTrue(new FolderManager($repository, $user)->isFolderTraversable('n'));
+        $this->assertFalse(new FolderManager($repository, $user)->isFolderTraversable('missing'));
     }
 }

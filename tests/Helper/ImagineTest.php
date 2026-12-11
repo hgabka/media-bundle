@@ -86,6 +86,6 @@ class ImagineTest extends TestCase
 
     private function controller(): ImagineController
     {
-        return (new \ReflectionClass(ImagineController::class))->newInstanceWithoutConstructor();
+        return new \ReflectionClass(ImagineController::class)->newInstanceWithoutConstructor();
     }
 }

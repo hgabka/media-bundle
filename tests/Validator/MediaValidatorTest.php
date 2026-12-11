@@ -21,7 +21,7 @@ class MediaValidatorTest extends ConstraintValidatorTestCase
 
     private function media(string $contentType, int $size = 100): MediaEntity
     {
-        return (new MediaEntity())->setContentType($contentType)->setFileSize($size);
+        return new MediaEntity()->setContentType($contentType)->setFileSize($size);
     }
 
     public function testAMediaOfAnAllowedTypeIsValid(): void
