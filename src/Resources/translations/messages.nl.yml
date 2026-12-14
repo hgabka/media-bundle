@@ -1,9 +1,5 @@
 # Media
 media:
-  aviary:
-    title: Aviary
-    nothing: Hier is niets te zien.
-
   media:
     no: Er staan nog geen bestanden in deze map.
     dnd:

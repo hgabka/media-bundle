@@ -2,17 +2,23 @@
 
 {% block extraactions %}
 
-    {% if handler.aviaryApiKey and not (handler.aviaryApiKey starts with 'Register') %}
-        <button type="button" class="btn btn-primary btn--raise-on-hover" onclick="return launchEditor('editimage', '{{ app.request.getScheme()~'://'~app.request.getHttpHost()~asset(media.url) }}');" >
-            {{ 'hg_media.media.edit.action' | trans }}
+    {% if admin.hasAccess('create') and handler.isEditable(media) %}
+        <button type="button" class="btn btn-primary btn--raise-on-hover" data-toggle="modal" data-target="#hg-image-editor">
+            {{ 'hg_media.media.edit.action'|trans }}
         </button>
-
-        {% include '@HgabkaMedia/Media/Image/aviary.html.twig' %}
     {% endif %}
 
     <a href="{{ asset(media.url) }}" class="btn btn-default btn--raise-on-hover">
         {{ 'hg_media.media.download.action'|trans }}
     </a>
+{% endblock %}
+
+{% block admin_content %}
+    {{ parent() }}
+
+    {% if admin.hasAccess('create') and handler.isEditable(media) %}
+        {% include '@HgabkaMedia/Media/Image/_editor.html.twig' %}
+    {% endif %}
 {% endblock %}
 
 {% block preview %}

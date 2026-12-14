@@ -3,10 +3,10 @@ HgabkaMediaBundle_media:
     type:     attribute
     prefix:   '/media'
         
-HgabkaMediaBundle_aviary:
-    resource: '@HgabkaMediaBundle/Controller/AviaryController.php'
+HgabkaMediaBundle_image_editor:
+    resource: '@HgabkaMediaBundle/Controller/ImageEditorController.php'
     type:     attribute
-    prefix:   /
+    prefix:   '/media'
         
 HgabkaMediaBundle_media_chooser:
     resource: '@HgabkaMediaBundle/Controller/ChooserController.php'

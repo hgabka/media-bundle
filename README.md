@@ -65,9 +65,13 @@ hgabka_media:
         files: fileroot
 ```
 
-Paraméterek (felülírhatók): `hgabka_media.upload_dir` / `hgabka_media.media_path` (alapból `/uploads/media/`, a `public/` alatt), `hgabka_media.protected_media_path` (`data/media/`, a projekt gyökerében, webről nem elérhető), `aviary_api_key`.
+Paraméterek (felülírhatók): `hgabka_media.upload_dir` / `hgabka_media.media_path` (alapból `/uploads/media/`, a `public/` alatt), `hgabka_media.protected_media_path` (`data/media/`, a projekt gyökerében, webről nem elérhető).
 
 A bundle `prepend`-del a Twig (globálisok: `upload_dir`, `mediabundleisactive`, `mediamanager`) és a LiipImagine konfigurációba is beír (`imagine_filters.yaml`: `media_list_thumbnail`, `media_detail_thumbnail`, stb.), valamint saját `CacheManager`, `WebPathResolver`, `ImagineController` osztályokra cseréli a LiipImagine megfelelőit, és `BackgroundFilterLoader`-t regisztrál.
+
+## Képszerkesztő
+
+A helyi JPEG, PNG és WebP médiák adatlapján (a média admin `create` jogával) a „Szerkesztés” gomb vágást (szabad vagy rögzített képarány), forgatást és tükrözést ad. A szerkesztő a böngészőben, canvason dolgozik, a szerveren nem kell hozzá képkezelő könyvtár. A mentés új médiát hoz létre ugyanabban a mappában, az eredeti nevével, leírásával és copyright adatával; az eredeti megmarad. A JS és a CSS a `public/bundles/hgabkamedia/` alól jön (`bin/console assets:install`), webpack-fordítás nem kell hozzá.
 
 ## Működés
 
@@ -192,3 +196,9 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.10.1
 
 - Javítás: a `MediaAdminController` és a `MediaControllerTrait` ütköző `$folderManager`/`$translator` property-deklarációja (fatal error a konténer fordításakor).
+
+## 8.11.0
+
+- Új: képszerkesztő (vágás, forgatás, tükrözés) a megszűnt Adobe Aviary helyett.
+- BC: megszűnt az `AviaryController`, a `HgabkaMediaBundle_aviary` útvonal, az `aviary_api_key` paraméter és az `ImageHandler` harmadik konstruktor-argumentuma (`getAviaryApiKey()` is).
+- A bundle már nem állítja a LiipImagine `driver`-ét `imagick`-re, az alapérték a LiipImagine-é (`gd`). Aki imagickot akar, a projekt `liip_imagine.driver` beállításában adja meg.

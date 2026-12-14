@@ -22,11 +22,22 @@ hg_media:
     admin:
         label: Media
         list: Administration
-    aviary:
-        title: Aviary
-        nothing: Hier gibt es nichts zu sehen.
-
     media:
+        image_editor:
+            title: 'Bild bearbeiten'
+            crop: 'Zuschneiden'
+            ratio: 'Seitenverhältnis'
+            ratio_free: 'Freies Verhältnis'
+            ratio_original: 'Originalverhältnis'
+            rotate_left: 'Nach links drehen'
+            rotate_right: 'Nach rechts drehen'
+            flip_horizontal: 'Horizontal spiegeln'
+            flip_vertical: 'Vertikal spiegeln'
+            reset: 'Zurücksetzen'
+            save: 'Als neues Medium speichern'
+            hint: 'Das Originalbild bleibt erhalten.'
+            load_error: 'Das Bild kann nicht geladen werden.'
+            save_error: 'Das Bild konnte nicht gespeichert werden (möglicherweise ist es zu groß).'
         no: Noch keine Dateien in diesem Verzeichnis.
         bulkupload:
             addto: Upload in das Verzeichnis "%folder%"

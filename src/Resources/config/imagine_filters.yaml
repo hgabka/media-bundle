@@ -3,7 +3,6 @@ liip_imagine:
         default:
             web_path:
                 cache_prefix: uploads/cache
-    driver: imagick
     data_loader: default
     filter_sets:
         media_list_thumbnail:

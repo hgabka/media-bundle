@@ -231,7 +231,10 @@ services:
             - [setTemplateRegistry, ['@sonata.admin.global_template_registry']]
         tags: ['controller.service_arguments']
 
-    Hgabka\MediaBundle\Controller\AviaryController:
+    Hgabka\MediaBundle\Helper\Image\EditedImageSaver:
+        autowire: true
+
+    Hgabka\MediaBundle\Controller\ImageEditorController:
         autoconfigure: true
         autowire: true
         calls:
