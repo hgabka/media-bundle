@@ -5,28 +5,24 @@ namespace Hgabka\MediaBundle\Helper\Image;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Symfony\Component\HttpFoundation\File\File;
-use Symfony\Component\Mime\MimeTypes;
+
+use function in_array;
 
 /**
  * FileHandler.
  */
 class ImageHandler extends FileHandler
 {
-    protected ?string $aviaryApiKey = null;
-
     /**
-     * @param int         $priority
-     * @param null|string $aviaryApiKey The aviary key
+     * The formats a browser can both show and write. A GIF would lose its animation, an SVG its vectors.
+     *
+     * @var list<string>
      */
-    public function __construct($priority, MimeTypes $mimeTypeGuesser, ?string $aviaryApiKey)
-    {
-        parent::__construct($priority, $mimeTypeGuesser);
-        $this->aviaryApiKey = $aviaryApiKey;
-    }
+    private const array EDITABLE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-    public function getAviaryApiKey(): ?string
+    public static function isEditable(Media $media): bool
     {
-        return $this->aviaryApiKey;
+        return 'local' === $media->getLocation() && in_array($media->getContentType(), self::EDITABLE_CONTENT_TYPES, true);
     }
 
     public function getName(): string

@@ -1,0 +1,64 @@
+<link rel="stylesheet" href="{{ asset('bundles/hgabkamedia/css/image_editor.css') }}">
+
+<div class="modal fade js-hg-image-editor" id="hg-image-editor" tabindex="-1" role="dialog" aria-labelledby="hg-image-editor-title"
+     data-src="{{ handler.imageUrl(media, app.request.basePath) }}"
+     data-type="{{ media.contentType }}"
+     data-save-url="{{ path('HgabkaMediaBundle_image_editor_save', { mediaId: media.id }) }}"
+     data-token="{{ csrf_token('hg_media_image_editor' ~ media.id) }}"
+     data-load-error="{{ 'hg_media.media.image_editor.load_error'|trans }}"
+     data-save-error="{{ 'hg_media.media.image_editor.save_error'|trans }}">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ 'hg_media.form.cancel'|trans }}">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="hg-image-editor-title">{{ 'hg_media.media.image_editor.title'|trans }}</h4>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger hg-image-editor__message" role="alert"></div>
+                <div class="hg-image-editor__toolbar">
+                    <select class="form-control" data-editor-ratio data-sonata-select2="false" aria-label="{{ 'hg_media.media.image_editor.ratio'|trans }}">
+                        <option value="0">{{ 'hg_media.media.image_editor.ratio_free'|trans }}</option>
+                        <option value="original">{{ 'hg_media.media.image_editor.ratio_original'|trans }}</option>
+                        <option value="1">1:1</option>
+                        <option value="{{ 4 / 3 }}">4:3</option>
+                        <option value="{{ 3 / 4 }}">3:4</option>
+                        <option value="{{ 3 / 2 }}">3:2</option>
+                        <option value="{{ 16 / 9 }}">16:9</option>
+                    </select>
+                    <button type="button" class="btn btn-default" data-editor-action="crop">
+                        <i class="fa fa-crop"></i> {{ 'hg_media.media.image_editor.crop'|trans }}
+                    </button>
+                    {% for action, icon in { 'rotate-left': 'rotate-left', 'rotate-right': 'rotate-right', 'flip-horizontal': 'arrows-h', 'flip-vertical': 'arrows-v' } %}
+                        {% set label = ('hg_media.media.image_editor.' ~ action|replace({ '-': '_' }))|trans %}
+                        <button type="button" class="btn btn-default" data-editor-action="{{ action }}" title="{{ label }}" aria-label="{{ label }}">
+                            <i class="fa fa-{{ icon }}"></i>
+                        </button>
+                    {% endfor %}
+                    <button type="button" class="btn btn-default" data-editor-action="reset">
+                        <i class="fa fa-undo"></i> {{ 'hg_media.media.image_editor.reset'|trans }}
+                    </button>
+                    <span class="text-muted hg-image-editor__size"></span>
+                </div>
+                <div class="hg-image-editor__canvas-holder">
+                    <div class="hg-image-editor__stage">
+                        <canvas></canvas>
+                        <div class="hg-image-editor__selection">
+                            {% for handle in ['nw', 'ne', 'sw', 'se'] %}
+                                <span class="hg-image-editor__handle" data-handle="{{ handle }}"></span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="text-muted pull-left">{{ 'hg_media.media.image_editor.hint'|trans }}</span>
+                <button type="button" class="btn btn-default" data-dismiss="modal">{{ 'hg_media.form.cancel'|trans }}</button>
+                <button type="button" class="btn btn-primary" data-editor-action="save">{{ 'hg_media.media.image_editor.save'|trans }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ asset('bundles/hgabkamedia/js/image_editor.js') }}"></script>

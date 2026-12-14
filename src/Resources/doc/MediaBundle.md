@@ -1,22 +1,9 @@
 # MediaBundle
-## Add Aviary image editor
+## Image editor
 
-This document describes how you can enable the Aviary image editor to the [KunstmaanMediaBundle][KunstmaanMediaBundle].
+The show page of a local JPEG, PNG or WebP media has an edit button (with the `create` permission of the media admin): crop (free or with a fixed aspect ratio), rotate and flip. The editor works in the browser on a canvas, so it needs no image library on the server. Saving creates a new media in the same folder with the name, description and copyright of the original, which is kept.
 
-### Add Api Key to parameters.yml:
-
-Register and get your Api Key on [http://www.aviary.com/](http://www.aviary.com/)
-
-```yaml
-    parameters:
-      ...
-      aviary_api_key: 'XXXXXXX'
-
-```
-
-Now you will get an "edit" button when you view an image.
-
-[KunstmaanMediaBundle]: https://github.com/Kunstmaan/KunstmaanMediaBundle "KunstmaanMediaBundle"
+The script and the stylesheet are served from `public/bundles/hgabkamedia/` (`bin/console assets:install`).
 
 ## Add media handler
 

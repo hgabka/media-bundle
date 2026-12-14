@@ -1,0 +1,62 @@
+.hg-image-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.hg-image-editor__toolbar select {
+    width: auto;
+}
+
+.hg-image-editor__size {
+    margin-left: auto;
+}
+
+.hg-image-editor__canvas-holder {
+    text-align: center;
+}
+
+.hg-image-editor__stage {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    line-height: 0;
+}
+
+.hg-image-editor__stage canvas {
+    max-width: 100%;
+    max-height: 65vh;
+    /* shows the transparent parts */
+    background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+
+.hg-image-editor__selection {
+    position: absolute;
+    display: none;
+    box-sizing: border-box;
+    border: 1px solid #fff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .5);
+    cursor: move;
+}
+
+.hg-image-editor__handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 1px solid #333;
+}
+
+.hg-image-editor__handle[data-handle="nw"] { top: 0; left: 0; cursor: nwse-resize; }
+.hg-image-editor__handle[data-handle="ne"] { top: 0; right: 0; cursor: nesw-resize; }
+.hg-image-editor__handle[data-handle="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
+.hg-image-editor__handle[data-handle="se"] { bottom: 0; right: 0; cursor: nwse-resize; }
+
+.hg-image-editor__message {
+    display: none;
+}

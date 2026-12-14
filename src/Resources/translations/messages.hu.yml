@@ -23,11 +23,22 @@ hg_media:
         label: Médiatár
         list: Adminisztráció
         model_name: Média
-    aviary:
-        title: Aviary
-        nothing: Nincs megjeleníthető elem
-
     media:
+        image_editor:
+            title: 'Kép szerkesztése'
+            crop: 'Vágás'
+            ratio: 'Képarány'
+            ratio_free: 'Szabad arány'
+            ratio_original: 'Eredeti arány'
+            rotate_left: 'Forgatás balra'
+            rotate_right: 'Forgatás jobbra'
+            flip_horizontal: 'Vízszintes tükrözés'
+            flip_vertical: 'Függőleges tükrözés'
+            reset: 'Visszaállítás'
+            save: 'Mentés új médiaként'
+            hint: 'Az eredeti kép megmarad.'
+            load_error: 'A kép nem tölthető be.'
+            save_error: 'A kép mentése nem sikerült (lehet, hogy túl nagy).'
         no: Még nincs fájl ebben a könyvtárban.
         dnd:
             tip: "Tipp:"

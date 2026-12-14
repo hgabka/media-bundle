@@ -23,11 +23,22 @@ hg_media:
         label: Media
         list: Administration
         model_name: Media
-    aviary:
-        title: Aviary
-        nothing: Nothing to see here.
-
     media:
+        image_editor:
+            title: 'Edit image'
+            crop: 'Crop'
+            ratio: 'Aspect ratio'
+            ratio_free: 'Free ratio'
+            ratio_original: 'Original ratio'
+            rotate_left: 'Rotate left'
+            rotate_right: 'Rotate right'
+            flip_horizontal: 'Flip horizontally'
+            flip_vertical: 'Flip vertically'
+            reset: 'Reset'
+            save: 'Save as new media'
+            hint: 'The original picture is kept.'
+            load_error: 'The picture cannot be loaded.'
+            save_error: 'The picture could not be saved (it may be too large).'
         no: No files in this folder yet.
         dnd:
             tip: "Tip:"

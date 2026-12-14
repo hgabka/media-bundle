@@ -70,7 +70,7 @@ class FileHandlerTest extends TestCase
 
     private function imageHandler(): ImageHandler
     {
-        $handler = new ImageHandler(1, new MimeTypes(), null);
+        $handler = new ImageHandler(1, new MimeTypes());
         $this->configure($handler);
         $handler->setUrlGenerator($this->createStub(UrlGeneratorInterface::class));
 
