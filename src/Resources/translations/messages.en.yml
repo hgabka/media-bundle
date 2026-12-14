@@ -25,6 +25,10 @@ hg_media:
         model_name: Media
     media:
         image_editor:
+            focus: 'Focus point'
+            focus_remove: 'Remove the focus point'
+            save_focus: 'Save focus point'
+            focus_saved: 'The focus point has been saved.'
             title: 'Edit image'
             crop: 'Crop'
             ratio: 'Aspect ratio'

@@ -213,6 +213,45 @@ class Media implements TranslatableInterface
     }
 
     /**
+     * The important spot of a picture, in percent of its width and height from the top left corner.
+     *
+     * @return null|array{x: float, y: float}
+     */
+    public function getFocusPoint(): ?array
+    {
+        $point = $this->getMetadataValue('focus_point');
+
+        return isset($point['x'], $point['y']) ? ['x' => (float) $point['x'], 'y' => (float) $point['y']] : null;
+    }
+
+    /**
+     * Sets the focus point in percent, null removes it.
+     */
+    public function setFocusPoint(?float $x, ?float $y): self
+    {
+        if (null === $x || null === $y) {
+            unset($this->metadata['focus_point']);
+
+            return $this;
+        }
+
+        return $this->setMetadataValue('focus_point', [
+            'x' => round(max(0.0, min(100.0, $x)), 2),
+            'y' => round(max(0.0, min(100.0, $y)), 2),
+        ]);
+    }
+
+    /**
+     * The focus point as a CSS object-position (or background-position) value, the centre without one.
+     */
+    public function getFocusPosition(): string
+    {
+        $point = $this->getFocusPoint();
+
+        return null === $point ? '50% 50%' : $point['x'] . '% ' . $point['y'] . '%';
+    }
+
+    /**
      * Set content.
      */
     public function setContent(mixed $content): self

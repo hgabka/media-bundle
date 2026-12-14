@@ -4,7 +4,13 @@
      data-src="{{ handler.imageUrl(media, app.request.basePath) }}"
      data-type="{{ media.contentType }}"
      data-save-url="{{ path('HgabkaMediaBundle_image_editor_save', { mediaId: media.id }) }}"
+     data-focus-url="{{ path('HgabkaMediaBundle_image_editor_focus_point', { mediaId: media.id }) }}"
      data-token="{{ csrf_token('hg_media_image_editor' ~ media.id) }}"
+     data-can-create="{{ admin.hasAccess('create') ? 1 : 0 }}"
+     data-can-edit="{{ admin.hasAccess('edit') ? 1 : 0 }}"
+     {% if media.focusPoint %}data-focus-x="{{ media.focusPoint.x }}" data-focus-y="{{ media.focusPoint.y }}"{% endif %}
+     data-label-new="{{ 'hg_media.media.image_editor.save'|trans }}"
+     data-label-focus="{{ 'hg_media.media.image_editor.save_focus'|trans }}"
      data-load-error="{{ 'hg_media.media.image_editor.load_error'|trans }}"
      data-save-error="{{ 'hg_media.media.image_editor.save_error'|trans }}">
     <div class="modal-dialog modal-lg" role="document">
@@ -36,6 +42,13 @@
                             <i class="fa fa-{{ icon }}"></i>
                         </button>
                     {% endfor %}
+                    <button type="button" class="btn btn-default" data-editor-action="focus" aria-pressed="false">
+                        <i class="fa fa-crosshairs"></i> {{ 'hg_media.media.image_editor.focus'|trans }}
+                    </button>
+                    {% set removeLabel = 'hg_media.media.image_editor.focus_remove'|trans %}
+                    <button type="button" class="btn btn-default" data-editor-action="focus-remove" title="{{ removeLabel }}" aria-label="{{ removeLabel }}">
+                        <i class="fa fa-times"></i>
+                    </button>
                     <button type="button" class="btn btn-default" data-editor-action="reset">
                         <i class="fa fa-undo"></i> {{ 'hg_media.media.image_editor.reset'|trans }}
                     </button>
@@ -49,6 +62,7 @@
                                 <span class="hg-image-editor__handle" data-handle="{{ handle }}"></span>
                             {% endfor %}
                         </div>
+                        <span class="hg-image-editor__focus"></span>
                     </div>
                 </div>
             </div>

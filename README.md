@@ -73,6 +73,35 @@ A bundle `prepend`-del a Twig (globálisok: `upload_dir`, `mediabundleisactive`,
 
 A helyi JPEG, PNG és WebP médiák adatlapján (a média admin `create` jogával) a „Szerkesztés” gomb vágást (szabad vagy rögzített képarány), forgatást és tükrözést ad. A szerkesztő a böngészőben, canvason dolgozik, a szerveren nem kell hozzá képkezelő könyvtár. A mentés új médiát hoz létre ugyanabban a mappában, az eredeti nevével, leírásával és copyright adatával; az eredeti megmarad. A JS és a CSS a `public/bundles/hgabkamedia/` alól jön (`bin/console assets:install`), webpack-fordítás nem kell hozzá.
 
+### Fókuszpont
+
+A szerkesztőben a „Fókuszpont” gombbal megjelölhető a kép lényeges pontja (kattintás vagy húzás). Ha csak a pont változik, a meglévő médiára mentődik (a média admin `edit` jogával), másolat nem készül; ha a kép is módosul, az új média kapja, a vágással, forgatással és tükrözéssel együtt mozgatva. Új fájl feltöltése a pontot törli.
+
+A sablonban a `media.focusPosition` CSS-értéket ad (`"30% 70%"`, pont nélkül `"50% 50%"`), a `media.focusPoint` pedig `{x, y}` százalékban vagy `null`:
+
+```twig
+<img src="{{ asset(media.url) }}" alt="{{ media.name }}"
+     style="width: 100%; height: 300px; object-fit: cover; object-position: {{ media.focusPosition }}">
+
+<div style="background-image: url('{{ asset(media.url) }}'); background-size: cover; background-position: {{ media.focusPosition }}"></div>
+```
+
+**Ha nincs megadva pont**, a `focusPosition` értéke `50% 50%`. Az `<img>`-en ez semmit nem változtat, mert az `object-position` alapértéke is ez. Két esetben viszont más lesz a megjelenés:
+
+- háttérképnél: a `background-position` alapértéke `0% 0%` (bal felső sarok), a kép ezentúl középre igazodik;
+- ha a sablon vagy a CSS már mást ad meg (pl. `object-position: top` portréknál): a beírt `style` felülírja, és pont nélkül is középre kerül a kép.
+
+Ilyenkor csak akkor írd ki, ha van pont, így a meglévő CSS marad érvényben:
+
+```twig
+<img src="{{ asset(media.url) }}" alt="{{ media.name }}"
+     {% if media.focusPoint %}style="object-position: {{ media.focusPosition }}"{% endif %}>
+```
+
+Ha maga a média is hiányozhat, azt a szokásos `{% if media %}` feltétellel kell kezelni, mint a `media.url` miatt is.
+
+A pontnak akkor van hatása, ha a kép vágva jelenik meg (`object-fit: cover`, `background-size: cover`). A szerveren vágó LiipImagine szűrők (`mode: outbound`) nem veszik figyelembe: ha ilyennel kicsinyítesz, előtte vágatlan méretet kérj (`mode: inset`).
+
 ## Működés
 
 ### Entitások
@@ -200,5 +229,6 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.11.0
 
 - Új: képszerkesztő (vágás, forgatás, tükrözés) a megszűnt Adobe Aviary helyett.
+- Új: fókuszpont a képeken (`Media::getFocusPoint()`, `getFocusPosition()`), a szerkesztőben állítható.
 - BC: megszűnt az `AviaryController`, a `HgabkaMediaBundle_aviary` útvonal, az `aviary_api_key` paraméter és az `ImageHandler` harmadik konstruktor-argumentuma (`getAviaryApiKey()` is).
 - A bundle már nem állítja a LiipImagine `driver`-ét `imagick`-re, az alapérték a LiipImagine-é (`gd`). Aki imagickot akar, a projekt `liip_imagine.driver` beállításában adja meg.

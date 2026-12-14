@@ -60,3 +60,27 @@
 .hg-image-editor__message {
     display: none;
 }
+
+.hg-image-editor__focus {
+    position: absolute;
+    display: none;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #2b7de9, inset 0 0 0 2px #2b7de9;
+    pointer-events: none;
+}
+
+.hg-image-editor__focus::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #2b7de9;
+}

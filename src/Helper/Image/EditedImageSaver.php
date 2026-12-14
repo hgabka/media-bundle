@@ -36,7 +36,7 @@ class EditedImageSaver
      * @throws InvalidArgumentException when the uploaded file is not a JPEG, PNG or WebP picture
      * @throws RuntimeException         when no media handler accepts the file
      */
-    public function save(Media $original, UploadedFile $image): Media
+    public function save(Media $original, UploadedFile $image, ?float $focusX = null, ?float $focusY = null): Media
     {
         $info = $image->isValid() ? @getimagesize($image->getPathname()) : false;
         $extension = false === $info ? null : (self::EXTENSIONS[$info[2]] ?? null);
@@ -56,6 +56,7 @@ class EditedImageSaver
 
         $media->setFolder($original->getFolder());
         $media->setProtected($original->isProtected());
+        $media->setFocusPoint($focusX, $focusY);
         foreach ($original->getTranslations() as $translation) {
             $media->translate($translation->getLocale())
                 ->setName($translation->getName())
