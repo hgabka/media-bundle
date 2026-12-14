@@ -39,7 +39,7 @@ class ImageEditorController extends BaseMediaController
         }
 
         try {
-            $media = $saver->save($original, $image);
+            $media = $saver->save($original, $image, ...$this->getFocusPoint($request));
         } catch (InvalidArgumentException) {
             return $this->errorResponse('hg_media.media.image_editor.save_error', 400);
         }
@@ -50,6 +50,45 @@ class ImageEditorController extends BaseMediaController
         );
 
         return new JsonResponse(['url' => $this->generateUrl('HgabkaMediaBundle_media_show', ['mediaId' => $media->getId()])]);
+    }
+
+    #[Route(
+        '/image-editor/{mediaId}/focus-point',
+        name: 'HgabkaMediaBundle_image_editor_focus_point',
+        requirements: ['mediaId' => '\d+'],
+        methods: ['POST'],
+    )]
+    public function saveFocusPoint(Request $request, int $mediaId): JsonResponse
+    {
+        $this->getAdmin()->checkAccess('edit');
+
+        if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_PREFIX . $mediaId, (string) $request->request->get('_token'))) {
+            return $this->errorResponse('hg_media.media.image_editor.save_error', 403);
+        }
+
+        $repository = $this->doctrine->getRepository(Media::class);
+        $media = $repository->getMedia($mediaId);
+        if (!ImageHandler::isEditable($media)) {
+            return $this->errorResponse('hg_media.media.image_editor.save_error', 400);
+        }
+
+        $media->setFocusPoint(...$this->getFocusPoint($request));
+        $repository->save($media);
+
+        $this->addFlash('sonata_flash_success', $this->getTranslator()->trans('hg_media.media.image_editor.focus_saved'));
+
+        return new JsonResponse(['url' => $this->generateUrl('HgabkaMediaBundle_media_show', ['mediaId' => $mediaId])]);
+    }
+
+    /**
+     * @return array{null|float, null|float} the posted focus point, nulls when there is none
+     */
+    private function getFocusPoint(Request $request): array
+    {
+        $x = $request->request->get('focusX');
+        $y = $request->request->get('focusY');
+
+        return is_numeric($x) && is_numeric($y) ? [(float) $x, (float) $y] : [null, null];
     }
 
     private function errorResponse(string $message, int $status): JsonResponse

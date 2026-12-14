@@ -24,6 +24,10 @@ hg_media:
         list: Administration
     media:
         image_editor:
+            focus: 'Fokuspunkt'
+            focus_remove: 'Fokuspunkt entfernen'
+            save_focus: 'Fokuspunkt speichern'
+            focus_saved: 'Der Fokuspunkt wurde gespeichert.'
             title: 'Bild bearbeiten'
             crop: 'Zuschneiden'
             ratio: 'Seitenverhältnis'

@@ -2,7 +2,7 @@
 
 {% block extraactions %}
 
-    {% if admin.hasAccess('create') and handler.isEditable(media) %}
+    {% if (admin.hasAccess('create') or admin.hasAccess('edit')) and handler.isEditable(media) %}
         <button type="button" class="btn btn-primary btn--raise-on-hover" data-toggle="modal" data-target="#hg-image-editor">
             {{ 'hg_media.media.edit.action'|trans }}
         </button>
@@ -16,7 +16,7 @@
 {% block admin_content %}
     {{ parent() }}
 
-    {% if admin.hasAccess('create') and handler.isEditable(media) %}
+    {% if (admin.hasAccess('create') or admin.hasAccess('edit')) and handler.isEditable(media) %}
         {% include '@HgabkaMedia/Media/Image/_editor.html.twig' %}
     {% endif %}
 {% endblock %}

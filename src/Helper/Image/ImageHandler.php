@@ -70,6 +70,11 @@ class ImageHandler extends FileHandler
         parent::prepareMedia($media);
 
         if ($media->getContent()) {
+            // the point of a replaced file means nothing on the new one
+            if (null !== $media->getId()) {
+                $media->setFocusPoint(null, null);
+            }
+
             $imageInfo = getimagesize($media->getContent());
 
             if ($imageInfo) {

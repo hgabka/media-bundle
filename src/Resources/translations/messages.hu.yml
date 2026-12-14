@@ -25,6 +25,10 @@ hg_media:
         model_name: Média
     media:
         image_editor:
+            focus: 'Fókuszpont'
+            focus_remove: 'Fókuszpont törlése'
+            save_focus: 'Fókuszpont mentése'
+            focus_saved: 'A fókuszpont elmentve.'
             title: 'Kép szerkesztése'
             crop: 'Vágás'
             ratio: 'Képarány'
