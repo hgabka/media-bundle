@@ -77,7 +77,7 @@ class Media implements TranslatableInterface
      * @Hgabka\Translations(targetEntity="Hgabka\MediaBundle\Entity\MediaTranslation")
      */
     #[Hgabka\Translations(targetEntity: MediaTranslation::class)]
-    private Collection $translations;
+    protected Collection $translations;
 
     /**
      * constructor.

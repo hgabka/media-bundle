@@ -32,7 +32,7 @@ class MediaTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\MediaBundle\Entity\Media")
      */
     #[Hgabka\Translatable(targetEntity: Media::class)]
-    private ?Media $translatable = null;
+    protected ?Media $translatable = null;
 
     public function getName(): ?string
     {

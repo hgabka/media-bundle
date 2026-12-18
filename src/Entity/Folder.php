@@ -79,7 +79,7 @@ class Folder implements TranslatableInterface
      * @Hgabka\Translations(targetEntity="Hgabka\MediaBundle\Entity\FolderTranslation")
      */
     #[Hgabka\Translations(targetEntity: FolderTranslation::class)]
-    private Collection $translations;
+    protected Collection $translations;
 
     /**
      * constructor.
