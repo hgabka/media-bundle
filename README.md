@@ -236,3 +236,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.12.0
 
 - A fordítható entitások (`Folder`, `Media`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`): a `$translations` `Collection<int|string, XTranslation>`, a `$translatable` a konkrét entitás típusú. A felesleges `@phpstan-ignore` megjegyzések kikerültek. Követelmény: `hgabka/utils-bundle` ^8.12.0.
+
+## 8.12.1
+
+- A típus nélküli paraméterek `mixed` típusúak lettek (a Gedmo és Imagine felülírások ugyanazt jelentik, kiírva).

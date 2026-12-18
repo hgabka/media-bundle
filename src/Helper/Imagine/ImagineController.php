@@ -16,7 +16,7 @@ class ImagineController extends LiipImagineController
     /**
      * {@inheritdoc}
      */
-    public function filterAction(Request $request, $path, $filter): RedirectResponse
+    public function filterAction(Request $request, mixed $path, mixed $filter): RedirectResponse
     {
         return parent::filterAction($request, $this->restoreOriginalExtension($request, $path), $filter);
     }
@@ -24,7 +24,7 @@ class ImagineController extends LiipImagineController
     /**
      * {@inheritdoc}
      */
-    public function filterRuntimeAction(Request $request, $hash, $path, $filter): RedirectResponse
+    public function filterRuntimeAction(Request $request, mixed $hash, mixed $path, mixed $filter): RedirectResponse
     {
         return parent::filterRuntimeAction($request, $hash, $this->restoreOriginalExtension($request, $path), $filter);
     }

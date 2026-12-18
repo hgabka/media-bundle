@@ -131,7 +131,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * {@inheritdoc}
      */
-    public function getPathQueryBuilder($node): QueryBuilder
+    public function getPathQueryBuilder(mixed $node): QueryBuilder
     {
         /** @var QueryBuilder $qb */
         $qb = parent::getPathQueryBuilder($node);
@@ -143,7 +143,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * {@inheritdoc}
      */
-    public function getRootNodesQueryBuilder($sortByField = null, $direction = 'asc'): QueryBuilder
+    public function getRootNodesQueryBuilder(mixed $sortByField = null, mixed $direction = 'asc'): QueryBuilder
     {
         $qb = parent::getRootNodesQueryBuilder($sortByField, $direction);
         $qb->andWhere('node.deleted != true');
@@ -155,11 +155,11 @@ class FolderRepository extends NestedTreeRepository
      * {@inheritdoc}
      */
     public function childrenQueryBuilder(
-        $node = null,
-        $direct = false,
-        $sortByField = null,
-        $direction = 'ASC',
-        $includeNode = false,
+        mixed $node = null,
+        mixed $direct = false,
+        mixed $sortByField = null,
+        mixed $direction = 'ASC',
+        mixed $includeNode = false,
     ): QueryBuilder {
         $qb = parent::childrenQueryBuilder($node, $direct, $sortByField, $direction, $includeNode);
         $qb->andWhere('node.deleted != true');
@@ -170,7 +170,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * {@inheritdoc}
      */
-    public function getLeafsQueryBuilder($root = null, $sortByField = null, $direction = 'ASC'): QueryBuilder
+    public function getLeafsQueryBuilder(mixed $root = null, mixed $sortByField = null, mixed $direction = 'ASC'): QueryBuilder
     {
         $qb = parent::getLeafsQueryBuilder($root, $sortByField, $direction);
         $qb->andWhere('node.deleted != true');
@@ -181,7 +181,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * {@inheritdoc}
      */
-    public function getNextSiblingsQueryBuilder($node, $includeSelf = false): QueryBuilder
+    public function getNextSiblingsQueryBuilder(mixed $node, mixed $includeSelf = false): QueryBuilder
     {
         /** @var QueryBuilder $qb */
         $qb = parent::getNextSiblingsQueryBuilder($node, $includeSelf);
@@ -193,7 +193,7 @@ class FolderRepository extends NestedTreeRepository
     /**
      * {@inheritdoc}
      */
-    public function getPrevSiblingsQueryBuilder($node, $includeSelf = false): QueryBuilder
+    public function getPrevSiblingsQueryBuilder(mixed $node, mixed $includeSelf = false): QueryBuilder
     {
         /** @var QueryBuilder $qb */
         $qb = parent::getPrevSiblingsQueryBuilder($node, $includeSelf);
@@ -206,10 +206,10 @@ class FolderRepository extends NestedTreeRepository
      * {@inheritdoc}
      */
     public function getNodesHierarchyQueryBuilder(
-        $node = null,
-        $direct = false,
+        mixed $node = null,
+        mixed $direct = false,
         array $options = [],
-        $includeNode = false,
+        mixed $includeNode = false,
     ): QueryBuilder {
         $qb = parent::getNodesHierarchyQueryBuilder($node, $direct, $options, $includeNode);
         $qb->leftJoin($qb->getRootAliases()[0] . '.translations', 'ft');
@@ -226,7 +226,7 @@ class FolderRepository extends NestedTreeRepository
      *
      * @return array<int|string, mixed>
      */
-    public function getNodesHierarchy($node = null, $direct = false, array $options = [], $includeNode = false): array
+    public function getNodesHierarchy(mixed $node = null, mixed $direct = false, array $options = [], mixed $includeNode = false): array
     {
         $query = $this->getNodesHierarchyQuery($node, $direct, $options, $includeNode);
         $query->setHint(

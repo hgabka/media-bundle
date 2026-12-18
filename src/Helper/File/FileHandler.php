@@ -50,7 +50,7 @@ class FileHandler extends AbstractMediaHandler
      *
      * @param int $priority
      */
-    public function __construct($priority, public MimeTypes $mimeTypeGuesser)
+    public function __construct(mixed $priority, public MimeTypes $mimeTypeGuesser)
     {
         parent::__construct($priority);
     }
