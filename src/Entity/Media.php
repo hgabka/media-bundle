@@ -12,6 +12,9 @@ use Hgabka\MediaBundle\Repository\MediaRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 
+/**
+ * @implements TranslatableInterface<MediaTranslation>
+ */
 #[ORM\Entity(repositoryClass: MediaRepository::class)]
 #[ORM\Table(name: 'hg_media_media')]
 #[ORM\Index(name: 'idx_media_deleted', columns: ['deleted'])]
@@ -20,6 +23,9 @@ class Media implements TranslatableInterface
 {
     use TimestampableEntity;
 
+    /**
+     * @use TranslatableTrait<MediaTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -66,12 +72,12 @@ class Media implements TranslatableInterface
     protected ?bool $protected = false;
 
     /**
-     * @var Collection<int, MediaTranslation>
+     * @var Collection<int|string, MediaTranslation>
      *
      * @Hgabka\Translations(targetEntity="Hgabka\MediaBundle\Entity\MediaTranslation")
      */
     #[Hgabka\Translations(targetEntity: MediaTranslation::class)]
-    private Collection $translations; // @phpstan-ignore property.onlyWritten
+    private Collection $translations;
 
     /**
      * constructor.

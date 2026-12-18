@@ -232,3 +232,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Új: fókuszpont a képeken (`Media::getFocusPoint()`, `getFocusPosition()`), a szerkesztőben állítható.
 - BC: megszűnt az `AviaryController`, a `HgabkaMediaBundle_aviary` útvonal, az `aviary_api_key` paraméter és az `ImageHandler` harmadik konstruktor-argumentuma (`getAviaryApiKey()` is).
 - A bundle már nem állítja a LiipImagine `driver`-ét `imagick`-re, az alapérték a LiipImagine-é (`gd`). Aki imagickot akar, a projekt `liip_imagine.driver` beállításában adja meg.
+
+## 8.12.0
+
+- A fordítható entitások (`Folder`, `Media`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`): a `$translations` `Collection<int|string, XTranslation>`, a `$translatable` a konkrét entitás típusú. A felesleges `@phpstan-ignore` megjegyzések kikerültek. Követelmény: `hgabka/utils-bundle` ^8.12.0.
