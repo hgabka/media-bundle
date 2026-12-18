@@ -24,7 +24,7 @@ class CacheManager extends LiipCacheManager
      *
      * @param array<string, mixed> $runtimeConfig
      */
-    public function generateUrl($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
+    public function generateUrl(mixed $path, mixed $filter, array $runtimeConfig = [], mixed $resolver = null, mixed $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
         $path = $this->changeFileExtension(ltrim($path, '/'), $this->getFilterFormat($filter));
 
@@ -34,7 +34,7 @@ class CacheManager extends LiipCacheManager
     /**
      * {@inheritdoc}
      */
-    public function resolve($path, $filter, $resolver = null): string
+    public function resolve(mixed $path, mixed $filter, mixed $resolver = null): string
     {
         $path = $this->changeFileExtension($path, $this->getFilterFormat($filter));
 
@@ -46,7 +46,7 @@ class CacheManager extends LiipCacheManager
      *
      * @param array<string, mixed> $runtimeConfig
      */
-    public function getBrowserPath($path, $filter, array $runtimeConfig = [], $resolver = null, $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
+    public function getBrowserPath(mixed $path, mixed $filter, array $runtimeConfig = [], mixed $resolver = null, mixed $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
         $originalExtension = pathinfo((string) parse_url($path, PHP_URL_PATH), PATHINFO_EXTENSION);
         $url = parent::getBrowserPath($path, $filter, $runtimeConfig, $resolver, $referenceType);

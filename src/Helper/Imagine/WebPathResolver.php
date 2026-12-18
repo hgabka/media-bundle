@@ -25,21 +25,21 @@ class WebPathResolver extends LiipWebPathResolver
     /**
      * {@inheritdoc}
      */
-    public function resolve($path, $filter): string
+    public function resolve(mixed $path, mixed $filter): string
     {
         $path = $this->changeFileExtension($path, $filter);
 
         return parent::resolve($path, $filter);
     }
 
-    public function isStored($path, $filter): bool
+    public function isStored(mixed $path, mixed $filter): bool
     {
         $path = $this->changeFileExtension($path, $filter);
 
         return parent::isStored($path, $filter);
     }
 
-    public function store(BinaryInterface $binary, $path, $filter): void
+    public function store(BinaryInterface $binary, mixed $path, mixed $filter): void
     {
         $path = $this->changeFileExtension($path, $filter);
 

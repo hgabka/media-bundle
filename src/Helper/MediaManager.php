@@ -57,7 +57,7 @@ class MediaManager
      *
      * @param mixed $media
      */
-    public function getHandler($media): AbstractMediaHandler
+    public function getHandler(mixed $media): AbstractMediaHandler
     {
         $bestHandler = $this->defaultHandler;
         foreach ($this->handlers as $handler) {

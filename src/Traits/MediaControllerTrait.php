@@ -32,7 +32,11 @@ trait MediaControllerTrait
 {
     protected ?FilterBuilder $filterBuilder = null;
 
-    /** @var MediaAdmin */
+    /**
+     * No native type: the property of the Sonata CRUDController it overrides has none.
+     *
+     * @var MediaAdmin
+     */
     protected $admin;
 
     protected ?MediaManager $manager = null;
