@@ -120,7 +120,7 @@ class MediaValidator extends ConstraintValidator
             if ($height < $constraint->minHeight) {
                 $this->context->buildViolation($constraint->minHeightMessage)
                     ->setParameter('{{ height }}', $height)
-                    ->setParameter('{{ min_height }}', $constraint->minHeight)
+                    ->setParameter('{{ min_height }}', (string) $constraint->minHeight)
                     ->setCode(Media::TOO_LOW_ERROR)
                     ->addViolation();
 
@@ -136,7 +136,7 @@ class MediaValidator extends ConstraintValidator
             if ($height > $constraint->maxHeight) {
                 $this->context->buildViolation($constraint->maxHeightMessage)
                     ->setParameter('{{ height }}', $height)
-                    ->setParameter('{{ max_height }}', $constraint->maxHeight)
+                    ->setParameter('{{ max_height }}', (string) $constraint->maxHeight)
                     ->setCode(Media::TOO_HIGH_ERROR)
                     ->addViolation();
 
@@ -152,7 +152,7 @@ class MediaValidator extends ConstraintValidator
             if ($width < $constraint->minWidth) {
                 $this->context->buildViolation($constraint->minWidthMessage)
                     ->setParameter('{{ width }}', $width)
-                    ->setParameter('{{ min_width }}', $constraint->minWidth)
+                    ->setParameter('{{ min_width }}', (string) $constraint->minWidth)
                     ->setCode(Media::TOO_NARROW_ERROR)
                     ->addViolation();
 
@@ -168,7 +168,7 @@ class MediaValidator extends ConstraintValidator
             if ($width > $constraint->maxWidth) {
                 $this->context->buildViolation($constraint->maxWidthMessage)
                     ->setParameter('{{ width }}', $width)
-                    ->setParameter('{{ max_width }}', $constraint->maxWidth)
+                    ->setParameter('{{ max_width }}', (string) $constraint->maxWidth)
                     ->setCode(Media::TOO_WIDE_ERROR)
                     ->addViolation();
 

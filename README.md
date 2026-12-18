@@ -240,3 +240,8 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.12.1
 
 - A típus nélküli paraméterek `mixed` típusúak lettek (a Gedmo és Imagine felülírások ugyanazt jelentik, kiírva).
+
+## 8.12.2
+
+- Javítás: a fordítható entitások property-jei `protected` láthatóságúak, a `MediaValidator` a paramétereket szövegként adja át (PHPStan 7-es szint).
+- Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
