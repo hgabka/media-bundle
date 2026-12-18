@@ -13,6 +13,9 @@ use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 use SortDirection;
 
+/**
+ * @implements TranslatableInterface<FolderTranslation>
+ */
 #[ORM\Entity(repositoryClass: FolderRepository::class)]
 #[ORM\Table(name: 'hg_media_folders')]
 #[ORM\Index(name: 'idx_folder_internal_name', columns: ['internal_name'])]
@@ -22,6 +25,9 @@ class Folder implements TranslatableInterface
 {
     use TimestampableEntity;
 
+    /**
+     * @use TranslatableTrait<FolderTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -68,12 +74,12 @@ class Folder implements TranslatableInterface
     protected ?bool $internal = false;
 
     /**
-     * @var Collection<int, FolderTranslation>
+     * @var Collection<int|string, FolderTranslation>
      *
      * @Hgabka\Translations(targetEntity="Hgabka\MediaBundle\Entity\FolderTranslation")
      */
     #[Hgabka\Translations(targetEntity: FolderTranslation::class)]
-    private Collection $translations; // @phpstan-ignore property.onlyWritten
+    private Collection $translations;
 
     /**
      * constructor.

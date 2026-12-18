@@ -5,13 +5,18 @@ namespace Hgabka\MediaBundle\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\Entity\TranslationTrait;
-use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\Doctrine\Translatable\TranslationInterface;
 
+/**
+ * @implements TranslationInterface<Media>
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'hg_media_media_translation')]
 class MediaTranslation implements TranslationInterface
 {
+    /**
+     * @use TranslationTrait<Media>
+     */
     use TranslationTrait;
 
     #[ORM\Column(name: 'name', type: 'string', nullable: true)]
@@ -27,7 +32,7 @@ class MediaTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\MediaBundle\Entity\Media")
      */
     #[Hgabka\Translatable(targetEntity: Media::class)]
-    private ?TranslatableInterface $translatable = null; // @phpstan-ignore property.onlyWritten, property.unusedType
+    private ?Media $translatable = null;
 
     public function getName(): ?string
     {
