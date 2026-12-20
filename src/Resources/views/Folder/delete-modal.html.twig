@@ -1,4 +1,4 @@
-<div id="delete-modal" class="modal fade">
+<div id="delete-modal" class="modal fade js-folder-usage-modal">
     <div class="modal-dialog">
         <div class="modal-content">
 
@@ -19,6 +19,8 @@
                 </p>
             </div>
 
+            <div class="modal-body js-folder-usage" data-url="{{ path('HgabkaMediaBundle_folder_usage', { 'folderId': folder.id, 'children': 1 }) }}" data-failed="{{ 'hg_media.usage.check_failed'|trans }}"></div>
+
             <!-- Footer -->
             <div class="modal-footer">
                 <a href="{{ path('HgabkaMediaBundle_folder_delete', { 'folderId' : folder.id , 'type' : type }) }}" class="js-add-app-loading btn btn-danger btn--raise-on-hover">
@@ -31,3 +33,4 @@
         </div>
     </div>
 </div>
+{% include '@HgabkaMedia/Folder/_usage_script.html.twig' %}

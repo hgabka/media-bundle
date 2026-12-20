@@ -1,0 +1,11 @@
+{% if usages is not empty %}
+    <div class="alert alert-warning">
+        {{ 'hg_media.usage.folder_warning'|trans({'%used%': used, '%total%': total}) }}
+        <ul>
+            {% for usage in usages|slice(0, 10) %}
+                <li>{{ usage.type == 'Page' ? 'hg_media.usage.page'|trans : usage.type }}: {% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</li>
+            {% endfor %}
+            {% if usages|length > 10 %}<li>{{ 'hg_media.usage.more'|trans({'%count%': usages|length - 10}) }}</li>{% endif %}
+        </ul>
+    </div>
+{% endif %}

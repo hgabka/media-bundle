@@ -8,6 +8,7 @@ use Sonata\AdminBundle\Admin\Pool;
 use SplObjectStorage;
 use Stringable;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use WeakMap;
 
 /**
  * Tells where a media is used.
@@ -18,6 +19,9 @@ class MediaUsageFinder
 
     /** which one to keep, when the same content is found more than once */
     private const array PRIORITY = [MediaUsage::LIVE => 3, MediaUsage::OFFLINE => 2, MediaUsage::DRAFT => 1];
+
+    /** @var null|WeakMap<object, array<object>> */
+    private ?WeakMap $owners = null;
 
     /**
      * @param iterable<MediaUsageResolverInterface> $resolvers
@@ -36,6 +40,8 @@ class MediaUsageFinder
      */
     public function find(Media $media): array
     {
+        $this->owners = null;
+
         return $this->locate($this->references->find($media));
     }
 
@@ -49,20 +55,67 @@ class MediaUsageFinder
      */
     public function locate(iterable $entities): array
     {
-        /** @var SplObjectStorage<object, null> $visited */
-        $visited = new SplObjectStorage();
         $usages = [];
-
         foreach ($entities as $entity) {
-            foreach ($this->resolve($entity, $visited) as $usage) {
-                // the link of the draft differs from the link of the public version only in the query string
-                $key = $usage->type . '|' . $usage->label . '|' . strtok((string) $usage->url, '?');
-                if (!isset($usages[$key]) || (self::PRIORITY[$usage->status] ?? 0) > (self::PRIORITY[$usages[$key]->status] ?? 0)) {
-                    $usages[$key] = $usage;
-                }
+            /** @var SplObjectStorage<object, null> $visited */
+            $visited = new SplObjectStorage();
+            $this->collect($usages, $this->resolve($entity, $visited));
+        }
+
+        return $this->sort($usages);
+    }
+
+    /**
+     * Where the files of a list are used, for example before the deletion of a folder.
+     *
+     * @param list<Media> $media
+     *
+     * @return array{used: int, usages: list<MediaUsage>} the number of the used media and the places
+     */
+    public function findMany(array $media): array
+    {
+        $this->owners = null;
+        $usages = [];
+        $used = [];
+        foreach ($this->references->findMany($media) as [$entity, $mediaIds]) {
+            /** @var SplObjectStorage<object, null> $visited */
+            $visited = new SplObjectStorage();
+            $places = iterator_to_array($this->resolve($entity, $visited), false);
+            if ([] === $places) {
+                continue;
+            }
+
+            $this->collect($usages, $places);
+            foreach ($mediaIds as $id) {
+                $used[$id] = true;
             }
         }
 
+        return ['used' => count($used), 'usages' => $this->sort($usages)];
+    }
+
+    /**
+     * @param array<string, MediaUsage> $usages
+     * @param iterable<MediaUsage>      $found
+     */
+    private function collect(array &$usages, iterable $found): void
+    {
+        foreach ($found as $usage) {
+            // the link of the draft differs from the link of the public version only in the query string
+            $key = $usage->type . '|' . $usage->label . '|' . strtok((string) $usage->url, '?');
+            if (!isset($usages[$key]) || (self::PRIORITY[$usage->status] ?? 0) > (self::PRIORITY[$usages[$key]->status] ?? 0)) {
+                $usages[$key] = $usage;
+            }
+        }
+    }
+
+    /**
+     * @param array<string, MediaUsage> $usages
+     *
+     * @return list<MediaUsage>
+     */
+    private function sort(array $usages): array
+    {
         usort($usages, static fn (MediaUsage $a, MediaUsage $b) => [$a->type, $a->label] <=> [$b->type, $b->label]);
 
         return $usages;
@@ -86,7 +139,9 @@ class MediaUsageFinder
         }
         $visited->offsetSet($entity);
 
-        foreach ($this->getOwners($entity) as $owner) {
+        $this->owners ??= new WeakMap();
+        $owners = $this->owners[$entity] ??= [...$this->getOwners($entity)];
+        foreach ($owners as $owner) {
             yield from $this->resolve($owner, $visited, $depth + 1);
         }
     }

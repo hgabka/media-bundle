@@ -1,0 +1,23 @@
+<script>
+    if (!window.hgFolderUsageBound) {
+        window.hgFolderUsageBound = true;
+        (function ($) {
+            // looked up only when the deletion is asked for; emptying takes the subfolders only when checked
+            function load(modal) {
+                var box = modal.find('.js-folder-usage');
+                var url = box.data('url');
+                if (modal.find('form input[type="checkbox"]').is(':checked')) {
+                    url += (url.indexOf('?') < 0 ? '?' : '&') + 'children=1';
+                }
+                var request = (box.data('request') || 0) + 1;
+                box.data('request', request).html('<p><i class="fa fa-spinner fa-spin"></i></p>');
+                $.get(url)
+                    .done(function (html) { if (box.data('request') === request) { box.html(html); } })
+                    .fail(function () { if (box.data('request') === request) { box.html($('<div class="alert alert-danger"></div>').text(box.data('failed'))); } });
+            }
+
+            $(document).on('show.bs.modal', '.js-folder-usage-modal', function () { load($(this)); });
+            $(document).on('change ifChanged', '.js-folder-usage-modal input[type="checkbox"]', function () { load($(this).closest('.modal')); });
+        })(jQuery);
+    }
+</script>

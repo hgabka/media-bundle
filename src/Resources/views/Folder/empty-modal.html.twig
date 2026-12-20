@@ -1,4 +1,4 @@
-<div id="empty-modal" class="modal fade">
+<div id="empty-modal" class="modal fade js-folder-usage-modal">
     <div class="modal-dialog">
         <div class="modal-content">
 
@@ -20,6 +20,8 @@
                     {{ 'hg_media.folder.empty.modal.text'| trans({'%folder%': folder.name }) | raw }}
 
                     {{ form_widget(emptyform) }}
+
+                    <div class="js-folder-usage" data-url="{{ path('HgabkaMediaBundle_folder_usage', { 'folderId': folder.id }) }}" data-failed="{{ 'hg_media.usage.check_failed'|trans }}"></div>
                 </div>
 
                 <!-- Footer -->
@@ -35,3 +37,4 @@
         </div>
     </div>
 </div>
+{% include '@HgabkaMedia/Folder/_usage_script.html.twig' %}
