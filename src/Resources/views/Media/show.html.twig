@@ -146,7 +146,7 @@
                         {% for usage in usages %}
                             <tr>
                                 <td>{% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</td>
-                                <td>{{ usage.type }}</td>
+                                <td>{{ usage.type == 'Page' ? 'hg_media.usage.page'|trans : usage.type }}</td>
                                 <td>{% if usage.status %}{{ ('hg_media.usage.' ~ usage.status)|trans }}{% endif %}</td>
                             </tr>
                         {% endfor %}

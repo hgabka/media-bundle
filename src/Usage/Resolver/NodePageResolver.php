@@ -44,7 +44,8 @@ class NodePageResolver implements MediaUsageResolverInterface
                 continue;
             }
 
-            $parameters = ['id' => $node->getId()];
+            // the admin edits the language of its own address
+            $parameters = ['id' => $node->getId(), '_locale' => $translation->getLang()];
             if ($translation->getPublicNodeVersion() === $version) {
                 $status = $translation->isOnline() ? MediaUsage::LIVE : MediaUsage::OFFLINE;
             } elseif ($translation->getDraftNodeVersion() === $version) {

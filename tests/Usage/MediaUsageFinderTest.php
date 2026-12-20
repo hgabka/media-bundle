@@ -8,6 +8,12 @@ use Hgabka\MediaBundle\Usage\MediaReferenceFinder;
 use Hgabka\MediaBundle\Usage\MediaUsage;
 use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
+use Sonata\AdminBundle\Admin\AdminInterface;
+use Sonata\AdminBundle\Admin\Pool;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -36,5 +42,47 @@ class MediaUsageFinderTest extends TestCase
             ->find(new Media());
 
         $this->assertEquals([new MediaUsage('Page', 'About', '/edit/1', MediaUsage::LIVE)], $usages);
+    }
+
+    public function testAnItemWithoutAdminIsListedAsItsOnlySetParentWithTheAdminLabel(): void
+    {
+        $parent = new class {
+            public function __toString(): string
+            {
+                return 'Welcome';
+            }
+        };
+        $item = new stdClass();
+
+        $metadata = $this->createStub(ClassMetadata::class);
+        $metadata->method('getName')->willReturn(stdClass::class);
+        $metadata->method('getFieldValue')->willReturnCallback(static fn (object $entity, string $field) => 'template' === $field ? $parent : null);
+        $metadata->associationMappings = [
+            'template' => new ManyToOneAssociationMapping('template', stdClass::class, $parent::class),
+            'message' => new ManyToOneAssociationMapping('message', stdClass::class, stdClass::class),
+        ];
+        $parentMetadata = $this->createStub(ClassMetadata::class);
+        $parentMetadata->method('getName')->willReturn($parent::class);
+        $parentMetadata->associationMappings = [];
+
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getClassMetadata')->willReturnCallback(static fn (string $class) => stdClass::class === $class ? $metadata : $parentMetadata);
+
+        $admin = $this->createStub(AdminInterface::class);
+        $admin->method('getLabel')->willReturn('email.template');
+        $admin->method('getTranslationDomain')->willReturn('messages');
+        $container = new Container();
+        $container->set('admin.template', $admin);
+        $pool = new Pool($container, ['admin.template'], [], [$parent::class => ['admin.template']]);
+
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturn('Email templates');
+
+        $references = $this->createStub(MediaReferenceFinder::class);
+        $references->method('find')->willReturn([$item]);
+
+        $usages = new MediaUsageFinder($em, $references, [], $pool, $translator)->find(new Media());
+
+        $this->assertEquals([new MediaUsage('Email templates', 'Welcome')], $usages);
     }
 }

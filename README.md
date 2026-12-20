@@ -268,3 +268,11 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.13.0
 
 - Új: a média oldalán látszik, hol van használva a fájl, és a törlés figyelmeztet. Új route: `HgabkaMediaBundle_media_usage`, új beállítás: `hgabka_media.usage_ignored_entities`.
+
+## 8.14.0
+
+- A használati listában és a törlés figyelmeztetésében a „Page” típusnév le van fordítva (magyarul „Oldal”).
+- Az admin felülettel rendelkező entitásoknál a típus az admin címkéje.
+- Az e-mail csatolmány a sablonjaként vagy körleveleként jelenik meg.
+- Az e-mail napló és a küldési sor nem számít használatnak.
+- Új: `MediaUsageFinder::locate()`: tetszőleges entitásokról megmondja, hol szerkeszthetők (a `node-bundle` törött link ellenőrzője használja).

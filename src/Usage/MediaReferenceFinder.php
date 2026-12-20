@@ -22,6 +22,10 @@ class MediaReferenceFinder
         Media::class,
         MediaTranslation::class,
         Folder::class,
+        // the sent and the queued emails: the template or the message they come from is listed
+        'Hgabka\EmailBundle\Entity\EmailLog',
+        'Hgabka\EmailBundle\Entity\EmailQueue',
+        'Hgabka\EmailBundle\Entity\MessageQueue',
         'Hgabka\LoggerBundle\\',
         'Hgabka\NodeBundle\Entity\NodeVersion',
         'Hgabka\SettingsBundle\Entity\NotFound',
