@@ -127,3 +127,13 @@ hg_media:
         delete: Löschen
         
     group:  Medien
+hg_media.usage.title: 'Verwendung'
+hg_media.usage.none: 'Diese Datei wird nirgends verwendet.'
+hg_media.usage.delete_warning: 'Achtung: Diese Datei wird an %count% Stelle(n) verwendet. Nach dem Löschen fehlt sie dort.'
+hg_media.usage.where: 'Wo'
+hg_media.usage.type: 'Typ'
+hg_media.usage.status: 'Status'
+hg_media.usage.live: 'Live'
+hg_media.usage.offline: 'Offline'
+hg_media.usage.draft: 'Entwurf'
+hg_media.usage.check_failed: 'Die Verwendung der Datei konnte nicht geprüft werden.'

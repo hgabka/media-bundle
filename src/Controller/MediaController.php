@@ -6,6 +6,7 @@ use Exception;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\BulkMoveMediaType;
+use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Service\Attribute\Required;
 
 use function array_key_exists;
 use function count;
@@ -28,6 +30,14 @@ use const JSON_THROW_ON_ERROR;
  */
 class MediaController extends BaseMediaController
 {
+    private MediaUsageFinder $usageFinder;
+
+    #[Required]
+    public function setUsageFinder(MediaUsageFinder $usageFinder): void
+    {
+        $this->usageFinder = $usageFinder;
+    }
+
     #[Route(
         '/{mediaId}',
         name: 'HgabkaMediaBundle_media_show',
@@ -74,10 +84,31 @@ class MediaController extends BaseMediaController
                 'media' => $media,
                 'helper' => $helper,
                 'folder' => $folder,
+                'usages' => $this->usageFinder->find($media),
                 'admin' => $this->getAdmin(),
                 'base_template' => $this->getBaseTemplate(),
             ]
         );
+    }
+
+    /**
+     * The warning of the delete modal: where the media is used.
+     */
+    #[Route(
+        '/usage/{mediaId}',
+        name: 'HgabkaMediaBundle_media_usage',
+        requirements: ['mediaId' => '\d+'],
+        methods: ['GET'],
+    )]
+    public function usage(int $mediaId): Response
+    {
+        $this->getAdmin()->checkAccess('delete');
+
+        $media = $this->doctrine->getManager()->getRepository(Media::class)->getMedia($mediaId);
+
+        return $this->render('@HgabkaMedia/Media/_usage_warning.html.twig', [
+            'usages' => $this->usageFinder->find($media),
+        ]);
     }
 
     #[Route(

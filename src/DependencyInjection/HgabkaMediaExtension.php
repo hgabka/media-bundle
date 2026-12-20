@@ -2,12 +2,16 @@
 
 namespace Hgabka\MediaBundle\DependencyInjection;
 
+use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
+use Hgabka\MediaBundle\Usage\Resolver\NodePageResolver;
+use Hgabka\MediaBundle\Usage\Resolver\PagePartResolver;
 use RuntimeException;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -49,6 +53,9 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $loader->load('services.yaml');
         $loader->load('handlers.yaml');
 
+        $container->setParameter('hgabka_media.usage_ignored_entities', $config['usage_ignored_entities']);
+        $this->registerUsageResolvers($container);
+
         $container->setParameter('liip_imagine.cache.resolver.web_path.class', 'Hgabka\MediaBundle\Helper\Imagine\WebPathResolver');
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
@@ -85,5 +92,27 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
     public function getAlias(): string
     {
         return 'hgabka_media';
+    }
+
+    /**
+     * The resolvers of the optional bundles.
+     */
+    private function registerUsageResolvers(ContainerBuilder $container): void
+    {
+        $container->registerForAutoconfiguration(MediaUsageResolverInterface::class)->addTag('hgabka_media.usage_resolver');
+
+        $bundles = $container->hasParameter('kernel.bundles') ? (array) $container->getParameter('kernel.bundles') : [];
+        $optional = [
+            'HgabkaPagePartBundle' => [PagePartResolver::class, ['doctrine.orm.entity_manager']],
+            'HgabkaNodeBundle' => [NodePageResolver::class, ['doctrine.orm.entity_manager', 'router']],
+        ];
+
+        foreach ($optional as $bundle => [$class, $arguments]) {
+            if (isset($bundles[$bundle])) {
+                $container->register($class, $class)
+                    ->setArguments(array_map(static fn (string $id) => new Reference($id), $arguments))
+                    ->addTag('hgabka_media.usage_resolver');
+            }
+        }
     }
 }

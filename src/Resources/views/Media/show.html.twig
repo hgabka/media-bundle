@@ -62,6 +62,11 @@
             </a>
         </li>
         {% endif %}
+        <li>
+            <a href="#usage" data-toggle="tab">
+                {{ 'hg_media.usage.title'|trans }} <span class="badge">{{ usages|length }}</span>
+            </a>
+        </li>
         <li class="tab__more dropdown">
             <a class="dropdown-toggle" data-toggle="dropdown" href="#more">
                 {{ 'hg_media.form.button.dropdown.more' | trans }} <span class="caret"></span>
@@ -123,6 +128,32 @@
             {{ form_end(editform) }}
         </div>
         {% endif %}
+
+        <!-- TAB - Usage -->
+        <div class="tab-pane" id="usage">
+            {% if usages is empty %}
+                <p class="row--padded">{{ 'hg_media.usage.none'|trans }}</p>
+            {% else %}
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>{{ 'hg_media.usage.where'|trans }}</th>
+                            <th>{{ 'hg_media.usage.type'|trans }}</th>
+                            <th>{{ 'hg_media.usage.status'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usage in usages %}
+                            <tr>
+                                <td>{% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</td>
+                                <td>{{ usage.type }}</td>
+                                <td>{% if usage.status %}{{ ('hg_media.usage.' ~ usage.status)|trans }}{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
     </div>
 
 

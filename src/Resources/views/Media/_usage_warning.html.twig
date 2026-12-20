@@ -1,0 +1,11 @@
+{% if usages is not empty %}
+    <div class="alert alert-warning">
+        {{ 'hg_media.usage.delete_warning'|trans({'%count%': usages|length}) }}
+        <ul>
+            {% for usage in usages|slice(0, 10) %}
+                <li>{{ usage.type }}: {% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</li>
+            {% endfor %}
+            {% if usages|length > 10 %}<li>…</li>{% endif %}
+        </ul>
+    </div>
+{% endif %}

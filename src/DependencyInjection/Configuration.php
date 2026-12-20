@@ -47,6 +47,10 @@ class Configuration implements ConfigurationInterface
                         ->scalarNode('files')->defaultValue('fileroot')->end()
                     ->end()
                 ->end()
+                ->arrayNode('usage_ignored_entities')
+                    ->info('class names or namespace prefixes (with a closing backslash) not searched for the usage of a media')
+                    ->scalarPrototype()->end()
+                ->end()
             ->end();
 
         return $treeBuilder;

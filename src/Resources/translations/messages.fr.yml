@@ -73,3 +73,13 @@ media:
     choose: Choisir
     delete: Supprimer
     media_chooser: sélecteur de médias
+hg_media.usage.title: 'Utilisation'
+hg_media.usage.none: 'Ce fichier n’est utilisé nulle part.'
+hg_media.usage.delete_warning: 'Attention : ce fichier est utilisé à %count% endroit(s). Il y manquera après la suppression.'
+hg_media.usage.where: 'Où'
+hg_media.usage.type: 'Type'
+hg_media.usage.status: 'Statut'
+hg_media.usage.live: 'En ligne'
+hg_media.usage.offline: 'Hors ligne'
+hg_media.usage.draft: 'Brouillon'
+hg_media.usage.check_failed: 'Impossible de vérifier l’utilisation du fichier.'

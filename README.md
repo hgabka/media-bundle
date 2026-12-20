@@ -147,6 +147,25 @@ A `MediaManager` hasznos metódusai: `saveMedia()`, `removeMedia()`, `createNew(
 | `hgabka:media:rename-soft-deleted` | a soft-deleted médiák fájljainak átnevezése |
 | `hgabka:media:clean-deleted-media` | az adatbázisban törölt médiák fizikai fájljainak törlése |
 
+## Hol van használva egy média?
+
+A média oldalán a „Használat” fül mutatja a hivatkozásokat, a törlés ablaka pedig figyelmeztet, ha a fájl használatban van. Amit a bundle átnéz:
+
+- a `Media`-ra mutató Doctrine kapcsolatokat,
+- a szöveges és JSON mezőket, amelyek a fájlt (az uuid-ját) vagy belső linket (`[M12]`) tartalmaznak.
+
+A pagepart bundle-lel a blokk helyett az az oldal jelenik meg, amelyiken rajta van. A node bundle-lel az oldal akkor számít, ha egy fordítás publikus vagy piszkozat verziója; a régebbi verziók kimaradnak.
+
+Nem nézi át a sablonokat, a konfigurációt és semmit, ami az adatbázison kívül van. A mappa törlése és ürítése nem figyelmeztet.
+
+```yaml
+hgabka_media:
+    # osztálynevek, vagy `\` jelre végződő névtér-előtagok, amelyeket nem kell átnézni
+    usage_ignored_entities: ['App\Entity\Log\']
+```
+
+Saját entitás a `Hgabka\MediaBundle\Usage\MediaUsageResolverInterface` megvalósításával vezethető vissza valami beszédesebbre (autoconfigure mellett magától bekötődik).
+
 ## Tesztek
 
 A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repóit a `composer.json` `repositories` szekciója adja, így a bundle önmagában is telepíthető és tesztelhető (a `git@github.com:...` url-ekhez SSH kulcs kell, kulcs nélkül cseréld őket `https://github.com/...`-ra):
@@ -245,3 +264,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 
 - Javítás: a fordítható entitások property-jei `protected` láthatóságúak, a `MediaValidator` a paramétereket szövegként adja át (PHPStan 7-es szint).
 - Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
+
+## 8.13.0
+
+- Új: a média oldalán látszik, hol van használva a fájl, és a törlés figyelmeztet. Új route: `HgabkaMediaBundle_media_usage`, új beállítás: `hgabka_media.usage_ignored_entities`.
