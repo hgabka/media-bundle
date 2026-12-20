@@ -82,15 +82,28 @@ class MediaReferenceFinder
                 continue;
             }
 
-            /** @var array<int, array{object, array<int, true>}> $found */
-            $found = [];
-            $this->findByAssociation($metadata, $media, $ids, $found);
-            $this->findByText($metadata, $patterns, $ids, $paths, $found);
-
-            foreach ($found as [$entity, $mediaIds]) {
-                yield [$entity, array_keys($mediaIds)];
-            }
+            yield from $this->group([
+                ...$this->findByAssociation($metadata, $media, $ids),
+                ...$this->findByText($metadata, $patterns, $ids, $paths),
+            ]);
         }
+    }
+
+    /**
+     * @param list<array{object, int}> $references an entity and the id of one media it refers to
+     *
+     * @return list<array{object, list<int>}> each entity once, with all of its media
+     */
+    private function group(array $references): array
+    {
+        $grouped = [];
+        foreach ($references as [$entity, $mediaId]) {
+            $key = spl_object_id($entity);
+            $grouped[$key] ??= [$entity, []];
+            $grouped[$key][1][$mediaId] = true;
+        }
+
+        return array_values(array_map(static fn (array $group) => [$group[0], array_keys($group[1])], $grouped));
     }
 
     /**
@@ -121,13 +134,15 @@ class MediaReferenceFinder
     }
 
     /**
-     * @param ClassMetadata<object>                       $metadata
-     * @param list<Media>                                 $media
-     * @param array<int, true>                            $ids
-     * @param array<int, array{object, array<int, true>}> $found
+     * @param ClassMetadata<object> $metadata
+     * @param list<Media>           $media
+     * @param array<int, true>      $ids
+     *
+     * @return list<array{object, int}>
      */
-    private function findByAssociation(ClassMetadata $metadata, array $media, array $ids, array &$found): void
+    private function findByAssociation(ClassMetadata $metadata, array $media, array $ids): array
     {
+        $found = [];
         foreach ($metadata->associationMappings as $field => $mapping) {
             // the inherited ones are found by the query of the parent entity
             if (Media::class !== $mapping->targetEntity || !$mapping->isOwningSide() || null !== $mapping->inherited) {
@@ -145,21 +160,24 @@ class MediaReferenceFinder
                 $value = $metadata->getFieldValue($entity, $field);
                 foreach ($mapping->isToOne() ? [$value] : $value as $item) {
                     if ($item instanceof Media && isset($ids[(int) $item->getId()])) {
-                        $this->add($found, $entity, (int) $item->getId());
+                        $found[] = [$entity, (int) $item->getId()];
                     }
                 }
             }
         }
+
+        return $found;
     }
 
     /**
-     * @param ClassMetadata<object>                       $metadata
-     * @param list<string>                                $patterns
-     * @param array<int, true>                            $ids
-     * @param array<int, string>                          $paths
-     * @param array<int, array{object, array<int, true>}> $found
+     * @param ClassMetadata<object> $metadata
+     * @param list<string>          $patterns
+     * @param array<int, true>      $ids
+     * @param array<int, string>    $paths
+     *
+     * @return list<array{object, int}>
      */
-    private function findByText(ClassMetadata $metadata, array $patterns, array $ids, array $paths, array &$found): void
+    private function findByText(ClassMetadata $metadata, array $patterns, array $ids, array $paths): array
     {
         $fields = [];
         $conditions = [];
@@ -175,7 +193,7 @@ class MediaReferenceFinder
         }
 
         if ([] === $fields) {
-            return;
+            return [];
         }
 
         $query = $this->em->createQueryBuilder()
@@ -186,13 +204,16 @@ class MediaReferenceFinder
             $query->setParameter("p$i", $pattern);
         }
 
+        $found = [];
         foreach ($query->getQuery()->getResult() as $entity) {
             foreach ($fields as $field) {
                 foreach ($this->mediaIdsIn($metadata->getFieldValue($entity, $field), $ids, $paths) as $id) {
-                    $this->add($found, $entity, $id);
+                    $found[] = [$entity, $id];
                 }
             }
         }
+
+        return $found;
     }
 
     /**
@@ -225,16 +246,6 @@ class MediaReferenceFinder
         }
 
         return $result;
-    }
-
-    /**
-     * @param array<int, array{object, array<int, true>}> $found
-     */
-    private function add(array &$found, object $entity, int $mediaId): void
-    {
-        $key = spl_object_id($entity);
-        $found[$key] ??= [$entity, []];
-        $found[$key][1][$mediaId] = true;
     }
 
     private function isIgnored(string $class): bool

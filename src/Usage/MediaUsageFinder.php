@@ -55,14 +55,12 @@ class MediaUsageFinder
      */
     public function locate(iterable $entities): array
     {
-        $usages = [];
+        $found = [];
         foreach ($entities as $entity) {
-            /** @var SplObjectStorage<object, null> $visited */
-            $visited = new SplObjectStorage();
-            $this->collect($usages, $this->resolve($entity, $visited));
+            array_push($found, ...$this->resolve($entity, new SplObjectStorage()));
         }
 
-        return $this->sort($usages);
+        return $this->unique($found);
     }
 
     /**
@@ -75,31 +73,31 @@ class MediaUsageFinder
     public function findMany(array $media): array
     {
         $this->owners = null;
-        $usages = [];
+        $found = [];
         $used = [];
         foreach ($this->references->findMany($media) as [$entity, $mediaIds]) {
-            /** @var SplObjectStorage<object, null> $visited */
-            $visited = new SplObjectStorage();
-            $places = iterator_to_array($this->resolve($entity, $visited), false);
+            $places = iterator_to_array($this->resolve($entity, new SplObjectStorage()), false);
             if ([] === $places) {
                 continue;
             }
 
-            $this->collect($usages, $places);
-            foreach ($mediaIds as $id) {
-                $used[$id] = true;
-            }
+            array_push($found, ...$places);
+            $used += array_fill_keys($mediaIds, true);
         }
 
-        return ['used' => count($used), 'usages' => $this->sort($usages)];
+        return ['used' => count($used), 'usages' => $this->unique($found)];
     }
 
     /**
-     * @param array<string, MediaUsage> $usages
-     * @param iterable<MediaUsage>      $found
+     * The same content is listed once, with its strongest status.
+     *
+     * @param list<MediaUsage> $found
+     *
+     * @return list<MediaUsage>
      */
-    private function collect(array &$usages, iterable $found): void
+    private function unique(array $found): array
     {
+        $usages = [];
         foreach ($found as $usage) {
             // the link of the draft differs from the link of the public version only in the query string
             $key = $usage->type . '|' . $usage->label . '|' . strtok((string) $usage->url, '?');
@@ -107,15 +105,7 @@ class MediaUsageFinder
                 $usages[$key] = $usage;
             }
         }
-    }
 
-    /**
-     * @param array<string, MediaUsage> $usages
-     *
-     * @return list<MediaUsage>
-     */
-    private function sort(array $usages): array
-    {
         usort($usages, static fn (MediaUsage $a, MediaUsage $b) => [$a->type, $a->label] <=> [$b->type, $b->label]);
 
         return $usages;
