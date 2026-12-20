@@ -231,3 +231,13 @@ hg_media:
             type:
                 label: Type
     group:  Media
+hg_media.usage.title: 'Usage'
+hg_media.usage.none: 'This file is not used anywhere.'
+hg_media.usage.delete_warning: 'Warning: this file is used in %count% place(s). It will be missing there after the deletion.'
+hg_media.usage.where: 'Where'
+hg_media.usage.type: 'Type'
+hg_media.usage.status: 'Status'
+hg_media.usage.live: 'Live'
+hg_media.usage.offline: 'Offline'
+hg_media.usage.draft: 'Draft'
+hg_media.usage.check_failed: 'The usage of the file could not be checked.'

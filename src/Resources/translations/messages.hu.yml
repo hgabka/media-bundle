@@ -247,3 +247,13 @@ hg_media:
         next_message: 'Következő &rarr;'
 
     group:  Médiatár
+hg_media.usage.title: 'Használat'
+hg_media.usage.none: 'Ez a fájl jelenleg sehol nincs használva.'
+hg_media.usage.delete_warning: 'Figyelem: ez a fájl %count% helyen használatban van. Törlés után ott nem jelenik meg.'
+hg_media.usage.where: 'Hol'
+hg_media.usage.type: 'Típus'
+hg_media.usage.status: 'Állapot'
+hg_media.usage.live: 'Éles'
+hg_media.usage.offline: 'Offline'
+hg_media.usage.draft: 'Piszkozat'
+hg_media.usage.check_failed: 'Nem sikerült ellenőrizni, hol van használva a fájl.'

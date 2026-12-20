@@ -78,3 +78,13 @@ media:
   widget:
     choose: Scegli
     delete: Cancella
+hg_media.usage.title: 'Utilizzo'
+hg_media.usage.none: 'Questo file non è usato da nessuna parte.'
+hg_media.usage.delete_warning: 'Attenzione: questo file è usato in %count% punto/i. Dopo l’eliminazione non sarà più visibile.'
+hg_media.usage.where: 'Dove'
+hg_media.usage.type: 'Tipo'
+hg_media.usage.status: 'Stato'
+hg_media.usage.live: 'Online'
+hg_media.usage.offline: 'Offline'
+hg_media.usage.draft: 'Bozza'
+hg_media.usage.check_failed: 'Impossibile verificare l’utilizzo del file.'

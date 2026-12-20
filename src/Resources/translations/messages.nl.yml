@@ -155,4 +155,13 @@ media:
     remote_video:
         type:
             label: Type
-
+hg_media.usage.title: 'Gebruik'
+hg_media.usage.none: 'Dit bestand wordt nergens gebruikt.'
+hg_media.usage.delete_warning: 'Let op: dit bestand wordt op %count% plaats(en) gebruikt. Na het verwijderen ontbreekt het daar.'
+hg_media.usage.where: 'Waar'
+hg_media.usage.type: 'Type'
+hg_media.usage.status: 'Status'
+hg_media.usage.live: 'Live'
+hg_media.usage.offline: 'Offline'
+hg_media.usage.draft: 'Concept'
+hg_media.usage.check_failed: 'Het gebruik van het bestand kon niet worden gecontroleerd.'

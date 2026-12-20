@@ -1,4 +1,4 @@
-<div id="sure-modal-{{ media.id }}" class="modal fade">
+<div id="sure-modal-{{ media.id }}" class="modal fade js-media-delete-modal">
     <div class="modal-dialog">
         <div class="modal-content">
 
@@ -14,6 +14,7 @@
 
             <!-- Body -->
             <div class="modal-body">
+                <div class="js-media-usage" data-url="{{ path('HgabkaMediaBundle_media_usage', { 'mediaId': media.id }) }}" data-failed="{{ 'hg_media.usage.check_failed'|trans }}"></div>
                 {{ 'hg_media.media.deletesure' | trans }}
             </div>
 
@@ -29,3 +30,16 @@
         </div>
     </div>
 </div>
+<script>
+    if (!window.hgMediaUsageBound) {
+        window.hgMediaUsageBound = true;
+        // the usage is looked up only when the deletion is asked for
+        jQuery(document).on('show.bs.modal', '.js-media-delete-modal', function () {
+            var box = jQuery(this).find('.js-media-usage');
+            box.html('<p><i class="fa fa-spinner fa-spin"></i></p>');
+            jQuery.get(box.data('url'))
+                .done(function (html) { box.html(html); })
+                .fail(function () { box.html(jQuery('<div class="alert alert-danger"></div>').text(box.data('failed'))); });
+        });
+    }
+</script>
