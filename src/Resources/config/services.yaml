@@ -258,6 +258,7 @@ services:
             - '@Hgabka\MediaBundle\Usage\MediaReferenceFinder'
             - !tagged_iterator hgabka_media.usage_resolver
             - '@?sonata.admin.pool'
+            - '@?translator'
 
     Hgabka\MediaBundle\Usage\Resolver\TranslationResolver:
         tags: ['hgabka_media.usage_resolver']

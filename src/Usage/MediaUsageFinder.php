@@ -7,6 +7,7 @@ use Hgabka\MediaBundle\Entity\Media;
 use Sonata\AdminBundle\Admin\Pool;
 use SplObjectStorage;
 use Stringable;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Tells where a media is used.
@@ -26,6 +27,7 @@ class MediaUsageFinder
         private readonly MediaReferenceFinder $references,
         private readonly iterable $resolvers,
         private readonly ?Pool $adminPool = null,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -34,11 +36,24 @@ class MediaUsageFinder
      */
     public function find(Media $media): array
     {
+        return $this->locate($this->references->find($media));
+    }
+
+    /**
+     * Where the editor finds these entities: the pages of the page parts and so on. Nothing for an entity which is only
+     * part of an old page version. Usable for other checks of the content too.
+     *
+     * @param iterable<object> $entities
+     *
+     * @return list<MediaUsage>
+     */
+    public function locate(iterable $entities): array
+    {
         /** @var SplObjectStorage<object, null> $visited */
         $visited = new SplObjectStorage();
         $usages = [];
 
-        foreach ($this->references->find($media) as $entity) {
+        foreach ($entities as $entity) {
             foreach ($this->resolve($entity, $visited) as $usage) {
                 // the link of the draft differs from the link of the public version only in the query string
                 $key = $usage->type . '|' . $usage->label . '|' . strtok((string) $usage->url, '?');
@@ -100,18 +115,40 @@ class MediaUsageFinder
                 }
             }
 
-            if (1 === count($parents) && null !== $parents[0]) {
+            // an email attachment may belong to a template or to a message: the one which is set counts
+            $parents = array_values(array_filter($parents));
+            if (1 === count($parents)) {
                 return $parents;
             }
         }
 
         $type = substr((string) strrchr('\\' . $class, '\\'), 1);
-        $label = $entity instanceof Stringable ? (string) $entity : '';
+        // the name the editor knows from the menu of the admin
+        $adminLabel = (string) $admin?->getLabel();
+        if (null !== $admin && '' !== $adminLabel) {
+            $type = $this->translator?->trans($adminLabel, [], $admin->getTranslationDomain()) ?? $adminLabel;
+        }
+        $label = $this->getName($entity, $class);
 
         return [new MediaUsage(
             $type,
-            '' !== $label ? $label : '#' . implode('-', $metadata->getIdentifierValues($entity)),
+            '' !== $label ? mb_strimwidth($label, 0, 100, '…') : '#' . implode('-', $metadata->getIdentifierValues($entity)),
             true === $admin?->hasRoute('edit') && $admin->hasAccess('edit', $entity) ? $admin->generateObjectUrl('edit', $entity) : null,
         )];
+    }
+
+    private function getName(object $entity, string $class): string
+    {
+        // its __toString() is the same for every template: the admin lists them by the comment
+        $getters = 'Hgabka\EmailBundle\Entity\EmailTemplate' === $class ? ['getComment'] : [];
+
+        foreach ([...$getters, '__toString', 'getName', 'getTitle'] as $getter) {
+            $name = is_callable([$entity, $getter]) ? $entity->$getter() : null;
+            if ((is_string($name) || $name instanceof Stringable) && '' !== (string) $name) {
+                return (string) $name;
+            }
+        }
+
+        return '';
     }
 }
