@@ -4,7 +4,9 @@ namespace Hgabka\MediaBundle\Controller;
 
 use Doctrine\ORM\EntityManager;
 use Hgabka\MediaBundle\Entity\Folder;
+use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\SubFolderType;
+use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormInterface;
@@ -78,6 +80,33 @@ class FolderController extends BaseMediaController
                 ]
             )
         );
+    }
+
+    /**
+     * The warning of the delete and the empty modals: how many of the files to be deleted are used, and where.
+     */
+    #[Route(
+        '/usage/{folderId}',
+        name: 'HgabkaMediaBundle_folder_usage',
+        requirements: ['folderId' => '\d+'],
+        methods: ['GET'],
+    )]
+    public function usageAction(Request $request, int $folderId, MediaUsageFinder $usageFinder): Response
+    {
+        $this->getAdmin()->checkAccess('delete');
+
+        $em = $this->doctrine->getManager();
+        $folders = [$em->getRepository(Folder::class)->getFolder($folderId)];
+        // the deletion takes the subfolders too, the emptying only when asked for
+        if ($request->query->getBoolean('children')) {
+            for ($i = 0; $i < count($folders); ++$i) {
+                array_push($folders, ...$folders[$i]->getChildren()->getValues());
+            }
+        }
+
+        $media = $em->getRepository(Media::class)->findBy(['folder' => $folders, 'deleted' => false]);
+
+        return $this->render('@HgabkaMedia/Folder/_usage_warning.html.twig', $usageFinder->findMany($media) + ['total' => count($media)]);
     }
 
     #[Route(

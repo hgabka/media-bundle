@@ -156,7 +156,7 @@ A média oldalán a „Használat” fül mutatja a hivatkozásokat, a törlés 
 
 A pagepart bundle-lel a blokk helyett az az oldal jelenik meg, amelyiken rajta van. A node bundle-lel az oldal akkor számít, ha egy fordítás publikus vagy piszkozat verziója; a régebbi verziók kimaradnak.
 
-Nem nézi át a sablonokat, a konfigurációt és semmit, ami az adatbázison kívül van. A mappa törlése és ürítése nem figyelmeztet.
+Nem nézi át a sablonokat, a konfigurációt és semmit, ami az adatbázison kívül van. A mappa törlése és ürítése előtt is megjelenik, hány fájl van használatban, és hol.
 
 ```yaml
 hgabka_media:
@@ -280,3 +280,9 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.14.1
 
 - Javítás: médiamappa nélkül (friss telepítés) az admin minden oldala 500-as hibát adott a média menüje miatt.
+
+## 8.15.0
+
+- Új: a mappa törlése és ürítése előtt figyelmeztetés, ha a benne lévő fájlok használatban vannak (`HgabkaMediaBundle_folder_usage`, `MediaUsageFinder::findMany()`).
+- **Javítás:** a szövegszerkesztővel beillesztett képeket és linkeket eddig nem találta meg a használat-kereső (a fájl URL-jében nem az uuid szerepel). Most a fájl útvonalára keres.
+

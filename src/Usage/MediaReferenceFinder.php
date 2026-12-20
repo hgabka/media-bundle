@@ -2,16 +2,14 @@
 
 namespace Hgabka\MediaBundle\Usage;
 
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Query\Parameter;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Entity\MediaTranslation;
 
 /**
- * Finds the entities referring to a media: by association, or by its file URL or [M12] link in a text.
+ * Finds the entities referring to media: by association, or by the path of the file or an [M12] link in a text.
  */
 class MediaReferenceFinder
 {
@@ -31,6 +29,9 @@ class MediaReferenceFinder
         'Hgabka\SettingsBundle\Entity\NotFound',
     ];
 
+    /** up to this many media the database filters by their file names, above it only by the folders of their addresses */
+    private const int SPECIFIC_SEARCH_LIMIT = 20;
+
     /**
      * @param list<string> $ignored further class names or namespace prefixes
      */
@@ -45,67 +46,195 @@ class MediaReferenceFinder
      */
     public function find(Media $media): iterable
     {
+        foreach ($this->findMany([$media]) as [$entity]) {
+            yield $entity;
+        }
+    }
+
+    /**
+     * The same search for many media: the number of the queries depends on the entities, not on the number of the media.
+     *
+     * @param list<Media> $media
+     *
+     * @return iterable<array{object, list<int>}> the referring entities with the ids of the media they refer to
+     */
+    public function findMany(array $media): iterable
+    {
+        $paths = [];
+        $ids = [];
+        foreach ($media as $item) {
+            $ids[(int) $item->getId()] = true;
+            // without the leading slash: thumbnails and relative addresses contain it too
+            $path = ltrim((string) $item->getUrl(), '/');
+            if ('' !== $path) {
+                $paths[(int) $item->getId()] = $path;
+            }
+        }
+
+        if ([] === $ids) {
+            return;
+        }
+
+        $patterns = $this->textPatterns($ids, $paths);
+
         foreach ($this->em->getMetadataFactory()->getAllMetadata() as $metadata) {
             if ($metadata->isMappedSuperclass || $metadata->isEmbeddedClass || $this->isIgnored($metadata->getName())) {
                 continue;
             }
 
-            yield from $this->findInClass($metadata, $media);
+            /** @var array<int, array{object, array<int, true>}> $found */
+            $found = [];
+            $this->findByAssociation($metadata, $media, $ids, $found);
+            $this->findByText($metadata, $patterns, $ids, $paths, $found);
+
+            foreach ($found as [$entity, $mediaIds]) {
+                yield [$entity, array_keys($mediaIds)];
+            }
         }
     }
 
     /**
-     * @param ClassMetadata<object> $metadata
+     * @param array<int, true>   $ids
+     * @param array<int, string> $paths
      *
-     * @return iterable<object>
+     * @return list<string> the LIKE patterns of the texts which can refer to the media
      */
-    private function findInClass(ClassMetadata $metadata, Media $media): iterable
+    private function textPatterns(array $ids, array $paths): array
     {
-        $conditions = [];
-        $parameters = [];
+        $patterns = [];
+        if (count($ids) <= self::SPECIFIC_SEARCH_LIMIT) {
+            foreach (array_keys($ids) as $id) {
+                array_push($patterns, "%[M$id]%", "%:M$id]%");
+            }
+            // the file name has no slash, so it looks the same in a JSON field
+            foreach ($paths as $path) {
+                $patterns[] = '%' . basename($path) . '%';
+            }
+        } else {
+            array_push($patterns, '%[M%', '%:M%');
+            foreach ($paths as $path) {
+                $patterns[] = '%' . explode('/', $path)[0] . '%';
+            }
+        }
 
+        return array_values(array_unique($patterns));
+    }
+
+    /**
+     * @param ClassMetadata<object>                       $metadata
+     * @param list<Media>                                 $media
+     * @param array<int, true>                            $ids
+     * @param array<int, array{object, array<int, true>}> $found
+     */
+    private function findByAssociation(ClassMetadata $metadata, array $media, array $ids, array &$found): void
+    {
         foreach ($metadata->associationMappings as $field => $mapping) {
             // the inherited ones are found by the query of the parent entity
             if (Media::class !== $mapping->targetEntity || !$mapping->isOwningSide() || null !== $mapping->inherited) {
                 continue;
             }
 
-            $conditions[] = $mapping->isToOne() ? "e.$field = :media" : ":media MEMBER OF e.$field";
-            $parameters['media'] = $media;
+            $query = $this->em->createQueryBuilder()->select('e')->from($metadata->getName(), 'e');
+            if ($mapping->isToOne()) {
+                $query->where("e.$field IN (:media)");
+            } else {
+                $query->distinct()->join("e.$field", 'm')->where('m IN (:media)');
+            }
+
+            foreach ($query->setParameter('media', $media)->getQuery()->getResult() as $entity) {
+                $value = $metadata->getFieldValue($entity, $field);
+                foreach ($mapping->isToOne() ? [$value] : $value as $item) {
+                    if ($item instanceof Media && isset($ids[(int) $item->getId()])) {
+                        $this->add($found, $entity, (int) $item->getId());
+                    }
+                }
+            }
         }
+    }
 
-        $needles = array_filter([
-            'uuid' => $media->getUuid(),
-            'link' => '[M' . $media->getId() . ']',
-            'localeLink' => ':M' . $media->getId() . ']',
-        ]);
-
+    /**
+     * @param ClassMetadata<object>                       $metadata
+     * @param list<string>                                $patterns
+     * @param array<int, true>                            $ids
+     * @param array<int, string>                          $paths
+     * @param array<int, array{object, array<int, true>}> $found
+     */
+    private function findByText(ClassMetadata $metadata, array $patterns, array $ids, array $paths, array &$found): void
+    {
+        $fields = [];
+        $conditions = [];
         foreach ($metadata->fieldMappings as $field => $mapping) {
             if (null !== $mapping->inherited || !in_array($mapping->type, self::TEXT_TYPES, true)) {
                 continue;
             }
 
-            foreach ($needles as $name => $needle) {
-                $conditions[] = "e.$field LIKE :$name";
-                $parameters[$name] = "%$needle%";
+            $fields[] = $field;
+            foreach (array_keys($patterns) as $i) {
+                $conditions[] = "e.$field LIKE :p$i";
             }
         }
 
-        if ([] === $conditions) {
+        if ([] === $fields) {
+            return;
+        }
+
+        $query = $this->em->createQueryBuilder()
+            ->select('e')
+            ->from($metadata->getName(), 'e')
+            ->where(implode(' OR ', $conditions));
+        foreach ($patterns as $i => $pattern) {
+            $query->setParameter("p$i", $pattern);
+        }
+
+        foreach ($query->getQuery()->getResult() as $entity) {
+            foreach ($fields as $field) {
+                foreach ($this->mediaIdsIn($metadata->getFieldValue($entity, $field), $ids, $paths) as $id) {
+                    $this->add($found, $entity, $id);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param array<int, true>   $ids
+     * @param array<int, string> $paths
+     *
+     * @return list<int>
+     */
+    private function mediaIdsIn(mixed $value, array $ids, array $paths): array
+    {
+        if (is_array($value)) {
+            return array_merge([], ...array_map(fn (mixed $item) => $this->mediaIdsIn($item, $ids, $paths), array_values($value)));
+        }
+
+        if (!is_string($value) || '' === $value) {
             return [];
         }
 
-        return $this->em->createQueryBuilder()
-            ->select('e')
-            ->from($metadata->getName(), 'e')
-            ->where(implode(' OR ', $conditions))
-            ->setParameters(new ArrayCollection(array_map(
-                static fn (string $name, mixed $value) => new Parameter($name, $value),
-                array_keys($parameters),
-                $parameters
-            )))
-            ->getQuery()
-            ->getResult();
+        $result = [];
+        preg_match_all('/\[(?:[a-z_A-Z]+:)?M(\d+)\]/', $value, $tokens);
+        foreach ($tokens[1] as $id) {
+            if (isset($ids[(int) $id])) {
+                $result[] = (int) $id;
+            }
+        }
+        foreach ($paths as $id => $path) {
+            if (str_contains($value, $path)) {
+                $result[] = $id;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<int, array{object, array<int, true>}> $found
+     */
+    private function add(array &$found, object $entity, int $mediaId): void
+    {
+        $key = spl_object_id($entity);
+        $found[$key] ??= [$entity, []];
+        $found[$key][1][$mediaId] = true;
     }
 
     private function isIgnored(string $class): bool

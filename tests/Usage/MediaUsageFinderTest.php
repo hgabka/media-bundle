@@ -85,4 +85,30 @@ class MediaUsageFinderTest extends TestCase
 
         $this->assertEquals([new MediaUsage('Email templates', 'Welcome')], $usages);
     }
+
+    public function testHowManyOfTheMediaAreUsedAndWhere(): void
+    {
+        $page = (object) ['title' => 'About'];
+        $old = new stdClass();
+        $references = $this->createStub(MediaReferenceFinder::class);
+        $references->method('findMany')->willReturn([[$page, [1, 2]], [$old, [3]]]);
+        $resolver = new class implements MediaUsageResolverInterface {
+            public function supports(object $entity): bool
+            {
+                return true;
+            }
+
+            public function resolve(object $entity): iterable
+            {
+                // an old version counts nowhere
+                return isset($entity->title) ? [new MediaUsage('Page', $entity->title)] : [];
+            }
+        };
+
+        $result = new MediaUsageFinder($this->createStub(EntityManagerInterface::class), $references, [$resolver])
+            ->findMany([new Media(), new Media(), new Media()]);
+
+        $this->assertSame(2, $result['used']);
+        $this->assertEquals([new MediaUsage('Page', 'About')], $result['usages']);
+    }
 }
