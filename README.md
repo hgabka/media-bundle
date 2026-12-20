@@ -286,3 +286,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Új: a mappa törlése és ürítése előtt figyelmeztetés, ha a benne lévő fájlok használatban vannak (`HgabkaMediaBundle_folder_usage`, `MediaUsageFinder::findMany()`).
 - **Javítás:** a szövegszerkesztővel beillesztett képeket és linkeket eddig nem találta meg a használat-kereső (a fájl URL-jében nem az uuid szerepel). Most a fájl útvonalára keres.
 
+
+## 8.15.1
+
+- A használat-kereső belső átalakítása (referencia szerint töltött tömbök helyett visszatérési értékek); a viselkedés nem változott.
