@@ -108,7 +108,7 @@ class FolderRepository extends NestedTreeRepository
     {
         $folder = $this->findOneBy(['parent' => null]);
         if (!$folder) {
-            throw new EntityNotFoundException();
+            throw new EntityNotFoundException('There is no media folder: create the root folder, for example with the FolderFixtures of the media bundle.');
         }
 
         return $folder;
