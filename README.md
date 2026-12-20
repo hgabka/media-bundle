@@ -276,3 +276,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Az e-mail csatolmány a sablonjaként vagy körleveleként jelenik meg.
 - Az e-mail napló és a küldési sor nem számít használatnak.
 - Új: `MediaUsageFinder::locate()`: tetszőleges entitásokról megmondja, hol szerkeszthetők (a `node-bundle` törött link ellenőrzője használja).
+
+## 8.14.1
+
+- Javítás: médiamappa nélkül (friss telepítés) az admin minden oldala 500-as hibát adott a média menüje miatt.

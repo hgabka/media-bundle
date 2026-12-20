@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Admin\Menu;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Doctrine\ORM\EntityNotFoundException;
 use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
@@ -39,7 +40,12 @@ readonly class AdminMenuListener
                 }
 
                 $repo = $this->doctrine->getRepository(Folder::class);
-                $root = $repo->getFirstTopFolder();
+                try {
+                    $root = $repo->getFirstTopFolder();
+                } catch (EntityNotFoundException) {
+                    // a new installation: the menu is on every page of the admin, it must not break them
+                    return;
+                }
                 foreach ($root->getChildren() as $folder) {
                     $iconClass = static::ICONS[$folder->getRel()] ?? static::ICONS['default'];
                     $group->addChild($folder->getName() ?? 'No name', [
