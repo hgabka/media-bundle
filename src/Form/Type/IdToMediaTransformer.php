@@ -18,11 +18,11 @@ use function is_object;
 /**
  * @implements DataTransformerInterface<null|Media, array<string, mixed>|string>
  */
-class IdToMediaTransformer implements DataTransformerInterface
+readonly class IdToMediaTransformer implements DataTransformerInterface
 {
     public function __construct(
-        private readonly EntityManagerInterface $objectManager,
-        private readonly CurrentValueContainer $currentValueContainer,
+        private EntityManagerInterface $objectManager,
+        private CurrentValueContainer $currentValueContainer,
     ) {
     }
 

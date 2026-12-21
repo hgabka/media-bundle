@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class EditedImageSaverTest extends TestCase
 {
-    private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEElEQVR4nGNgYGD4z4AGAAARAgEAf2cmSgAAAABJRU5ErkJggg==';
+    private const string PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEElEQVR4nGNgYGD4z4AGAAARAgEAf2cmSgAAAABJRU5ErkJggg==';
 
     private string $path;
 
@@ -39,7 +39,7 @@ class EditedImageSaverTest extends TestCase
 
     private function original(string $filename = 'photo.jpg'): Media
     {
-        $media = (new Media())->setOriginalFilename($filename)->setProtected(true)->setFolder(new Folder());
+        $media = new Media()->setOriginalFilename($filename)->setProtected(true)->setFolder(new Folder());
         $media->setName('Kép', 'hu')->setDescription('Leírás', 'hu');
         $media->setName('Picture', 'en');
 
@@ -50,7 +50,7 @@ class EditedImageSaverTest extends TestCase
     {
         $manager = $this->createStub(MediaManager::class);
         $manager->method('createNew')->willReturnCallback(static function (UploadedFile $file): Media {
-            $media = (new Media())->setOriginalFilename($file->getClientOriginalName());
+            $media = new Media()->setOriginalFilename($file->getClientOriginalName());
             $media->setContent($file);
 
             return $media;
@@ -136,6 +136,6 @@ class EditedImageSaverTest extends TestCase
     #[DataProvider('editableProvider')]
     public function testEditableMedia(string $location, string $contentType, bool $editable): void
     {
-        self::assertSame($editable, ImageHandler::isEditable((new Media())->setLocation($location)->setContentType($contentType)));
+        self::assertSame($editable, ImageHandler::isEditable(new Media()->setLocation($location)->setContentType($contentType)));
     }
 }

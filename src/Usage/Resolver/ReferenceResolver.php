@@ -8,9 +8,9 @@ use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
 /**
  * Entities attached to another one by class name and id (the SEO settings of a page).
  */
-class ReferenceResolver implements MediaUsageResolverInterface
+readonly class ReferenceResolver implements MediaUsageResolverInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

@@ -10,9 +10,9 @@ use Hgabka\PagePartBundle\Helper\PagePartInterface;
 /**
  * A page part is used by the pages it is placed on. Registered only with the pagepart bundle.
  */
-class PagePartResolver implements MediaUsageResolverInterface
+readonly class PagePartResolver implements MediaUsageResolverInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 
