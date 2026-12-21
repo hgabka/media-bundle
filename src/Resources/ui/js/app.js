@@ -1,3 +1,4 @@
+// biome-ignore lint/correctness/noInvalidUseBeforeDeclaration: namespace idiom, the variable may already exist on the page
 var hgabkaMediaBundle = hgabkaMediaBundle || {};
 
 hgabkaMediaBundle.app = (function($, window, undefined) {

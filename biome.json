@@ -1,0 +1,55 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "root": true,
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "assets/js/**",
+      "!assets/js/moxie.js",
+      "!assets/js/picturefill.js",
+      "!assets/js/plupload.js",
+      "src/Resources/ui/js/**"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useArrowFunction": "off",
+        "useOptionalChain": "off",
+        "noCommaOperator": "off",
+        "noUselessThisAlias": "off",
+        "noUselessTernary": "off"
+      },
+      "style": {
+        "useTemplate": "off",
+        "useConst": "off"
+      },
+      "correctness": {
+        "noUnusedFunctionParameters": "off",
+        "noUnusedVariables": "off",
+        "noInnerDeclarations": "off"
+      },
+      "suspicious": {
+        "noAssignInExpressions": "off",
+        "noDoubleEquals": "off",
+        "noShadowRestrictedNames": "off",
+        "noRedundantUseStrict": "off",
+        "noPrototypeBuiltins": "off",
+        "noUselessEscapeInString": "off",
+        "noRedeclare": "off"
+      }
+    }
+  }
+}
