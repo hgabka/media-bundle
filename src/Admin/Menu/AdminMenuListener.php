@@ -40,6 +40,7 @@ readonly class AdminMenuListener
                 }
 
                 $repo = $this->doctrine->getRepository(Folder::class);
+
                 try {
                     $root = $repo->getFirstTopFolder();
                 } catch (EntityNotFoundException) {
