@@ -11,7 +11,7 @@ use Hgabka\MediaBundle\Entity\MediaTranslation;
 /**
  * Finds the entities referring to media: by association, or by the path of the file or an [M12] link in a text.
  */
-class MediaReferenceFinder
+readonly class MediaReferenceFinder
 {
     private const array TEXT_TYPES = ['string', 'text', 'json', 'simple_array'];
 
@@ -36,8 +36,8 @@ class MediaReferenceFinder
      * @param list<string> $ignored further class names or namespace prefixes
      */
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly array $ignored = [],
+        private EntityManagerInterface $em,
+        private array $ignored = [],
     ) {
     }
 

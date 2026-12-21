@@ -17,7 +17,7 @@ use const PATHINFO_FILENAME;
 /**
  * Saves the picture made by the image editor as a new media next to the original one.
  */
-class EditedImageSaver
+readonly class EditedImageSaver
 {
     /** @var array<int, string> */
     private const array EXTENSIONS = [
@@ -28,7 +28,7 @@ class EditedImageSaver
 
     private const string SUFFIX = '-edited';
 
-    public function __construct(private readonly MediaManager $mediaManager, private readonly ManagerRegistry $doctrine)
+    public function __construct(private MediaManager $mediaManager, private ManagerRegistry $doctrine)
     {
     }
 

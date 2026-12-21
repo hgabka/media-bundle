@@ -13,11 +13,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * A page counts, when it is the public or the draft version of a node translation; the older versions do not.
  * Registered only with the node bundle.
  */
-class NodePageResolver implements MediaUsageResolverInterface
+readonly class NodePageResolver implements MediaUsageResolverInterface
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly UrlGeneratorInterface $urlGenerator,
+        private EntityManagerInterface $em,
+        private UrlGeneratorInterface $urlGenerator,
     ) {
     }
 
