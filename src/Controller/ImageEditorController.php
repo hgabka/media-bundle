@@ -2,10 +2,16 @@
 
 namespace Hgabka\MediaBundle\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\Image\EditedImageSaver;
 use Hgabka\MediaBundle\Helper\Image\ImageHandler;
 use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,6 +24,15 @@ class ImageEditorController extends BaseMediaController
 {
     public const string CSRF_TOKEN_PREFIX = 'hg_media_image_editor';
 
+    /**
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws RuntimeException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     #[Route(
         '/image-editor/{mediaId}',
         name: 'HgabkaMediaBundle_image_editor_save',
@@ -52,6 +67,14 @@ class ImageEditorController extends BaseMediaController
         return new JsonResponse(['url' => $this->generateUrl('HgabkaMediaBundle_media_show', ['mediaId' => $media->getId()])]);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     #[Route(
         '/image-editor/{mediaId}/focus-point',
         name: 'HgabkaMediaBundle_image_editor_focus_point',
@@ -81,6 +104,8 @@ class ImageEditorController extends BaseMediaController
     }
 
     /**
+     * @throws BadRequestException
+     *
      * @return array{null|float, null|float} the posted focus point, nulls when there is none
      */
     private function getFocusPoint(Request $request): array
@@ -91,6 +116,9 @@ class ImageEditorController extends BaseMediaController
         return is_numeric($x) && is_numeric($y) ? [(float) $x, (float) $y] : [null, null];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function errorResponse(string $message, int $status): JsonResponse
     {
         return new JsonResponse(['error' => $this->getTranslator()->trans($message)], $status);

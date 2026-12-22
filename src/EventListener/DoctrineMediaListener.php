@@ -8,9 +8,12 @@ use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\MediaManager;
+use InvalidArgumentException;
+use RuntimeException;
 
 use function dirname;
 
@@ -36,6 +39,11 @@ class DoctrineMediaListener
         }
     }
 
+    /**
+     * @throws ORMInvalidArgumentException
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
     public function preUpdate(PreUpdateEventArgs $eventArgs): void
     {
         $entity = $eventArgs->getObject();
@@ -78,11 +86,19 @@ class DoctrineMediaListener
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function postPersist(PostPersistEventArgs $eventArgs): void
     {
         $this->saveMedia($eventArgs->getObject(), true);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function postUpdate(PostUpdateEventArgs $eventArgs): void
     {
         $this->saveMedia($eventArgs->getObject());
@@ -99,6 +115,10 @@ class DoctrineMediaListener
         return true;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     private function saveMedia(object $entity, bool $new = false): void
     {
         if (!$entity instanceof Media) {

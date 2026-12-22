@@ -3,10 +3,12 @@
 namespace Hgabka\MediaBundle\Twig;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Gaufrette\Exception\FileNotFound;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\FolderManager;
 use Hgabka\MediaBundle\Helper\MediaManager;
+use InvalidArgumentException;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 use Twig\TwigFunction;
@@ -67,6 +69,10 @@ class MediaTwigExtension extends AbstractExtension implements GlobalsInterface
         return $this->folderManager->isFolderTraversable($folder);
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function renderSvgMedia(Media $media): string
     {
         if (!$this->isSvg($media)) {

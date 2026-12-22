@@ -49,11 +49,17 @@ class DefaultIconFontLoader extends AbstractIconFontLoader
         $this->cssPath = $cssPath;
     }
 
+    /**
+     * @throws MissingOptionsException
+     */
     public function getCssLink(): string
     {
         return '/' . $this->getCssPath();
     }
 
+    /**
+     * @throws MissingOptionsException
+     */
     public function getCssClasses(): array
     {
         $contents = file_get_contents($this->publicDir . '/' . $this->getCssPath());
@@ -66,6 +72,9 @@ class DefaultIconFontLoader extends AbstractIconFontLoader
         return array_values(array_unique($matches[1]));
     }
 
+    /**
+     * @throws MissingOptionsException
+     */
     private function getCssPath(): string
     {
         if (null === $this->cssPath) {

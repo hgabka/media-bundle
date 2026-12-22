@@ -2,21 +2,35 @@
 
 namespace Hgabka\MediaBundle\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
 use Exception;
+use Gaufrette\Exception\FileNotFound;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\BulkMoveMediaType;
 use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use InvalidArgumentException;
+use JsonException;
+use LogicException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Form\Exception\RuntimeException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Service\Attribute\Required;
 
 use function array_key_exists;
@@ -38,6 +52,14 @@ class MediaController extends BaseMediaController
         $this->usageFinder = $usageFinder;
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     #[Route(
         '/{mediaId}',
         name: 'HgabkaMediaBundle_media_show',
@@ -93,6 +115,9 @@ class MediaController extends BaseMediaController
 
     /**
      * The warning of the delete modal: where the media is used.
+     *
+     * @throws EntityNotFoundException
+     * @throws LogicException
      */
     #[Route(
         '/usage/{mediaId}',
@@ -111,6 +136,15 @@ class MediaController extends BaseMediaController
         ]);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws \RuntimeException
+     */
     #[Route(
         '/delete/{mediaId}',
         name: 'HgabkaMediaBundle_media_delete',
@@ -148,6 +182,10 @@ class MediaController extends BaseMediaController
         return new RedirectResponse($redirectUrl);
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws LogicException
+     */
     #[Route(
         'bulkupload/{folderId}',
         name: 'HgabkaMediaBundle_media_bulk_upload',
@@ -170,6 +208,13 @@ class MediaController extends BaseMediaController
         ]);
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws FileNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     */
     #[Route(
         'bulkuploadsubmit/{folderId}',
         name: 'HgabkaMediaBundle_media_bulk_upload_submit',
@@ -305,6 +350,15 @@ class MediaController extends BaseMediaController
         ]);
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     */
     #[Route(
         'drop/{folderId}',
         name: 'HgabkaMediaBundle_media_drop_upload',
@@ -343,6 +397,14 @@ class MediaController extends BaseMediaController
         return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_unrecognized')], JSON_THROW_ON_ERROR));
     }
 
+    /**
+     * @throws LogicException
+     * @throws EntityNotFoundException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws ServiceCircularReferenceException
+     * @throws \RuntimeException
+     */
     #[Route(
         'create/{folderId}/{type}',
         name: 'HgabkaMediaBundle_media_create',
@@ -365,6 +427,16 @@ class MediaController extends BaseMediaController
         return $this->render('@HgabkaMedia/Media/create.html.twig', $params);
     }
 
+    /**
+     * @throws LogicException
+     * @throws NotFoundHttpException
+     * @throws EntityNotFoundException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     * @throws ServiceCircularReferenceException
+     * @throws \RuntimeException
+     */
     #[Route(
         'create/modal/{folderId}/{type}',
         name: 'HgabkaMediaBundle_media_modal_create',
@@ -402,6 +474,14 @@ class MediaController extends BaseMediaController
         throw $this->createNotFoundException('Error');
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     #[Route(
         'move/',
         name: 'HgabkaMediaBundle_media_move',
@@ -430,6 +510,12 @@ class MediaController extends BaseMediaController
         return new JsonResponse();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws RuntimeException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     */
     #[Route(
         '/bulk-move',
         name: 'HgabkaMediaBundle_media_bulk_move',
@@ -474,6 +560,12 @@ class MediaController extends BaseMediaController
         );
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws ParameterNotFoundException
+     * @throws InvalidArgumentException
+     * @throws FileNotFound
+     */
     #[Route(
         '/download/{media}',
         name: 'HgabkaMediaBundle_admin_download_attachment',
@@ -483,6 +575,12 @@ class MediaController extends BaseMediaController
         return $this->getDownloadResponse($media, $params);
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws ParameterNotFoundException
+     * @throws InvalidArgumentException
+     * @throws FileNotFound
+     */
     #[Route(
         '/download-inline/{media}',
         name: 'HgabkaMediaBundle_admin_download_inline',
@@ -492,6 +590,9 @@ class MediaController extends BaseMediaController
         return $this->getDownloadResponse($media, $params, HeaderUtils::DISPOSITION_INLINE);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function returnJsonError(?string $code, ?string $message): JsonResponse
     {
         return new JsonResponse([
@@ -507,6 +608,15 @@ class MediaController extends BaseMediaController
     /**
      * @param string               $redirectUrl The url where we want to redirect to on success
      * @param array<string, mixed> $extraParams The extra parameters that will be passed wen redirecting
+     *
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws ServiceCircularReferenceException
+     * @throws \RuntimeException
      *
      * @return array<string, mixed>|Response
      */

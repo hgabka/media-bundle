@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Helper\Menu;
 
+use Gedmo\Exception\InvalidArgumentException;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Hgabka\UtilsBundle\Helper\Menu\MenuAdaptorInterface;
@@ -9,6 +10,8 @@ use Hgabka\UtilsBundle\Helper\Menu\MenuBuilder;
 use Hgabka\UtilsBundle\Helper\Menu\MenuItem;
 use Hgabka\UtilsBundle\Helper\Menu\TopMenuItem;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 
 use function in_array;
@@ -31,6 +34,10 @@ class MediaMenuAdaptor implements MenuAdaptorInterface
      * @param MenuBuilder $menu      The MenuBuilder
      * @param MenuItem[]  &$children The current children
      * @param MenuItem    $parent    The parent Menu item
+     *
+     * @throws InvalidArgumentException
+     * @throws BadRequestException
+     * @throws RuntimeException
      */
     public function adaptChildren(MenuBuilder $menu, array &$children, ?MenuItem $parent = null, ?Request $request = null): void
     {

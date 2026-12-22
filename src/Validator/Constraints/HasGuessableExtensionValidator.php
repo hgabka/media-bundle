@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Validator\Constraints;
 
+use LogicException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
@@ -26,6 +27,7 @@ class HasGuessableExtensionValidator extends ConstraintValidator
      *
      * @throws ConstraintDefinitionException
      * @throws UnexpectedTypeException
+     * @throws LogicException
      */
     public function validate(mixed $value, Constraint $constraint): void
     {

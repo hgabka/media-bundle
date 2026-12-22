@@ -2,6 +2,8 @@
 
 namespace Hgabka\MediaBundle\Helper\Image;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\Exception\ORMException;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
@@ -33,8 +35,10 @@ readonly class EditedImageSaver
     }
 
     /**
-     * @throws InvalidArgumentException when the uploaded file is not a JPEG, PNG or WebP picture
-     * @throws RuntimeException         when no media handler accepts the file
+     * @throws InvalidArgumentException           when the uploaded file is not a JPEG, PNG or WebP picture
+     * @throws RuntimeException                   when no media handler accepts the file
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
      */
     public function save(Media $original, UploadedFile $image, ?float $focusX = null, ?float $focusY = null): Media
     {

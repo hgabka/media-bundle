@@ -2,10 +2,12 @@
 
 namespace Hgabka\MediaBundle\DataFixtures\ORM;
 
+use BadMethodCallException;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Hgabka\MediaBundle\Entity\Folder;
+use RuntimeException;
 
 /**
  * Fixtures that make a general media-folder for a project
@@ -15,6 +17,9 @@ class FolderFixtures extends Fixture implements OrderedFixtureInterface
 {
     /**
      * Load data fixtures with the passed EntityManager.
+     *
+     * @throws BadMethodCallException
+     * @throws RuntimeException
      */
     public function load(ObjectManager $manager): void
     {

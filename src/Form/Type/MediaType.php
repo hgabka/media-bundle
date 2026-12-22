@@ -5,6 +5,7 @@ namespace Hgabka\MediaBundle\Form\Type;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -36,6 +37,8 @@ class MediaType extends AbstractMediaFormType
      * Sets the default options for this type.
      *
      * @param OptionsResolver $resolver the resolver for the options
+     *
+     * @throws AccessException
      */
     public function configureOptions(OptionsResolver $resolver): void
     {

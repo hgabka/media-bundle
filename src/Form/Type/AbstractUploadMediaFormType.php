@@ -2,10 +2,17 @@
 
 namespace Hgabka\MediaBundle\Form\Type;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -45,6 +52,14 @@ abstract class AbstractUploadMediaFormType extends AbstractMediaFormType
      * Finds the folder of the uploaded media by the options, creates it when it is asked and does not exist yet.
      *
      * @param array<string, mixed> $options
+     *
+     * @throws EntityNotFoundException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws RuntimeException
      */
     protected function resolveFolder(array $options): Folder
     {

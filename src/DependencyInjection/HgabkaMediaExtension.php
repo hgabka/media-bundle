@@ -2,12 +2,15 @@
 
 namespace Hgabka\MediaBundle\DependencyInjection;
 
+use Exception;
 use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
 use Hgabka\MediaBundle\Usage\Resolver\NodePageResolver;
 use Hgabka\MediaBundle\Usage\Resolver\PagePartResolver;
 use RuntimeException;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\BadMethodCallException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
@@ -25,6 +28,8 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
      * Loads configuration.
      *
      * @param array<int, array<string, mixed>> $configs Configuration
+     *
+     * @throws Exception
      */
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -63,7 +68,9 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
     }
 
     /**
-     * @throws RuntimeException when the bundled imagine filter configuration cannot be read
+     * @throws RuntimeException           when the bundled imagine filter configuration cannot be read
+     * @throws BadMethodCallException
+     * @throws ParameterNotFoundException
      */
     public function prepend(ContainerBuilder $container): void
     {
@@ -96,6 +103,8 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
 
     /**
      * The resolvers of the optional bundles.
+     *
+     * @throws ParameterNotFoundException
      */
     private function registerUsageResolvers(ContainerBuilder $container): void
     {

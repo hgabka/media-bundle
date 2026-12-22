@@ -5,6 +5,7 @@ namespace Hgabka\MediaBundle\Helper\Remote;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\Media\MediaHelperInterface;
+use RuntimeException;
 
 /**
  * Hgabka\MediaBundle\Entity\Abstract
@@ -16,31 +17,49 @@ abstract class AbstractRemoteHelper implements MediaHelperInterface
     {
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getName(): ?string
     {
         return $this->media->getName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setName(string $name): void
     {
         $this->media->setName($name);
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getCopyright(): ?string
     {
         return $this->media->getCopyright();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setCopyright(string $copyright): void
     {
         $this->media->setCopyright($copyright);
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getDescription(): ?string
     {
         return $this->media->getDescription();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setDescription(string $description): void
     {
         $this->media->setDescription($description);

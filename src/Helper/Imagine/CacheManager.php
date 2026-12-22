@@ -2,7 +2,9 @@
 
 namespace Hgabka\MediaBundle\Helper\Imagine;
 
+use Liip\ImagineBundle\Exception\Imagine\Filter\NonExistingFilterException;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager as LiipCacheManager;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function is_string;
@@ -23,6 +25,8 @@ class CacheManager extends LiipCacheManager
      * {@inheritdoc}
      *
      * @param array<string, mixed> $runtimeConfig
+     *
+     * @throws NonExistingFilterException
      */
     public function generateUrl(mixed $path, mixed $filter, array $runtimeConfig = [], mixed $resolver = null, mixed $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
@@ -33,6 +37,9 @@ class CacheManager extends LiipCacheManager
 
     /**
      * {@inheritdoc}
+     *
+     * @throws NonExistingFilterException
+     * @throws NotFoundHttpException
      */
     public function resolve(mixed $path, mixed $filter, mixed $resolver = null): string
     {
@@ -60,6 +67,9 @@ class CacheManager extends LiipCacheManager
         return $url;
     }
 
+    /**
+     * @throws NonExistingFilterException
+     */
     private function getFilterFormat(string $filter): ?string
     {
         $format = $this->filterConfig->get($filter)['format'] ?? null;

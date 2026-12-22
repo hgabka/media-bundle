@@ -3,6 +3,8 @@
 namespace Hgabka\MediaBundle\Helper\Imagine;
 
 use Liip\ImagineBundle\Binary\BinaryInterface;
+use Liip\ImagineBundle\Exception\Imagine\Cache\Resolver\NotResolvableException;
+use Liip\ImagineBundle\Exception\Imagine\Filter\NonExistingFilterException;
 use Liip\ImagineBundle\Imagine\Cache\Resolver\WebPathResolver as LiipWebPathResolver;
 use Liip\ImagineBundle\Imagine\Filter\FilterConfiguration;
 use Symfony\Component\Filesystem\Filesystem;
@@ -24,6 +26,9 @@ class WebPathResolver extends LiipWebPathResolver
 
     /**
      * {@inheritdoc}
+     *
+     * @throws NonExistingFilterException
+     * @throws NotResolvableException
      */
     public function resolve(mixed $path, mixed $filter): string
     {
@@ -32,6 +37,9 @@ class WebPathResolver extends LiipWebPathResolver
         return parent::resolve($path, $filter);
     }
 
+    /**
+     * @throws NonExistingFilterException
+     */
     public function isStored(mixed $path, mixed $filter): bool
     {
         $path = $this->changeFileExtension($path, $filter);
@@ -39,6 +47,9 @@ class WebPathResolver extends LiipWebPathResolver
         return parent::isStored($path, $filter);
     }
 
+    /**
+     * @throws NonExistingFilterException
+     */
     public function store(BinaryInterface $binary, mixed $path, mixed $filter): void
     {
         $path = $this->changeFileExtension($path, $filter);
@@ -46,6 +57,9 @@ class WebPathResolver extends LiipWebPathResolver
         parent::store($binary, $path, $filter);
     }
 
+    /**
+     * @throws NonExistingFilterException
+     */
     private function changeFileExtension(string $path, string $filter): string
     {
         $format = $this->filterConfig->get($filter)['format'] ?? null;

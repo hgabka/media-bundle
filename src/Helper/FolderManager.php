@@ -2,6 +2,8 @@
 
 namespace Hgabka\MediaBundle\Helper;
 
+use Doctrine\ORM\EntityNotFoundException;
+use Gedmo\Exception\InvalidArgumentException;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -13,6 +15,8 @@ readonly class FolderManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<int, array<string, mixed>>|string
      */
     public function getFolderHierarchy(Folder $rootFolder): array|string
@@ -20,6 +24,10 @@ readonly class FolderManager
         return $this->repository->childrenHierarchy($rootFolder);
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     */
     public function getRootFolderFor(Folder $folder): Folder
     {
         $parentIds = $this->getParentIds($folder);
@@ -28,6 +36,8 @@ readonly class FolderManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return list<int>
      */
     public function getParentIds(Folder $folder): array

@@ -3,11 +3,14 @@
 namespace Hgabka\MediaBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Exception;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\InvalidArgumentException;
+use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -22,6 +25,9 @@ class CleanDeletedMediaCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     protected function configure(): void
     {
         $this
@@ -36,6 +42,11 @@ class CleanDeletedMediaCommand extends Command
             );
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ORMException
+     * @throws RuntimeException
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (true !== $input->getOption('force')) {

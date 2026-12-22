@@ -7,6 +7,9 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteSlide\RemoteSlideType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 
 use function is_string;
 
@@ -114,6 +117,12 @@ class RemoteSlideHandler extends AbstractMediaHandler
         ];
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws RuntimeException
+     */
     public function createNew(mixed $data): ?Media
     {
         $result = null;

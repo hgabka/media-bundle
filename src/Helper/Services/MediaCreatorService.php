@@ -2,14 +2,20 @@
 
 namespace Hgabka\MediaBundle\Helper\Services;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use LogicException;
+use RuntimeException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
@@ -18,7 +24,7 @@ use Symfony\Component\HttpFoundation\File\File;
  *
  * Class MediaCreatorService
  */
-class MediaCreatorService
+readonly class MediaCreatorService
 {
     protected EntityManagerInterface $em;
 
@@ -27,7 +33,8 @@ class MediaCreatorService
     /**
      * Constructor.
      *
-     * @throws LogicException when the container does not provide the ORM entity manager
+     * @throws LogicException                    when the container does not provide the ORM entity manager
+     * @throws ServiceCircularReferenceException
      */
     public function __construct(protected ContainerInterface $container)
     {
@@ -45,7 +52,13 @@ class MediaCreatorService
      * @param string     $filePath The full filepath of the asset you want to upload. The filetype will be automatically detected.
      * @param Folder|int $folderId For now you still have to manually pass the correct folder ID
      *
-     * @throws LogicException when the file handler cannot create a media from the file
+     * @throws LogicException                     when the file handler cannot create a media from the file
+     * @throws EntityNotFoundException
+     * @throws FileNotFoundException
+     * @throws ORMException
+     * @throws RuntimeException
+     * @throws ServiceCircularReferenceException
+     * @throws UniqueConstraintViolationException
      */
     public function createFile(string $filePath, Folder|int $folderId, bool $andFlush = true): Media
     {

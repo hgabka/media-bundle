@@ -8,6 +8,7 @@ use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Exception\UnexpectedTypeException;
@@ -72,6 +73,7 @@ abstract class AbstractFileUploadTransformer implements DataTransformerInterface
     /**
      * @throws UnexpectedTypeException       when the parameter is not numeric
      * @throws TransformationFailedException when the media item cannot be loaded/found
+     * @throws RuntimeException
      *
      * @return null|Media
      */

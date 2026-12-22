@@ -2,11 +2,14 @@
 
 namespace Hgabka\MediaBundle\Helper\File;
 
+use Gaufrette\Exception\FileNotFound;
 use Gaufrette\File as GaufretteFile;
 use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\File\FileType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
+use InvalidArgumentException;
+use LogicException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -137,6 +140,7 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * @throws RuntimeException when the file does not exist
+     * @throws LogicException
      */
     public function prepareMedia(Media $media): void
     {
@@ -209,6 +213,9 @@ class FileHandler extends AbstractMediaHandler
 
     /**
      * {@inheritdoc}
+     *
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
      */
     public function updateMedia(Media $media): void
     {
@@ -216,7 +223,8 @@ class FileHandler extends AbstractMediaHandler
     }
 
     /**
-     * @throws RuntimeException when the uploaded file cannot be read
+     * @throws RuntimeException         when the uploaded file cannot be read
+     * @throws InvalidArgumentException
      */
     public function saveMedia(Media $media): void
     {
@@ -232,21 +240,38 @@ class FileHandler extends AbstractMediaHandler
         $originalFile->setContent($content);
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function getOriginalFile(Media $media): GaufretteFile
     {
         return $this->getFileSystemForMedia($media)->get($this->getFilePath($media), true);
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function getProtectedOriginalFile(Media $media, bool $create = false): GaufretteFile
     {
         return $this->protectedFileSystem->get($this->getFilePath($media), $create);
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function getNonProtectedOriginalFile(Media $media, bool $create = false): GaufretteFile
     {
         return $this->fileSystem->get($this->getFilePath($media), $create);
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
     public function convertToProtected(Media $media): bool
     {
         try {
@@ -266,6 +291,11 @@ class FileHandler extends AbstractMediaHandler
         return true;
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
     public function convertToNonProtected(Media $media): bool
     {
         try {
@@ -284,6 +314,10 @@ class FileHandler extends AbstractMediaHandler
         return true;
     }
 
+    /**
+     * @throws LogicException
+     * @throws RuntimeException
+     */
     public function createNew(mixed $data): ?Media
     {
         if ($data instanceof File) {

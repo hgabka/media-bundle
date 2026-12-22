@@ -2,8 +2,10 @@
 
 namespace Hgabka\MediaBundle\Repository;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use SortDirection;
@@ -15,6 +17,10 @@ use SortDirection;
  */
 class MediaRepository extends EntityRepository
 {
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function save(Media $media): void
     {
         $em = $this->getEntityManager();
@@ -22,6 +28,10 @@ class MediaRepository extends EntityRepository
         $em->flush();
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function delete(Media $media): void
     {
         $em = $this->getEntityManager();

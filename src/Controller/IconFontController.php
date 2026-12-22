@@ -5,8 +5,10 @@ namespace Hgabka\MediaBundle\Controller;
 use Hgabka\MediaBundle\Helper\IconFont\IconFontManager;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\OptionsResolver\Exception\ExceptionInterface as OptionsException;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -21,6 +23,10 @@ final class IconFontController extends AbstractController
     {
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     */
     #[Route(path: '/chooser', name: 'HgabkaMediaBundle_icon_font_chooser')]
     public function iconFontChooserAction(Request $request): Response
     {

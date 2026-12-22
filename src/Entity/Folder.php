@@ -11,6 +11,7 @@ use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
+use RuntimeException;
 use SortDirection;
 
 /**
@@ -274,6 +275,9 @@ class Folder implements TranslatableInterface
         return $this->rgt;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getOptionLabel(): string
     {
         return str_repeat(
@@ -292,11 +296,17 @@ class Folder implements TranslatableInterface
         return FolderTranslation::class;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setName(?string $name, ?string $locale = null): self
     {
         $this->translate($locale)->setName($name);
