@@ -7,6 +7,9 @@ use Hgabka\MediaBundle\Usage\MediaUsage;
 use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
 use Hgabka\NodeBundle\Entity\HasNodeInterface;
 use Hgabka\NodeBundle\Entity\NodeVersion;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -26,6 +29,11 @@ readonly class NodePageResolver implements MediaUsageResolverInterface
         return $entity instanceof HasNodeInterface;
     }
 
+    /**
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     */
     public function resolve(object $entity): iterable
     {
         if (!$entity instanceof HasNodeInterface) {

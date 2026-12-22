@@ -2,15 +2,22 @@
 
 namespace Hgabka\MediaBundle\Controller;
 
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
+use Exception;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\FolderType;
 use Hgabka\MediaBundle\Form\SubFolderType;
 use Hgabka\MediaBundle\Helper\FolderManager;
 use Hgabka\MediaBundle\Traits\MediaControllerTrait;
+use InvalidArgumentException;
 use Sonata\AdminBundle\Controller\CRUDController;
+use Symfony\Component\Form\Exception\LogicException;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,6 +45,16 @@ class MediaAdminController extends CRUDController
         return $this;
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws SessionNotFoundException
+     * @throws \LogicException
+     * @throws ORMException
+     */
     public function listAction(Request $request): Response
     {
         $this->admin->checkAccess('list');

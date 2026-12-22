@@ -16,6 +16,7 @@ class MediaValidator extends ConstraintValidator
      * @param mixed $value
      *
      * @throws ConstraintDefinitionException
+     * @throws UnexpectedTypeException
      */
     public function validate(mixed $value, Constraint $constraint): void
     {
@@ -107,6 +108,9 @@ class MediaValidator extends ConstraintValidator
         return false;
     }
 
+    /**
+     * @throws ConstraintDefinitionException
+     */
     private function validateDimensions(MediaObject $value, Media $constraint): void
     {
         $height = $value->getMetadataValue('original_height');

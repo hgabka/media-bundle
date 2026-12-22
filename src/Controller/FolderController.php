@@ -2,14 +2,22 @@
 
 namespace Hgabka\MediaBundle\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
+use Exception;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\SubFolderType;
 use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use InvalidArgumentException;
+use LogicException;
+use Symfony\Component\Form\Exception\RuntimeException;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,6 +29,15 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class FolderController extends BaseMediaController
 {
+    /**
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     * @throws \RuntimeException
+     */
     #[Route(
         '/delete/{folderId}',
         name: 'HgabkaMediaBundle_folder_delete',
@@ -84,6 +101,10 @@ class FolderController extends BaseMediaController
 
     /**
      * The warning of the delete and the empty modals: how many of the files to be deleted are used, and where.
+     *
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws LogicException
      */
     #[Route(
         '/usage/{folderId}',
@@ -109,6 +130,14 @@ class FolderController extends BaseMediaController
         return $this->render('@HgabkaMedia/Folder/_usage_warning.html.twig', $usageFinder->findMany($media) + ['total' => count($media)]);
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws Exception
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws ORMException
+     */
     #[Route(
         '/subcreate/{folderId}',
         name: 'HgabkaMediaBundle_folder_sub_create',
@@ -172,6 +201,16 @@ class FolderController extends BaseMediaController
         );
     }
 
+    /**
+     * @throws EntityNotFoundException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws RuntimeException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws \RuntimeException
+     */
     #[Route(
         '/empty/{folderId}',
         name: 'HgabkaMediaBundle_folder_empty',
@@ -230,6 +269,11 @@ class FolderController extends BaseMediaController
         );
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws \RuntimeException
+     */
     #[Route(
         '/reorder',
         name: 'HgabkaMediaBundle_folder_reorder'

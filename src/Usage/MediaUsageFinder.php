@@ -4,7 +4,10 @@ namespace Hgabka\MediaBundle\Usage;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Media;
+use InvalidArgumentException;
 use Sonata\AdminBundle\Admin\Pool;
+use Sonata\AdminBundle\Exception\AdminClassNotFoundException;
+use Sonata\AdminBundle\Exception\TooManyAdminClassException;
 use SplObjectStorage;
 use Stringable;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -36,6 +39,8 @@ class MediaUsageFinder
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return list<MediaUsage>
      */
     public function find(Media $media): array
@@ -50,6 +55,8 @@ class MediaUsageFinder
      * part of an old page version. Usable for other checks of the content too.
      *
      * @param iterable<object> $entities
+     *
+     * @throws InvalidArgumentException
      *
      * @return list<MediaUsage>
      */
@@ -67,6 +74,8 @@ class MediaUsageFinder
      * Where the files of a list are used, for example before the deletion of a folder.
      *
      * @param list<Media> $media
+     *
+     * @throws InvalidArgumentException
      *
      * @return array{used: int, usages: list<MediaUsage>} the number of the used media and the places
      */
@@ -114,6 +123,8 @@ class MediaUsageFinder
     /**
      * @param SplObjectStorage<object, null> $visited
      *
+     * @throws InvalidArgumentException
+     *
      * @return iterable<MediaUsage>
      */
     private function resolve(object $entity, SplObjectStorage $visited, int $depth = 0): iterable
@@ -137,6 +148,10 @@ class MediaUsageFinder
     }
 
     /**
+     * @throws AdminClassNotFoundException
+     * @throws InvalidArgumentException
+     * @throws TooManyAdminClassException
+     *
      * @return iterable<object>
      */
     private function getOwners(object $entity): iterable

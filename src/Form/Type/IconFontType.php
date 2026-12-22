@@ -3,11 +3,14 @@
 namespace Hgabka\MediaBundle\Form\Type;
 
 use Hgabka\MediaBundle\Helper\IconFont\IconFontManager;
+use InvalidArgumentException;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -32,6 +35,10 @@ class IconFontType extends AbstractType
         return 'iconfont';
     }
 
+    /**
+     * @throws AccessException
+     * @throws UndefinedOptionsException
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
@@ -42,6 +49,9 @@ class IconFontType extends AbstractType
         $resolver->setAllowedTypes('loader_data', 'array');
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $loader = $this->iconFontManager->resolveLoader($options['loader']);

@@ -7,6 +7,9 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteVideo\RemoteVideoType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 
 use function is_string;
 
@@ -164,6 +167,12 @@ class RemoteVideoHandler extends AbstractMediaHandler
         ];
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws RuntimeException
+     */
     public function createNew(mixed $data): ?Media
     {
         if (!is_string($data)) {

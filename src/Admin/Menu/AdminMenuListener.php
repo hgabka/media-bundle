@@ -6,6 +6,8 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityNotFoundException;
 use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
+use InvalidArgumentException;
+use RuntimeException;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
 readonly class AdminMenuListener
@@ -28,6 +30,10 @@ readonly class AdminMenuListener
     {
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function addMenuItems(ConfigureMenuEvent $event): void
     {
         if ($this->mediaAdmin->hasAccess('list')) {

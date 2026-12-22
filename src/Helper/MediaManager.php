@@ -2,10 +2,13 @@
 
 namespace Hgabka\MediaBundle\Helper;
 
+use Gaufrette\Exception\FileNotFound;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use RuntimeException;
 use SplFileInfo;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
@@ -145,6 +148,10 @@ class MediaManager
         return $result;
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function getMediaContent(Media $media): ?string
     {
         // only the file handlers keep the original file (a remote video or audio has none)
@@ -153,6 +160,10 @@ class MediaManager
         return $handler instanceof FileHandler ? $handler->getOriginalFile($media)->getContent() : null;
     }
 
+    /**
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
     public function convertToProtected(Media $media): void
     {
         $handler = $this->getHandler($media);
@@ -162,6 +173,10 @@ class MediaManager
         }
     }
 
+    /**
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
     public function convertToNonProtected(Media $media): void
     {
         $handler = $this->getHandler($media);
@@ -171,6 +186,10 @@ class MediaManager
         }
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function getMediaSize(Media $media): int|false
     {
         $handler = $this->getHandler($media);
@@ -189,6 +208,9 @@ class MediaManager
     }
 
     /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     *
      * @return array<string, mixed>
      */
     public function getMediaInfo(Media $media): array
@@ -224,6 +246,10 @@ class MediaManager
         ];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws FileNotFound
+     */
     public function getDownloadResponse(Media $media, string $disposition = HeaderUtils::DISPOSITION_ATTACHMENT, ?string $fileName = null, bool $addOriginalExtension = true): Response
     {
         $fileContent = $this->getMediaContent($media);

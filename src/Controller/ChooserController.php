@@ -9,10 +9,17 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\SubFolderType;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use LogicException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 use function is_int;
 
@@ -21,6 +28,12 @@ use function is_int;
  */
 class ChooserController extends BaseMediaController
 {
+    /**
+     * @throws LogicException
+     * @throws SessionNotFoundException
+     * @throws EntityNotFoundException
+     * @throws BadRequestException
+     */
     #[Route(
         '/chooser',
         name: 'HgabkaMediaBundle_chooser'
@@ -99,6 +112,14 @@ class ChooserController extends BaseMediaController
         return $this->redirectToRoute('HgabkaMediaBundle_chooser_show_folder', $params);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws EntityNotFoundException
+     * @throws LogicException
+     * @throws SessionNotFoundException
+     * @throws AccessDeniedException
+     * @throws ServiceCircularReferenceException
+     */
     #[Route(
         '/chooser/{folderId}',
         name: 'HgabkaMediaBundle_chooser_show_folder',
@@ -189,6 +210,11 @@ class ChooserController extends BaseMediaController
         return $this->render('@HgabkaMedia/Chooser/chooserShowFolder.html.twig', $viewVariabels);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     private function createTypeFormView(MediaManager $mediaManager, string $type): FormView
     {
         $handler = $mediaManager->getHandlerForType($type);

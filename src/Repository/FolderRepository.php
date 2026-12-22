@@ -2,14 +2,19 @@
 
 namespace Hgabka\MediaBundle\Repository;
 
+use BadMethodCallException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Exception;
+use Gedmo\Exception\InvalidArgumentException;
 use Gedmo\Translatable\Query\TreeWalker\TranslationWalker;
 use Gedmo\Tree\Entity\Repository\NestedTreeRepository;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
+use RuntimeException;
 use SortDirection;
 
 /**
@@ -30,6 +35,7 @@ class FolderRepository extends NestedTreeRepository
 {
     /**
      * @throws Exception
+     * @throws ORMException
      */
     public function save(Folder $folder): void
     {
@@ -53,6 +59,10 @@ class FolderRepository extends NestedTreeRepository
         }
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function delete(Folder $folder): void
     {
         $em = $this->getEntityManager();
@@ -64,6 +74,10 @@ class FolderRepository extends NestedTreeRepository
         $em->flush();
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function emptyFolder(Folder $folder, bool $alsoDeleteFolders = false): void
     {
         $em = $this->getEntityManager();
@@ -104,6 +118,9 @@ class FolderRepository extends NestedTreeRepository
         return $folder;
     }
 
+    /**
+     * @throws EntityNotFoundException
+     */
     public function getFirstTopFolder(): Folder
     {
         $folder = $this->findOneBy(['parent' => null]);
@@ -115,6 +132,8 @@ class FolderRepository extends NestedTreeRepository
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return list<int>
      */
     public function getParentIds(Folder $folder): array
@@ -239,6 +258,11 @@ class FolderRepository extends NestedTreeRepository
 
     /**
      * Rebuild the nested tree.
+     *
+     * @throws BadMethodCallException
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function rebuildTree(): void
     {
@@ -280,6 +304,9 @@ class FolderRepository extends NestedTreeRepository
         $em->flush();
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function selectFolderQueryBuilder(?Folder $ignoreSubtree = null): QueryBuilder
     {
         /** @var QueryBuilder $qb */
@@ -301,6 +328,9 @@ class FolderRepository extends NestedTreeRepository
         return $qb;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function selectParentFolderQueryBuilder(?Folder $parent = null, bool $includeParent = true): QueryBuilder
     {
         if (null === $parent) {
@@ -357,6 +387,10 @@ class FolderRepository extends NestedTreeRepository
         }
     }
 
+    /**
+     * @throws BadMethodCallException
+     * @throws RuntimeException
+     */
     private function persistInOrderedTree(Folder $folder, Folder $parent): void
     {
         // Find where to insert the new item

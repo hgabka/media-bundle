@@ -5,6 +5,9 @@ namespace Hgabka\MediaBundle\Helper\Image;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 use function in_array;
 
@@ -55,6 +58,10 @@ class ImageHandler extends FileHandler
     /**
      * @param Media  $media    The media entity
      * @param string $basepath The base path
+     *
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
      */
     public function getImageUrl(Media $media, string $basepath): ?string
     {

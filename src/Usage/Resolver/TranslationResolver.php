@@ -8,7 +8,7 @@ use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
 /**
  * A translation is used by its translatable object.
  */
-class TranslationResolver implements MediaUsageResolverInterface
+readonly class TranslationResolver implements MediaUsageResolverInterface
 {
     public function supports(object $entity): bool
     {

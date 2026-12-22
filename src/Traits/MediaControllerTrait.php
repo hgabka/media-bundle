@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Traits;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Gaufrette\Exception\FileNotFound;
 use Hgabka\MediaBundle\Admin\MediaAdmin;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
@@ -16,16 +17,25 @@ use Hgabka\UtilsBundle\AdminList\FilterType\FilterTypeInterface;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM;
 use Hgabka\UtilsBundle\AdminList\FilterType\ORM\AbstractORMFilterType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
 use LogicException;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
+use Pagerfanta\Exception\LessThan1CurrentPageException;
+use Pagerfanta\Exception\LessThan1MaxPerPageException;
+use Pagerfanta\Exception\OutOfRangeCurrentPageException;
 use Pagerfanta\Pagerfanta;
 use Sonata\AdminBundle\Templating\TemplateRegistryInterface;
 use SortDirection;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 trait MediaControllerTrait
@@ -134,6 +144,21 @@ trait MediaControllerTrait
     }
 
     /**
+     * @throws BadRequestException
+     * @throws LessThan1CurrentPageException
+     * @throws LessThan1MaxPerPageException
+     * @throws OutOfRangeCurrentPageException
+     * @throws BadRequestException
+     * @throws LessThan1CurrentPageException
+     * @throws LessThan1MaxPerPageException
+     * @throws OutOfRangeCurrentPageException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return Pagerfanta<Media>
      */
     protected function getPager(Request $request, Folder $folder): Pagerfanta
@@ -211,6 +236,10 @@ trait MediaControllerTrait
         return $this->globalTemplateRegistry->getTemplate('layout');
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws ParameterNotFoundException
+     */
     protected function buildFilters(): void
     {
         $this->addFilter('name', new ORM\StringFilterType('bt.name'), 'hg_media.adminlist.configurator.filter.name');
@@ -219,6 +248,14 @@ trait MediaControllerTrait
         $this->addFilter('filesize', new ORM\NumberFilterType('filesize'), 'hg_media.adminlist.configurator.filter.filesize');
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws ParameterNotFoundException
+     * @throws InvalidArgumentException
+     * @throws InvalidArgumentException
+     * @throws FileNotFound
+     * @throws FileNotFound
+     */
     protected function getDownloadResponse(Media $media, ParameterBagInterface $params, string $disposition = HeaderUtils::DISPOSITION_ATTACHMENT, ?string $fileName = null, bool $addOriginalExtension = true): Response
     {
         if ($media->isProtected()) {

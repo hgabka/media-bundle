@@ -11,6 +11,7 @@ use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\MediaBundle\Repository\MediaRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
+use RuntimeException;
 
 /**
  * @implements TranslatableInterface<MediaTranslation>
@@ -318,6 +319,9 @@ class Media implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setCopyright(string $copyright, ?string $locale = null): self
     {
         $this->translate($locale)->setCopyright($copyright);
@@ -325,6 +329,9 @@ class Media implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getCopyright(?string $locale = null): ?string
     {
         return $this->translate($locale)->getCopyright();
@@ -354,6 +361,9 @@ class Media implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     #[ORM\PrePersist]
     public function prePersist(): void
     {
@@ -367,11 +377,17 @@ class Media implements TranslatableInterface
         return MediaTranslation::class;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setName(?string $name, ?string $locale = null): self
     {
         $this->translate($locale)->setName($name);
@@ -379,11 +395,17 @@ class Media implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getDescription(?string $locale = null): ?string
     {
         return $this->translate($locale)->getDescription();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setDescription(?string $description, ?string $locale = null): self
     {
         $this->translate($locale)->setDescription($description);

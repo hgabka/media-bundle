@@ -4,15 +4,20 @@ namespace Hgabka\MediaBundle\DependencyInjection\Compiler;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * MediaHandlerCompilerPass.
  */
-class MediaHandlerCompilerPass implements CompilerPassInterface
+readonly class MediaHandlerCompilerPass implements CompilerPassInterface
 {
     /**
      * You can modify the container here before it is dumped to PHP code.
+     *
+     * @throws InvalidArgumentException
+     * @throws ServiceNotFoundException
      */
     public function process(ContainerBuilder $container): void
     {

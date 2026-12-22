@@ -2,7 +2,10 @@
 
 namespace Hgabka\MediaBundle\Command;
 
+use BadMethodCallException;
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\MediaBundle\Entity\Folder;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -28,6 +31,10 @@ class RebuildFolderTreeCommand extends Command
 
     /**
      * {@inheritdoc}
+     *
+     * @throws BadMethodCallException
+     * @throws Exception
+     * @throws ORMException
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
