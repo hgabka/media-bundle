@@ -5,17 +5,20 @@ namespace Hgabka\MediaBundle\Controller;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\Exception\ORMException;
+use DomainException;
 use Exception;
 use Gaufrette\Exception\FileNotFound;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\BulkMoveMediaType;
+use Hgabka\MediaBundle\Usage\MediaMerger;
 use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\UtilsBundle\FlashMessages\FlashTypes;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use InvalidArgumentException;
 use JsonException;
 use LogicException;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -32,6 +35,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Service\Attribute\Required;
+use Throwable;
 
 use function array_key_exists;
 use function count;
@@ -44,7 +48,20 @@ use const JSON_THROW_ON_ERROR;
  */
 class MediaController extends BaseMediaController
 {
+    private const int DUPLICATES_PER_PAGE = 20;
+
     private MediaUsageFinder $usageFinder;
+
+    private MediaMerger $merger;
+
+    private ?LoggerInterface $logger = null;
+
+    #[Required]
+    public function setMerger(MediaMerger $merger, ?LoggerInterface $logger = null): void
+    {
+        $this->merger = $merger;
+        $this->logger = $logger;
+    }
 
     #[Required]
     public function setUsageFinder(MediaUsageFinder $usageFinder): void
@@ -111,6 +128,96 @@ class MediaController extends BaseMediaController
                 'base_template' => $this->getBaseTemplate(),
             ]
         );
+    }
+
+    /**
+     * The files which are stored more than once.
+     *
+     * @throws LogicException
+     */
+    #[Route(
+        '/duplicates',
+        name: 'HgabkaMediaBundle_media_duplicates',
+        methods: ['GET'],
+    )]
+    public function duplicates(Request $request): Response
+    {
+        $this->getAdmin()->checkAccess('list');
+
+        $repository = $this->doctrine->getManager()->getRepository(Media::class);
+        $page = max(1, $request->query->getInt('page', 1));
+        // one more than shown tells whether there is a next page
+        $hashes = $repository->findDuplicatedHashes(self::DUPLICATES_PER_PAGE + 1, ($page - 1) * self::DUPLICATES_PER_PAGE);
+
+        $groups = [];
+        foreach (array_slice($hashes, 0, self::DUPLICATES_PER_PAGE) as $hash) {
+            $group = [];
+            foreach ($repository->findBy(['contentHash' => $hash, 'deleted' => false], ['id' => 'ASC']) as $media) {
+                $group[] = ['media' => $media, 'usages' => $this->usageFinder->find($media)];
+            }
+            $groups[] = $group;
+        }
+
+        // where the editor came from: the list leads back there
+        $folders = $this->doctrine->getManager()->getRepository(Folder::class);
+        $folder = $folders->find($request->query->getInt('folderId')) ?? $folders->getFirstTopFolder();
+
+        return $this->render('@HgabkaMedia/Media/duplicates.html.twig', [
+            'folder' => $folder,
+            'foldermanager' => $this->getFolderManager(),
+            'groups' => $groups,
+            'page' => $page,
+            'hasNext' => count($hashes) > self::DUPLICATES_PER_PAGE,
+            'admin' => $this->getAdmin(),
+            'base_template' => $this->getBaseTemplate(),
+        ]);
+    }
+
+    /**
+     * Keeps one of the identical files, everything refers to it afterwards.
+     *
+     * @throws LogicException
+     */
+    #[Route(
+        '/duplicates/merge',
+        name: 'HgabkaMediaBundle_media_duplicates_merge',
+        methods: ['POST'],
+    )]
+    public function mergeDuplicates(Request $request): Response
+    {
+        // it rewrites the content referring to the files and deletes them
+        $this->getAdmin()->checkAccess('delete');
+
+        if (!$this->isCsrfTokenValid('hg_media_merge', (string) $request->request->get('_token'))) {
+            throw new AccessDeniedException('Invalid CSRF token');
+        }
+
+        $repository = $this->doctrine->getManager()->getRepository(Media::class);
+        $keep = $repository->find($request->request->getInt('keep'));
+
+        try {
+            if (null === $keep || null === $keep->getContentHash()) {
+                throw new DomainException('hg_media.duplicates.nothing');
+            }
+
+            $result = $this->merger->merge($keep, $repository->findDuplicatesOf($keep));
+            $this->addFlash('sonata_flash_success', $this->getTranslator()->trans('hg_media.duplicates.merged', [
+                '%count%' => $result['merged'],
+                '%changed%' => $result['changed'],
+            ]));
+            if ($result['left'] > 0) {
+                $this->addFlash('sonata_flash_info', $this->getTranslator()->trans('hg_media.duplicates.left', ['%count%' => $result['left']]));
+            }
+        } catch (DomainException $e) {
+            $this->addFlash('sonata_flash_error', $this->getTranslator()->trans($e->getMessage()));
+        } catch (Throwable $e) {
+            $this->logger?->error('The duplicated media could not be merged', ['exception' => $e]);
+            $this->addFlash('sonata_flash_error', $this->getTranslator()->trans('hg_media.duplicates.failed'));
+        }
+
+        return new RedirectResponse($this->generateUrl('HgabkaMediaBundle_media_duplicates', [
+            'folderId' => $request->request->getInt('folderId') ?: null,
+        ]));
     }
 
     /**
@@ -347,6 +454,7 @@ class MediaController extends BaseMediaController
             'jsonrpc' => '2.0',
             'result' => '',
             'id' => 'id',
+            'duplicate' => $this->duplicateWarning($media),
         ]);
     }
 
@@ -385,6 +493,7 @@ class MediaController extends BaseMediaController
         if ($media) {
             $media->setFolder($folder);
             $em->getRepository(Media::class)->save($media);
+            $this->flashDuplicate($media);
 
             return new Response(json_encode(['status' => $this->getTranslator()->trans('kuma_admin.media.flash.drop_success')], JSON_THROW_ON_ERROR));
         }
@@ -653,6 +762,7 @@ class MediaController extends BaseMediaController
                         '%medianame%' => $media->getName(),
                     ])
                 );
+                $this->flashDuplicate($media);
 
                 return new RedirectResponse($this->generateUrl($redirectUrl, $params));
             }
@@ -675,5 +785,35 @@ class MediaController extends BaseMediaController
             'folder' => $folder,
             'admin' => $this->getAdmin(),
         ];
+    }
+
+    /**
+     * The upload is kept, the editor is only told that the file was there already. The message is HTML.
+     */
+    private function duplicateWarning(Media $media): ?string
+    {
+        $duplicates = $this->doctrine->getManager()->getRepository(Media::class)->findDuplicatesOf($media);
+        if ([] === $duplicates) {
+            return null;
+        }
+
+        $links = array_map(fn (Media $other): string => sprintf(
+            '<a href="%s">%s</a>',
+            htmlspecialchars($this->generateUrl('HgabkaMediaBundle_media_show', ['mediaId' => $other->getId()])),
+            htmlspecialchars(($other->getName() ?: $other->getOriginalFilename()) . ' (' . $other->getFolder()?->getName() . ')'),
+        ), array_slice($duplicates, 0, 3));
+
+        return $this->getTranslator()->trans('hg_media.duplicates.warning', [
+            '%medianame%' => htmlspecialchars((string) ($media->getName() ?: $media->getOriginalFilename())),
+            '%existing%' => implode(', ', $links),
+        ]);
+    }
+
+    private function flashDuplicate(Media $media): void
+    {
+        $warning = $this->duplicateWarning($media);
+        if (null !== $warning) {
+            $this->addFlash('sonata_flash_info', $warning);
+        }
     }
 }

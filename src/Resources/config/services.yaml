@@ -124,6 +124,10 @@ services:
         autowire: true
         autoconfigure: true
 
+    Hgabka\MediaBundle\Command\HashMediaCommand:
+        autowire: true
+        autoconfigure: true
+
     Hgabka\MediaBundle\Command\CleanDeletedMediaCommand:
         autowire: true
         autoconfigure: true
@@ -251,6 +255,9 @@ services:
 
     Hgabka\MediaBundle\Usage\MediaReferenceFinder:
         arguments: ['@doctrine.orm.entity_manager', '%hgabka_media.usage_ignored_entities%']
+
+    Hgabka\MediaBundle\Usage\MediaMerger:
+        arguments: ['@doctrine.orm.entity_manager', '@Hgabka\MediaBundle\Usage\MediaReferenceFinder']
 
     Hgabka\MediaBundle\Usage\MediaUsageFinder:
         arguments:

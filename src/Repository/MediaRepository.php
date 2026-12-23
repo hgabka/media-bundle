@@ -85,4 +85,42 @@ class MediaRepository extends EntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    /**
+     * The other media with the same file, the oldest first.
+     *
+     * @return list<Media>
+     */
+    public function findDuplicatesOf(Media $media): array
+    {
+        if (null === $media->getContentHash()) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->findBy(['contentHash' => $media->getContentHash(), 'deleted' => false], ['id' => 'ASC']),
+            static fn (Media $other): bool => $other !== $media,
+        ));
+    }
+
+    /**
+     * The files which are stored more than once.
+     *
+     * @return list<string> their hashes
+     */
+    public function findDuplicatedHashes(int $limit, int $offset = 0): array
+    {
+        $hashes = $this->createQueryBuilder('m')
+            ->select('m.contentHash')
+            ->where('m.deleted = false AND m.contentHash IS NOT NULL')
+            ->groupBy('m.contentHash')
+            ->having('COUNT(m.id) > 1')
+            ->orderBy('m.contentHash', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_filter($hashes, is_string(...)));
+    }
 }

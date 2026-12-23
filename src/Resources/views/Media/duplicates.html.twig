@@ -1,0 +1,87 @@
+{% extends get_global_template('layout') %}
+
+
+{# the header of the Sonata pages: the title, and the way back on the right #}
+{% block title %}{{ 'hg_media.duplicates.title'|trans }}{% endblock %}
+{% block navbar_title %}{{ 'hg_media.duplicates.title'|trans }}{% endblock %}
+
+{% block actions %}
+    <li>
+        <a class="sonata-action-element" href="{{ path('admin_hgabka_media_media_list', { folderId: folder.id }) }}">
+            <i class="fa fa-list" aria-hidden="true"></i> {{ 'hg_media.duplicates.back'|trans }}
+        </a>
+    </li>
+{% endblock %}
+
+{% block sonata_breadcrumb %}
+    <div class="hidden-xs">
+        <ol class="nav navbar-top-links breadcrumb">
+            <li><a href="{{ path('sonata_admin_dashboard') }}">{{ 'link_breadcrumb_dashboard'|trans({}, 'SonataAdminBundle')|raw }}</a></li>
+            {% for parent in foldermanager.parents(folder) %}
+                <li><a href="{{ path('admin_hgabka_media_media_list', { folderId: parent.id }) }}">{{ parent.name|default('hg_media.label.no_translation'|trans) }}</a></li>
+            {% endfor %}
+            <li class="active"><span>{{ 'hg_media.duplicates.title'|trans }}</span></li>
+        </ol>
+    </div>
+{% endblock %}
+
+{% block sonata_admin_content %}
+
+    {% for group in groups %}
+        {% set canMerge = admin.hasAccess('delete') %}
+        <form method="post" action="{{ path('HgabkaMediaBundle_media_duplicates_merge') }}" class="box box-default"
+              data-confirm="{{ 'hg_media.duplicates.confirm'|trans }}" onsubmit="return window.confirm(this.dataset.confirm);">
+            <input type="hidden" name="_token" value="{{ csrf_token('hg_media_merge') }}">
+            <input type="hidden" name="folderId" value="{{ folder.id }}">
+            <div class="box-body table-responsive">
+                <table class="table table-condensed">
+                    <thead>
+                        <tr>
+                            {% if canMerge %}<th style="width: 1%; white-space: nowrap;">{{ 'hg_media.duplicates.keep'|trans }}</th>{% endif %}
+                            <th style="width: 30%;">{{ 'hg_media.duplicates.file'|trans }}</th>
+                            <th style="width: 20%;">{{ 'hg_media.duplicates.folder'|trans }}</th>
+                            <th style="width: 10%;">{{ 'hg_media.duplicates.size'|trans }}</th>
+                            <th style="width: 40%;">{{ 'hg_media.duplicates.used'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {# the most used one is offered to be kept #}
+                        {% set keep = group|first %}
+                        {% for item in group %}
+                            {% if item.usages|length > keep.usages|length %}{% set keep = item %}{% endif %}
+                        {% endfor %}
+                        {% for item in group %}
+                            <tr>
+                                {% if canMerge %}<td class="text-center"><input type="radio" name="keep" value="{{ item.media.id }}"{% if item.media.id == keep.media.id %} checked{% endif %}></td>{% endif %}
+                                <td><a href="{{ path('HgabkaMediaBundle_media_show', { mediaId: item.media.id }) }}">{{ item.media.name|default(item.media.originalFilename) }}</a></td>
+                                <td>{{ item.media.folder ? item.media.folder.name : '' }}</td>
+                                <td>{{ item.media.fileSize }}</td>
+                                <td>
+                                    {% for usage in item.usages %}
+                                        <div>{{ usage.type == 'Page' ? 'hg_media.usage.page'|trans : usage.type }}: {% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</div>
+                                    {% else %}
+                                        <span class="text-muted">{{ 'hg_media.duplicates.unused'|trans }}</span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if canMerge %}
+                <div class="box-footer">
+                    <button type="submit" class="btn btn-warning">{{ 'hg_media.duplicates.merge'|trans }}</button>
+                </div>
+            {% endif %}
+        </form>
+    {% else %}
+        <p class="text-muted">{{ 'hg_media.duplicates.none'|trans }}</p>
+    {% endfor %}
+
+    {% if page > 1 %}
+        <a class="btn btn-default" href="{{ path('HgabkaMediaBundle_media_duplicates', { folderId: folder.id, page: page - 1 }) }}">{{ 'hg_media.duplicates.previous'|trans }}</a>
+    {% endif %}
+    {% if hasNext %}
+        <a class="btn btn-default" href="{{ path('HgabkaMediaBundle_media_duplicates', { folderId: folder.id, page: page + 1 }) }}">{{ 'hg_media.duplicates.next'|trans }}</a>
+    {% endif %}
+{% endblock %}

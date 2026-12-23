@@ -183,6 +183,8 @@ class FileHandler extends AbstractMediaHandler
         $media->setContentType($contentType);
         $size = filesize($media->getContent());
         $media->setFileSize(false === $size ? null : $size);
+        $hash = hash_file('sha256', $media->getContent()->getPathname());
+        $media->setContentHash(false === $hash ? null : $hash);
 
         $media->setUrl(($media->isProtected() ? $this->protectedMediaPath : $this->mediaPath) . $this->getFilePath($media));
         $media->setLocation('local');
