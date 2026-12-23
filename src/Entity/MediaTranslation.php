@@ -28,11 +28,27 @@ class MediaTranslation implements TranslationInterface
     #[ORM\Column(name: 'copyright', type: 'string', nullable: true)]
     protected ?string $copyright = null;
 
+    /** what an image shows, for those who do not see it */
+    #[ORM\Column(name: 'alt', type: 'string', length: 255, nullable: true)]
+    protected ?string $alt = null;
+
     /**
      * @Hgabka\Translatable(targetEntity="Hgabka\MediaBundle\Entity\Media")
      */
     #[Hgabka\Translatable(targetEntity: Media::class)]
     protected ?Media $translatable = null;
+
+    public function getAlt(): ?string
+    {
+        return $this->alt;
+    }
+
+    public function setAlt(?string $alt): self
+    {
+        $this->alt = $alt;
+
+        return $this;
+    }
 
     public function getName(): ?string
     {

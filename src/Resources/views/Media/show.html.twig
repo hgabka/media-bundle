@@ -18,6 +18,13 @@
 
 
 
+{% block javascripts %}
+    {{ parent() }}
+    {% if suggestAlt|default(false) %}
+        <script src="{{ asset('bundles/hgabkamedia/js/alt_suggest.js') }}"></script>
+    {% endif %}
+{% endblock %}
+
 {% block admin_content %}
     <!-- Main-actions -->
     <div class="page-main-actions js-auto-collapse-buttons">
@@ -108,12 +115,25 @@
         <!-- TAB - Properties -->
         <div class="tab-pane" id="properties">
 
+            {# the alternative text: no line above the tab content, and a sentence needs a wider field than usual #}
+            <style>
+                #properties .a2lix_translationsFields { border-top: 0; }
+                #properties .a2lix_translationsFields .form-group,
+                #properties .a2lix_translationsFields .form-control { max-width: none; }
+            </style>
             {% form_theme editform '@HgabkaMedia/Form/fields.html.twig' %}
             {{ form_start(editform, {'method': 'POST', 'action': path('HgabkaMediaBundle_media_show', { 'mediaId' : media.id }) }) }}
                 <fieldset class="panel panel-default form-properties">
                     <div class="panel-body">
 
-                        {{ form_widget(editform) }}
+                        {% if suggestAlt|default(false) %}
+                            {# alt_suggest.js adds a button under the alternative text of every language #}
+                            <div data-alt-suggest="{{ path('HgabkaMediaBundle_media_alt_suggestion', { mediaId: media.id }) }}" data-token="{{ csrf_token('hg_media_alt') }}" data-label="{{ 'hg_media.alt.suggest'|trans }}" data-busy="{{ 'hg_media.alt.busy'|trans }}" data-failed="{{ 'hg_media.alt.failed'|trans }}">
+                                {{ form_widget(editform) }}
+                            </div>
+                        {% else %}
+                            {{ form_widget(editform) }}
+                        {% endif %}
 
                         <div class="form-actions form-actions--padded">
                             <button type="submit" class="btn btn-primary btn--raise-on-hover">

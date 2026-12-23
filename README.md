@@ -297,3 +297,9 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Új: összevonás a duplikátumlistán (törlési jog kell). A kiválasztott példány marad; a többire mutató kapcsolatok, `[M12]` linkek és szövegbeli útvonalak átíródnak rá, majd a többi törlődik, ugyanúgy, mint bármely média törlésekor: a fájl véletlen néven a lemezen marad (amíg a `hgabka:media:clean-deleted-media` nem fut), a **régi címe viszont nem működik tovább**. A hivatkozások átírása egy tranzakció; a törlés csak a sikeres mentés után történik. Amit a használat-kereső nem lát (sablonba írt cím, külső hivatkozás), az nem íródik át. Védett és nyilvános fájl nem vonható össze.
 - **Migráció kell** (`hg_media_media.content_hash` + index): `bin/console make:migration`, `doctrine:migrations:migrate` (a teszt adatbázison is).
 - Utána egyszer: `bin/console hgabka:media:hash` a meglévő fájlokra (`-v` kiírja, amit nem tud olvasni).
+
+## 8.17.0
+
+- Új: a képeknek nyelvenként megadható alt szövege van (`MediaTranslation::alt`), a média űrlapján a Képek mappa (`internalName = imageroot`) és almappái képeinél, utolsó mezőként, nyelvi füleken. A duplikátumok összevonásakor a megtartott kép átveszi a törölt példányoktól azokat a nyelveket, amelyeken neki nincs alt szövege. Twigben `media.alt` az aktuális nyelv értéke; más nyelvből nem vesz át. A `hgabka/pagepart-bundle` kép pagepartja ezt használja, ha a saját alt mezője üres.
+- **Migráció kell** (`hg_media_media_translation.alt`).
+- Új: „Javaslat” gomb az alt szöveg mellett, ha van `AltTextGeneratorInterface` megvalósítás (a `hgabka/auto-translation-bundle` 8.5 Claude vagy OpenAI kliensével). A kép kicsinyítve megy ki (hosszabb oldala legfeljebb 1024 px), a védett média soha. A javaslat a mezőbe kerül, menteni a szerkesztőnek kell.

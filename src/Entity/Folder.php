@@ -118,6 +118,20 @@ class Folder implements TranslatableInterface
     }
 
     /**
+     * The image root ("imageroot") or a folder under it.
+     */
+    public function isImageFolder(): bool
+    {
+        foreach ([$this, ...$this->getParents()] as $folder) {
+            if ('imageroot' === $folder->getInternalName()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return list<Folder> the ancestors, nearest first
      */
     public function getParents(): array

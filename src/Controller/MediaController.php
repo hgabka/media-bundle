@@ -8,6 +8,7 @@ use Doctrine\ORM\Exception\ORMException;
 use DomainException;
 use Exception;
 use Gaufrette\Exception\FileNotFound;
+use Hgabka\MediaBundle\AltText\AltTextSuggester;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\BulkMoveMediaType;
@@ -52,6 +53,8 @@ class MediaController extends BaseMediaController
 
     private MediaUsageFinder $usageFinder;
 
+    private AltTextSuggester $altSuggester;
+
     private MediaMerger $merger;
 
     private ?LoggerInterface $logger = null;
@@ -61,6 +64,12 @@ class MediaController extends BaseMediaController
     {
         $this->merger = $merger;
         $this->logger = $logger;
+    }
+
+    #[Required]
+    public function setAltSuggester(AltTextSuggester $altSuggester): void
+    {
+        $this->altSuggester = $altSuggester;
     }
 
     #[Required]
@@ -124,6 +133,7 @@ class MediaController extends BaseMediaController
                 'helper' => $helper,
                 'folder' => $folder,
                 'usages' => $this->usageFinder->find($media),
+                'suggestAlt' => $this->altSuggester->supports($media),
                 'admin' => $this->getAdmin(),
                 'base_template' => $this->getBaseTemplate(),
             ]
@@ -218,6 +228,40 @@ class MediaController extends BaseMediaController
         return new RedirectResponse($this->generateUrl('HgabkaMediaBundle_media_duplicates', [
             'folderId' => $request->request->getInt('folderId') ?: null,
         ]));
+    }
+
+    /**
+     * A suggestion for the alternative text of a picture: nothing is saved, the editor decides.
+     *
+     * @throws LogicException
+     */
+    #[Route(
+        '/{mediaId}/alt-suggestion',
+        name: 'HgabkaMediaBundle_media_alt_suggestion',
+        requirements: ['mediaId' => '\d+'],
+        methods: ['POST'],
+    )]
+    public function suggestAlt(Request $request, int $mediaId): JsonResponse
+    {
+        $this->getAdmin()->checkAccess('edit');
+
+        if (!$this->isCsrfTokenValid('hg_media_alt', (string) $request->request->get('_token'))) {
+            throw new AccessDeniedException('Invalid CSRF token');
+        }
+
+        $media = $this->doctrine->getManager()->getRepository(Media::class)->find($mediaId);
+        $locale = (string) $request->request->get('locale');
+        if (null === $media || !$this->altSuggester->supports($media) || !in_array($locale, $this->getUtils()->getAvailableLocales(), true)) {
+            return new JsonResponse(['error' => $this->getTranslator()->trans('hg_media.alt.unavailable')], 400);
+        }
+
+        try {
+            return new JsonResponse(['alt' => $this->altSuggester->suggest($media, $locale)]);
+        } catch (\RuntimeException $e) {
+            $this->logger?->error('No alternative text could be suggested', ['exception' => $e]);
+
+            return new JsonResponse(['error' => $this->getTranslator()->trans('hg_media.alt.failed') . ' ' . $e->getMessage()], 502);
+        }
     }
 
     /**
@@ -741,6 +785,8 @@ class MediaController extends BaseMediaController
         $handler = $mediaManager->getHandlerForType($type);
         $media = new Media();
         $media->setCurrentLocale($this->getUtils()->getCurrentLocale());
+        // the fields of the form depend on the folder
+        $media->setFolder($folder);
         $helper = $handler->getFormHelper($media);
 
         $form = $this->createForm($handler->getFormType(), $helper, $handler->getFormTypeOptions());

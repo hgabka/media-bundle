@@ -249,7 +249,14 @@ services:
         autowire: true
         autoconfigure: true
 
+    Hgabka\MediaBundle\AltText\AltTextSuggester:
+        arguments:
+            - '@hgabka_media.media_manager'
+            - '@?Hgabka\MediaBundle\AltText\AltTextGeneratorInterface'
+
     Hgabka\MediaBundle\Form\File\FileType:
+        arguments:
+            $utils: '@hgabka_utils.hgabka_utils'
         autowire: true
         autoconfigure: true
 
