@@ -18,6 +18,7 @@ use RuntimeException;
  */
 #[ORM\Entity(repositoryClass: MediaRepository::class)]
 #[ORM\Table(name: 'hg_media_media')]
+#[ORM\Index(name: 'idx_media_content_hash', columns: ['content_hash'])]
 #[ORM\Index(name: 'idx_media_deleted', columns: ['deleted'])]
 #[ORM\HasLifecycleCallbacks]
 class Media implements TranslatableInterface
@@ -56,6 +57,10 @@ class Media implements TranslatableInterface
 
     #[ORM\Column(name: 'filesize', type: 'integer', nullable: true)]
     protected ?int $filesize = null;
+
+    /** sha256 of the file, to recognise the same upload */
+    #[ORM\Column(name: 'content_hash', type: 'string', length: 64, nullable: true)]
+    protected ?string $contentHash = null;
 
     #[ORM\Column(name: 'url', type: 'string', nullable: true)]
     protected ?string $url = null;
@@ -256,6 +261,18 @@ class Media implements TranslatableInterface
         $point = $this->getFocusPoint();
 
         return null === $point ? '50% 50%' : $point['x'] . '% ' . $point['y'] . '%';
+    }
+
+    public function getContentHash(): ?string
+    {
+        return $this->contentHash;
+    }
+
+    public function setContentHash(?string $contentHash): self
+    {
+        $this->contentHash = $contentHash;
+
+        return $this;
     }
 
     /**

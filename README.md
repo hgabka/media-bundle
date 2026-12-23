@@ -290,3 +290,10 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.15.1
 
 - A használat-kereső belső átalakítása (referencia szerint töltött tömbök helyett visszatérési értékek); a viselkedés nem változott.
+
+## 8.16.0
+
+- Új: duplikátum-felismerés. A feltöltött fájlok tartalmának hash-e a `content_hash` oszlopba kerül; ha ugyanaz a tartalom már fent van, a szerkesztő a feltöltés után figyelmeztetést kap a meglévő fájlra mutató linkkel (a feltöltés megmarad). A média mappa „Duplikátumok” gombja a többször tárolt fájlokat listázza, a mappájukkal és a használati helyeikkel. Csak a bájtra azonos fájlok számítanak: az átméretezett vagy újratömörített kép másik fájl.
+- Új: összevonás a duplikátumlistán (törlési jog kell). A kiválasztott példány marad; a többire mutató kapcsolatok, `[M12]` linkek és szövegbeli útvonalak átíródnak rá, majd a többi törlődik, ugyanúgy, mint bármely média törlésekor: a fájl véletlen néven a lemezen marad (amíg a `hgabka:media:clean-deleted-media` nem fut), a **régi címe viszont nem működik tovább**. A hivatkozások átírása egy tranzakció; a törlés csak a sikeres mentés után történik. Amit a használat-kereső nem lát (sablonba írt cím, külső hivatkozás), az nem íródik át. Védett és nyilvános fájl nem vonható össze.
+- **Migráció kell** (`hg_media_media.content_hash` + index): `bin/console make:migration`, `doctrine:migrations:migrate` (a teszt adatbázison is).
+- Utána egyszer: `bin/console hgabka:media:hash` a meglévő fájlokra (`-v` kiírja, amit nem tud olvasni).

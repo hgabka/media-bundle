@@ -84,6 +84,10 @@ kunstmaanMediaBundle.bulkUpload = (function(window, undefined) {
                                                                  $fileLine.find('.js-status').html('ERROR: ' + obj.error.message);
                                                              } else {
                                                                  $fileLine.addClass('list-group-item-success');
+                                                                 if (obj.duplicate) {
+                                                                     // escaped by the server
+                                                                     $fileLine.addClass('list-group-item-warning').append($('<div></div>').html(obj.duplicate));
+                                                                 }
                                                              }
                                                          },
 

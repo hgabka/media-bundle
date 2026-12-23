@@ -127,6 +127,22 @@ class FileHandlerTest extends TestCase
         $this->assertSame(5, $media->getFileSizeBytes());
     }
 
+    public function testTheSameContentGetsTheSameHash(): void
+    {
+        $handler = $this->handler();
+        $hashes = [];
+        foreach (['one.txt' => 'hello', 'two.txt' => 'hello', 'three.txt' => 'bye'] as $name => $content) {
+            $media = $handler->createNew($this->upload($name, $content));
+            $media->setId(1);
+            $handler->prepareMedia($media);
+            $hashes[] = $media->getContentHash();
+        }
+
+        $this->assertSame(hash('sha256', 'hello'), $hashes[0]);
+        $this->assertSame($hashes[0], $hashes[1]);
+        $this->assertNotSame($hashes[0], $hashes[2]);
+    }
+
     public function testCreateNewIgnoresOtherData(): void
     {
         $this->assertNull($this->handler()->createNew('http://example.com'));
