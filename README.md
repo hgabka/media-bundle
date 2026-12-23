@@ -298,8 +298,23 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - **Migráció kell** (`hg_media_media.content_hash` + index): `bin/console make:migration`, `doctrine:migrations:migrate` (a teszt adatbázison is).
 - Utána egyszer: `bin/console hgabka:media:hash` a meglévő fájlokra (`-v` kiírja, amit nem tud olvasni).
 
+## Alt szöveg
+
+A képek alt szövege nyelvenként a médián van (`MediaTranslation::alt`), így egyszer kell megadni, nem minden beillesztésnél.
+
+- **Hol szerkeszthető:** a média adatlapján és a feltöltő űrlapon, nyelvi füleken, a Képek mappa (`internalName = imageroot`) és almappái képeinél. A húzd-és-ejtsd és a tömeges feltöltésnél utólag.
+- **Twig:** `media.alt` az aktuális nyelv szövege, `media.alt('en')` a megadott nyelvé. Más nyelvből nem vesz át; ha üres, `null`, a sablon dönt a tartalékról: `alt="{{ media.alt|default(page.title) }}"`.
+- **Kép pagepart** (`hgabka/pagepart-bundle` ^8.12.6): a saját alt mezője elsőbbséget élvez, ha üres, a médiáé jelenik meg.
+- **Duplikátumok összevonásakor** a megtartott kép átveszi a hiányzó nyelveket a törölt példányoktól.
+
+### Javaslat gomb
+
+A bundle maga nem hív AI-t. A gomb akkor jelenik meg, ha van `Hgabka\MediaBundle\AltText\AltTextGeneratorInterface` megvalósítás, amelyik elérhető; ezt a [`hgabka/ai-bundle`](https://github.com/hgabka/ai-bundle) adja Claude-dal vagy OpenAI-jal (a kliens és a kulcs beállítása ott). Saját megvalósítás is írható, az interfész szolgáltatásnevére kell aliasként kötni. A védett média soha nem megy ki a szolgáltatóhoz.
+
+Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`) és `bin/console assets:install`.
+
 ## 8.17.0
 
 - Új: a képeknek nyelvenként megadható alt szövege van (`MediaTranslation::alt`), a média űrlapján a Képek mappa (`internalName = imageroot`) és almappái képeinél, utolsó mezőként, nyelvi füleken. A duplikátumok összevonásakor a megtartott kép átveszi a törölt példányoktól azokat a nyelveket, amelyeken neki nincs alt szövege. Twigben `media.alt` az aktuális nyelv értéke; más nyelvből nem vesz át. A `hgabka/pagepart-bundle` kép pagepartja ezt használja, ha a saját alt mezője üres.
 - **Migráció kell** (`hg_media_media_translation.alt`).
-- Új: „Javaslat” gomb az alt szöveg mellett, ha van `AltTextGeneratorInterface` megvalósítás (a `hgabka/auto-translation-bundle` 8.5 Claude vagy OpenAI kliensével). A kép kicsinyítve megy ki (hosszabb oldala legfeljebb 1024 px), a védett média soha. A javaslat a mezőbe kerül, menteni a szerkesztőnek kell.
+- Új: „Javaslat” gomb az alt szöveg mellett, ha van `AltTextGeneratorInterface` megvalósítás (a `hgabka/ai-bundle` adja). A kép kicsinyítve megy ki (hosszabb oldala legfeljebb 1024 px), a védett média soha. A javaslat a mezőbe kerül, menteni a szerkesztőnek kell.
