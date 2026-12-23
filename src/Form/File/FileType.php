@@ -2,10 +2,13 @@
 
 namespace Hgabka\MediaBundle\Form\File;
 
+use A2lix\TranslationFormBundle\Form\Type\TranslationsType;
 use Hgabka\MediaBundle\Entity\Folder;
+use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHelper;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Hgabka\MediaBundle\Validator\Constraints\HasGuessableExtension;
+use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
@@ -19,6 +22,7 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
@@ -26,7 +30,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 class FileType extends AbstractType
 {
-    public function __construct(protected Security $security)
+    public function __construct(protected Security $security, private readonly HgabkaUtils $utils)
     {
     }
 
@@ -42,6 +46,7 @@ class FileType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $locales = $this->utils->getAvailableLocales();
         $builder->add(
             'name',
             TextType::class,
@@ -89,7 +94,7 @@ class FileType extends AbstractType
 
         $builder->addEventListener(
             FormEvents::PRE_SET_DATA,
-            static function (FormEvent $event) {
+            static function (FormEvent $event) use ($locales) {
                 $helper = $event->getData();
                 $form = $event->getForm();
 
@@ -132,6 +137,30 @@ class FileType extends AbstractType
                             'required' => true,
                         ]
                     );
+                }
+
+                // The last field. Only the images of an image folder have an alternative text; the type of a new file is
+                // not known yet.
+                $media = $helper?->getMedia();
+                $isImage = null === $media?->getId() || str_starts_with((string) $media->getContentType(), 'image/');
+                if ($isImage && true === $media?->getFolder()?->isImageFolder()) {
+                    $form->add('alts', TranslationsType::class, [
+                        // one label above the language tabs, none inside them
+                        'label' => 'hg_media.form.file.alt.label',
+                        'required' => false,
+                        'translatable_class' => Media::class,
+                        'enabled_locales' => $locales,
+                        'required_locales' => [],
+                        'children_excluded' => '*',
+                        'children' => [
+                            'alt' => [
+                                'label' => false,
+                                'required' => false,
+                                'child_type' => TextType::class,
+                                'constraints' => [new Length(max: 255)],
+                            ],
+                        ],
+                    ]);
                 }
             }
         );

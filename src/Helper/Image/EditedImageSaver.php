@@ -65,7 +65,8 @@ readonly class EditedImageSaver
             $media->translate($translation->getLocale())
                 ->setName($translation->getName())
                 ->setDescription($translation->getDescription())
-                ->setCopyright($translation->getCopyright());
+                ->setCopyright($translation->getCopyright())
+                ->setAlt($translation->getAlt());
         }
 
         $this->doctrine->getRepository(Media::class)->save($media);

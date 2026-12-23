@@ -395,6 +395,31 @@ class Media implements TranslatableInterface
     }
 
     /**
+     * The alternative text in the language; nothing is taken from another one.
+     */
+    public function getAlt(?string $locale = null): ?string
+    {
+        $locale ??= $this->currentLocale;
+
+        // read without translate(), which would add an empty translation
+        return null === $locale ? null : $this->getTranslations()->get($locale)?->getAlt();
+    }
+
+    public function setAlt(?string $alt, ?string $locale = null): self
+    {
+        $alt = null === $alt ? null : trim($alt);
+        $locale ??= $this->currentLocale;
+        // no translation is made only to hold nothing
+        if ('' === (string) $alt && (null === $locale || !$this->getTranslations()->containsKey($locale))) {
+            return $this;
+        }
+
+        $this->translate($locale)->setAlt('' === $alt ? null : $alt);
+
+        return $this;
+    }
+
+    /**
      * @throws RuntimeException
      */
     public function getName(?string $locale = null): ?string

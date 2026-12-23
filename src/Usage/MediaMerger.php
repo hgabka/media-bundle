@@ -59,12 +59,27 @@ readonly class MediaMerger
         }
 
         foreach (array_diff_key($byId, $left) as $media) {
+            $this->takeOverAlts($keep, $media);
             $media->setDeleted(true);
             $this->em->persist($media);
         }
         $this->em->flush();
 
         return ['merged' => count($byId) - count($left), 'changed' => $changed, 'left' => count($left)];
+    }
+
+    /**
+     * The alternative texts the kept one does not have are not lost with the copy.
+     */
+    private function takeOverAlts(Media $keep, Media $duplicate): void
+    {
+        foreach ($duplicate->getTranslations() as $translation) {
+            $locale = (string) $translation->getLocale();
+            if (null === $keep->getAlt($locale) && null !== $translation->getAlt()) {
+                $keep->setAlt($translation->getAlt(), $locale);
+                $this->em->persist($keep);
+            }
+        }
     }
 
     /**

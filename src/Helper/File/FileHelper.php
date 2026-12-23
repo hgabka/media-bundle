@@ -2,8 +2,11 @@
 
 namespace Hgabka\MediaBundle\Helper\File;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Entity\Media;
+use Hgabka\MediaBundle\Entity\MediaTranslation;
 use Hgabka\MediaBundle\Helper\Media\MediaHelperInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException;
@@ -94,6 +97,41 @@ class FileHelper implements MediaHelperInterface
     public function setDescription(?string $description): void
     {
         $this->media->setDescription($description);
+    }
+
+    /**
+     * The alternative texts for the language tabs of the form, as copies: the form cannot replace a translation which
+     * holds the name of the media too.
+     *
+     * @return Collection<string, MediaTranslation>
+     */
+    public function getAlts(): Collection
+    {
+        $alts = new ArrayCollection();
+        foreach ($this->media->getTranslations() as $translation) {
+            if (null !== $translation->getAlt()) {
+                $locale = (string) $translation->getLocale();
+                $alts->set($locale, new MediaTranslation()->setLocale($locale)->setAlt($translation->getAlt()));
+            }
+        }
+
+        return $alts;
+    }
+
+    /**
+     * @param Collection<string, MediaTranslation> $alts a language which is not in it has no alternative text
+     */
+    public function setAlts(Collection $alts): void
+    {
+        foreach ($this->media->getTranslations() as $translation) {
+            $locale = (string) $translation->getLocale();
+            if (!$alts->containsKey($locale)) {
+                $translation->setAlt(null);
+            }
+        }
+        foreach ($alts as $locale => $translation) {
+            $this->media->setAlt($translation->getAlt(), (string) $locale);
+        }
     }
 
     public function isProtected(): ?bool

@@ -32,6 +32,21 @@ class MediaMergerTest extends TestCase
         return new MediaMerger($em, new MediaReferenceFinder($em));
     }
 
+    public function testTheMissingAlternativeTextsAreTakenOver(): void
+    {
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('wrapInTransaction')->willReturnCallback(static fn (callable $work): mixed => $work());
+        $keep = $this->media(1)->setAlt('Kutya', 'hu');
+        $copy = $this->media(2)->setAlt('Eb', 'hu')->setAlt('Dog', 'en');
+
+        $result = new MediaMerger($em, new MediaReferenceFinder($em))->merge($keep, [$copy]);
+
+        $this->assertSame(1, $result['merged']);
+        $this->assertSame('Kutya', $keep->getAlt('hu'));
+        $this->assertSame('Dog', $keep->getAlt('en'));
+        $this->assertTrue($copy->isDeleted());
+    }
+
     public function testTheTokensAndThePathsOfTheDuplicatesAreReplaced(): void
     {
         $value = new ReflectionMethod(MediaMerger::class, 'replace')->invoke(
