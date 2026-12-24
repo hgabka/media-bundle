@@ -30,7 +30,7 @@
     {% for group in groups %}
         {% set canMerge = admin.hasAccess('delete') %}
         <form method="post" action="{{ path('HgabkaMediaBundle_media_duplicates_merge') }}" class="box box-default"
-              data-confirm="{{ 'hg_media.duplicates.confirm'|trans }}" onsubmit="return window.confirm(this.dataset.confirm);">
+              data-confirm="{{ 'hg_media.duplicates.confirm'|trans }}" onsubmit="if (window.myConfirm && document.getElementById('alertifyDialog')) { var form = this; window.myConfirm(form.dataset.confirm, function () { form.submit(); }); return false; } return window.confirm(this.dataset.confirm);">
             <input type="hidden" name="_token" value="{{ csrf_token('hg_media_merge') }}">
             <input type="hidden" name="folderId" value="{{ folder.id }}">
             <div class="box-body table-responsive">
