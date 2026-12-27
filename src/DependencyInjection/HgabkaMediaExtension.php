@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\DependencyInjection;
 
 use Exception;
+use Hgabka\MediaBundle\Api\MediaApiDescription;
 use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
 use Hgabka\MediaBundle\Usage\Resolver\NodePageResolver;
 use Hgabka\MediaBundle\Usage\Resolver\PagePartResolver;
@@ -55,8 +56,14 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $container->setParameter('hgabka_media.liip_imagine.cache_prefix', $config['liip_imagine_cache_prefix']);
         $container->setParameter('hgabka_media.liip_imagine.web_root_dir', $config['liip_imagine_web_root_dir']);
 
+        $container->setParameter('hgabka_media.api.folders', $config['api']['folders']);
         $loader->load('services.yaml');
         $loader->load('handlers.yaml');
+
+        // the endpoints in the OpenAPI description of the node bundle (8.23)
+        if (interface_exists('Hgabka\\NodeBundle\\Api\\OpenApi\\OpenApiProviderInterface')) {
+            $container->register(MediaApiDescription::class)->addTag('hgabka_node.openapi_provider');
+        }
 
         $container->setParameter('hgabka_media.usage_ignored_entities', $config['usage_ignored_entities']);
         $this->registerUsageResolvers($container);

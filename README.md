@@ -318,3 +318,28 @@ Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`
 - Új: a képeknek nyelvenként megadható alt szövege van (`MediaTranslation::alt`), a média űrlapján a Képek mappa (`internalName = imageroot`) és almappái képeinél, utolsó mezőként, nyelvi füleken. A duplikátumok összevonásakor a megtartott kép átveszi a törölt példányoktól azokat a nyelveket, amelyeken neki nincs alt szövege. Twigben `media.alt` az aktuális nyelv értéke; más nyelvből nem vesz át. A `hgabka/pagepart-bundle` kép pagepartja ezt használja, ha a saját alt mezője üres.
 - **Migráció kell** (`hg_media_media_translation.alt`).
 - Új: „Javaslat” gomb az alt szöveg mellett, ha van `AltTextGeneratorInterface` megvalósítás (a `hgabka/ai-bundle` adja). A kép kicsinyítve megy ki (hosszabb oldala legfeljebb 1024 px), a védett média soha. A javaslat a mezőbe kerül, menteni a szerkesztőnek kell.
+
+## Headless JSON API
+
+Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
+
+```yaml
+hgabka_media_api:
+    resource: '@HgabkaMediaBundle/Resources/config/routing_api.yaml'
+    prefix: /api/v1
+```
+
+| Végpont | Válasz |
+| --- | --- |
+| `GET /media/folders/{name}/{locale}?limit=&offset=` | `{folder, locale, total, limit, offset, items}`; `limit` 1–200 |
+| `GET /media/{id}/{locale}` | egy média: `{id, name, alt, description, copyright, url, contentType, width, height, focusPoint}` |
+
+```yaml
+hgabka_media:
+    api:
+        folders: ['gallery']   # a mappák belső nevei; alapból üres, az almappák sem publikusak maguktól
+```
+
+Védett és törölt média soha nem jön vissza.
+
+Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.

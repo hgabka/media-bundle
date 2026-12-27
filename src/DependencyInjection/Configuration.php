@@ -22,6 +22,17 @@ readonly class Configuration implements ConfigurationInterface
 
         $rootNode
             ->children()
+                ->arrayNode('api')
+                    ->info('The headless JSON API (the routes are opt-in: Resources/config/routing_api.yaml)')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('folders')
+                            ->info('Internal names of the folders anybody may read')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
+                    ->end()
+                ->end()
                 ->scalarNode('liip_imagine_cache_prefix')->defaultValue('uploads/cache')->end()
                 ->scalarNode('liip_imagine_web_root_dir')->defaultValue('%kernel.project_dir%/public')->end()
                 ->scalarNode('soundcloud_api_key')->defaultValue('YOUR_CLIENT_ID')->end()

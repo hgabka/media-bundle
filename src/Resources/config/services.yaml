@@ -55,6 +55,10 @@ services:
         tags:
             - { name: 'hgabka_media.icon_font.loader' }
 
+    Hgabka\MediaBundle\Controller\MediaApiController:
+        arguments: ['@doctrine.orm.entity_manager', '@hgabka_utils.hgabka_utils', '%hgabka_media.api.folders%']
+        tags: ['controller.service_arguments']
+
     Hgabka\MediaBundle\Controller\IconFontController:
         autoconfigure: true
         autowire: true

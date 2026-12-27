@@ -1,0 +1,8 @@
+# Opt-in headless JSON API of the media of the public folders:
+#
+# hgabka_media_api:
+#     resource: '@HgabkaMediaBundle/Resources/config/routing_api.yaml'
+#     prefix: /api/v1
+hgabka_media_api:
+    resource: '@HgabkaMediaBundle/Controller/MediaApiController.php'
+    type: attribute
