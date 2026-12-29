@@ -199,6 +199,10 @@ services:
         arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager', '@hgabka_media.storage']
         autoconfigure: true
 
+    Hgabka\MediaBundle\Command\StripMetadataCommand:
+        arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager']
+        autoconfigure: true
+
     Hgabka\MediaBundle\Command\PublishBuildCommand:
         arguments: ['@hgabka_media.storage', '%kernel.project_dir%/public']
         autoconfigure: true

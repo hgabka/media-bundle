@@ -60,6 +60,7 @@ hgabka_media:
     blacklisted_extensions: [php, htaccess]
     folder_depth: 4                    # a feltöltött fájlok almappa-mélysége a fájlrendszerben
     protected_media_download_role: ROLE_MEDIA_ADMIN
+    strip_metadata: false              # a feltöltött képek metaadatának törlése (lásd 8.20.0)
     default_ckeditor_folders:
         images: imageroot              # mappa `internal_name`-je
         files: fileroot
@@ -507,6 +508,11 @@ Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`
 - Új: **Google Cloud Storage**: a média, a Liip bélyegképek és a `public/build` GCS-ben is tárolhatók, környezetenként kapcsolhatóan (lásd [Google Cloud Storage](#google-cloud-storage)). Beállítás nélkül minden marad a régiben, migráció nem kell.
 - Új parancsok: `hgabka:media:migrate-storage`, `hgabka:media:publish-build`.
 - Új: `Media::getPath()` (a tárolt útvonal) és `Media::isStoredFile()`; a `getUrl()` bucketes publikus fájlnál teljes URL-t ad. A `Media::getLocation()` értéke `gcs` is lehet: a saját kódban a `'local' === getLocation()` ellenőrzés helyett `isStoredFile()` való.
+
+## 8.20.0
+
+- Új, alapból kikapcsolt beállítás: `hgabka_media.strip_metadata`. Bekapcsolva a feltöltött JPEG és PNG fájlok metaadata (XMP, Photoshop, EXIF, megjegyzés) tárolás előtt törlődik, **újratömörítés nélkül**: a képpontok nem változnak, a színprofil és a tájolás megmarad. A forrásfájl nem módosul, a `filesize` és a tartalom-hash a tárolt tartalomból készül. Helyi és GCS tárolásnál is működik.
+- Új parancs a meglévő képekre: `hgabka:media:strip-metadata` (alapból csak számol; a `--force` mellé kötelező a `--backup-dir`, ahová az eredetik kerülnek).
 
 ## Headless JSON API
 

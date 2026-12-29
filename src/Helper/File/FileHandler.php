@@ -7,6 +7,7 @@ use Gaufrette\File as GaufretteFile;
 use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\File\FileType;
+use Hgabka\MediaBundle\Helper\Image\ImageMetadataStripper;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
 use Hgabka\MediaBundle\Storage\MediaStorage;
 use InvalidArgumentException;
@@ -55,6 +56,8 @@ class FileHandler extends AbstractMediaHandler
 
     protected ?int $folderDepth = null;
 
+    protected bool $stripMetadata = false;
+
     /**
      * Constructor.
      *
@@ -75,6 +78,14 @@ class FileHandler extends AbstractMediaHandler
         $this->urlGenerator = $urlGenerator;
 
         return $this;
+    }
+
+    /**
+     * Whether the metadata of the images is removed before they are stored.
+     */
+    public function setStripMetadata(bool $stripMetadata): void
+    {
+        $this->stripMetadata = $stripMetadata;
     }
 
     /**
@@ -215,10 +226,18 @@ class FileHandler extends AbstractMediaHandler
         }
 
         $media->setContentType($contentType);
-        $size = filesize($media->getContent());
-        $media->setFileSize(false === $size ? null : $size);
-        $hash = hash_file('sha256', $media->getContent()->getPathname());
-        $media->setContentHash(false === $hash ? null : $hash);
+        // the size and the hash of what will be stored
+        // only the images are read into the memory, a video can be large
+        if ($this->stripMetadata && in_array($contentType, ['image/jpeg', 'image/pjpeg', 'image/png'], true)) {
+            $stored = $this->readContent($media);
+            $media->setFileSize(strlen($stored));
+            $media->setContentHash(hash('sha256', $stored));
+        } else {
+            $size = filesize($media->getContent());
+            $media->setFileSize(false === $size ? null : $size);
+            $hash = hash_file('sha256', $media->getContent()->getPathname());
+            $media->setContentHash(false === $hash ? null : $hash);
+        }
 
         $media->setUrl(($media->isProtected() ? $this->protectedMediaPath : $this->mediaPath) . $this->getFilePath($media));
         $media->setLocation($this->storage?->getDefaultLocation() ?? Media::LOCATION_LOCAL);
@@ -269,11 +288,7 @@ class FileHandler extends AbstractMediaHandler
         }
 
         $originalFile = $this->getOriginalFile($media);
-        $content = file_get_contents((string) $media->getContent()->getRealPath());
-        if (false === $content) {
-            throw new RuntimeException(sprintf('The content of the media "%s" cannot be read.', $media->getOriginalFilename()));
-        }
-        $originalFile->setContent($content);
+        $originalFile->setContent($this->readContent($media));
     }
 
     /**
@@ -440,5 +455,21 @@ class FileHandler extends AbstractMediaHandler
         $position = strrpos($path, (string) $media->getOriginalFilename());
 
         return false === $position ? '' : substr($path, 0, $position);
+    }
+
+    /**
+     * The content to store: the uploaded file, without its metadata if the stripping is on.
+     * The source file is not modified.
+     *
+     * @throws RuntimeException when the uploaded file cannot be read
+     */
+    private function readContent(Media $media): string
+    {
+        $content = @file_get_contents((string) $media->getContent()->getRealPath());
+        if (false === $content) {
+            throw new RuntimeException(sprintf('The content of the media "%s" cannot be read.', $media->getOriginalFilename()));
+        }
+
+        return $this->stripMetadata ? new ImageMetadataStripper()->strip($content) : $content;
     }
 }

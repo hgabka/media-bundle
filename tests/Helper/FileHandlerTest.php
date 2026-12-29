@@ -3,6 +3,10 @@
 namespace Hgabka\MediaBundle\Tests\Helper;
 
 use FilesystemIterator;
+use ReflectionMethod;
+use Hgabka\MediaBundle\Helper\MediaManager;
+use Hgabka\MediaBundle\Command\StripMetadataCommand;
+use Doctrine\ORM\EntityManagerInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionProperty;
@@ -83,6 +87,68 @@ class FileHandlerTest extends TestCase
         file_put_contents($path, $content);
 
         return new UploadedFile($path, $name, null, null, true);
+    }
+
+    public function testTheStoredFileHasNoMetadataWhenTheStrippingIsOn(): void
+    {
+        $png = base64_decode(self::PNG);
+        $data = 'Comment' . "\0" . str_repeat('x', 2000);
+        $heavy = substr($png, 0, 33) . pack('N', strlen($data)) . 'tEXt' . $data . pack('N', crc32('tEXt' . $data)) . substr($png, 33);
+        $handler = $this->handler();
+        $handler->setStripMetadata(true);
+        $upload = $this->upload('x.png', $heavy);
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($upload);
+
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+
+        $this->assertSame($png, $handler->getOriginalFile($media)->getContent());
+        $this->assertSame(strlen($png) . ' B', $media->getFileSize());
+        $this->assertSame(hash('sha256', $png), $media->getContentHash());
+        $this->assertSame($heavy, file_get_contents($upload->getPathname()), 'the source is not modified');
+    }
+
+    public function testTheFileIsStoredAsItIsByDefault(): void
+    {
+        $heavy = "\xFF\xD8\xFF\xFE" . pack('n', 102) . str_repeat('x', 100) . "\xFF\xDA\x00\x02";
+        $handler = $this->handler();
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($this->upload('x.jpg', $heavy));
+
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+
+        $this->assertSame($heavy, $handler->getOriginalFile($media)->getContent());
+        $this->assertSame(strlen($heavy) . ' B', $media->getFileSize());
+    }
+
+    public function testTheStripCommandRewritesTheStoredFileAndKeepsTheOriginal(): void
+    {
+        $png = base64_decode(self::PNG);
+        $data = 'Comment' . "\0" . str_repeat('x', 2000);
+        $heavy = substr($png, 0, 33) . pack('N', strlen($data)) . 'tEXt' . $data . pack('N', crc32('tEXt' . $data)) . substr($png, 33);
+        $handler = $this->handler();
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($this->upload('x.png', $heavy));
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+
+        $command = new StripMetadataCommand($this->createStub(EntityManagerInterface::class), $this->createStub(MediaManager::class));
+        $strip = new ReflectionMethod($command, 'stripMedia');
+        $gain = strlen($heavy) - strlen($png);
+        $stored = substr($media->getPath(), strlen('/uploads/media'));
+
+        $this->assertSame($gain, $strip->invoke($command, $handler, $media, null, 1024));
+        $this->assertSame($heavy, $handler->getOriginalFile($media)->getContent(), 'a dry run writes nothing');
+
+        $this->assertSame($gain, $strip->invoke($command, $handler, $media, $this->dir . '/backup', 1024));
+        $this->assertSame($png, file_get_contents($this->dir . '/public' . $stored));
+        $this->assertSame($heavy, file_get_contents($this->dir . '/backup/local/public' . $stored));
+        $this->assertSame(strlen($png) . ' B', $media->getFileSize());
+        $this->assertSame(hash('sha256', $png), $media->getContentHash());
+
+        $this->assertSame(0, $strip->invoke($command, $handler, $media, $this->dir . '/backup', 1024));
     }
 
     public function testFileHelperKeepsTheMediaPath(): void
