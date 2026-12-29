@@ -12,26 +12,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+/**
+ * @coversNothing
+ */
 class MediaMergerTest extends TestCase
 {
-    private function media(int $id, string $hash = 'abc', bool $protected = false): Media
-    {
-        return new Media()
-            ->setId($id)
-            ->setContentHash($hash)
-            ->setProtected($protected)
-            ->setDeleted(false)
-            ->setUrl("/uploads/media/$id/file.jpg");
-    }
-
-    private function merger(): MediaMerger
-    {
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getClassMetadata')->willReturn($this->createStub(ClassMetadata::class));
-
-        return new MediaMerger($em, new MediaReferenceFinder($em));
-    }
-
     public function testTheMissingAlternativeTextsAreTakenOver(): void
     {
         $em = $this->createStub(EntityManagerInterface::class);
@@ -85,5 +70,23 @@ class MediaMergerTest extends TestCase
 
         $keep = $this->media(1);
         $this->merger()->merge($keep, [$keep]);
+    }
+
+    private function media(int $id, string $hash = 'abc', bool $protected = false): Media
+    {
+        return new Media()
+            ->setId($id)
+            ->setContentHash($hash)
+            ->setProtected($protected)
+            ->setDeleted(false)
+            ->setUrl("/uploads/media/$id/file.jpg");
+    }
+
+    private function merger(): MediaMerger
+    {
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getClassMetadata')->willReturn($this->createStub(ClassMetadata::class));
+
+        return new MediaMerger($em, new MediaReferenceFinder($em));
     }
 }

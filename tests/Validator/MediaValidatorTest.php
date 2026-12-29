@@ -11,19 +11,11 @@ use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 /**
  * The validator once imported the Media entity under the name of its own constraint: every validation threw an
  * UnexpectedTypeException.
+ *
+ * @coversNothing
  */
 class MediaValidatorTest extends ConstraintValidatorTestCase
 {
-    protected function createValidator(): ConstraintValidatorInterface
-    {
-        return new MediaValidator();
-    }
-
-    private function media(string $contentType, int $size = 100): MediaEntity
-    {
-        return new MediaEntity()->setContentType($contentType)->setFileSize($size);
-    }
-
     public function testAMediaOfAnAllowedTypeIsValid(): void
     {
         $this->validator->validate($this->media('application/pdf'), new Media(mimeTypes: ['application/pdf']));
@@ -66,5 +58,15 @@ class MediaValidatorTest extends ConstraintValidatorTestCase
         $this->validator->validate('not a media', new Media(mimeTypes: ['application/pdf']));
 
         $this->assertNoViolation();
+    }
+
+    protected function createValidator(): ConstraintValidatorInterface
+    {
+        return new MediaValidator();
+    }
+
+    private function media(string $contentType, int $size = 100): MediaEntity
+    {
+        return new MediaEntity()->setContentType($contentType)->setFileSize($size);
     }
 }

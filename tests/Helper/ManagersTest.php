@@ -14,16 +14,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Mime\MimeTypes;
 
+/**
+ * @coversNothing
+ */
 class ManagersTest extends TestCase
 {
-    private function mediaManager(): MediaManager
-    {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturn('hu');
-
-        return new MediaManager($utils, '/project', '/uploads/media/', 'data/media/');
-    }
-
     public function testHandlerSelectionPrefersTheMatchingHandlerWithTheHighestPriority(): void
     {
         $file = new FileHandler(0, new MimeTypes());
@@ -124,5 +119,13 @@ class ManagersTest extends TestCase
         $this->assertFalse(new FolderManager($repository, $admin)->isFolderTraversable($rootLevel));
         $this->assertTrue(new FolderManager($repository, $user)->isFolderTraversable('n'));
         $this->assertFalse(new FolderManager($repository, $user)->isFolderTraversable('missing'));
+    }
+
+    private function mediaManager(): MediaManager
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturn('hu');
+
+        return new MediaManager($utils, '/project', '/uploads/media/', 'data/media/');
     }
 }

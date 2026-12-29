@@ -6,6 +6,9 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHelper;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class FileHelperAltTest extends TestCase
 {
     public function testTheTabsAreWrittenBackWithoutTouchingTheOtherTexts(): void

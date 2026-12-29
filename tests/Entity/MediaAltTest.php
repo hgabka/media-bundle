@@ -5,6 +5,9 @@ namespace Hgabka\MediaBundle\Tests\Entity;
 use Hgabka\MediaBundle\Entity\Media;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class MediaAltTest extends TestCase
 {
     public function testEveryLanguageHasItsOwnText(): void

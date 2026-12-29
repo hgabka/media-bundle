@@ -3,20 +3,23 @@
 namespace Hgabka\MediaBundle\Tests\Usage;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Usage\MediaReferenceFinder;
 use Hgabka\MediaBundle\Usage\MediaUsage;
 use Hgabka\MediaBundle\Usage\MediaUsageFinder;
 use Hgabka\MediaBundle\Usage\MediaUsageResolverInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
+use PHPUnit\Framework\TestCase;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Admin\Pool;
+use stdClass;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use PHPUnit\Framework\TestCase;
-use stdClass;
 
+/**
+ * @coversNothing
+ */
 class MediaUsageFinderTest extends TestCase
 {
     public function testAPageFoundMoreThanOnceIsListedOnceWithItsStrongestStatus(): void
@@ -41,7 +44,7 @@ class MediaUsageFinderTest extends TestCase
         $usages = new MediaUsageFinder($this->createStub(EntityManagerInterface::class), $references, [$resolver])
             ->find(new Media());
 
-        $this->assertEquals([new MediaUsage('Page', 'About', '/edit/1', MediaUsage::LIVE)], $usages);
+        $this->assertThat($usages, $this->equalTo([new MediaUsage('Page', 'About', '/edit/1', MediaUsage::LIVE)]));
     }
 
     public function testAnItemWithoutAdminIsListedAsItsOnlySetParentWithTheAdminLabel(): void
@@ -83,7 +86,7 @@ class MediaUsageFinderTest extends TestCase
 
         $usages = new MediaUsageFinder($em, $references, [], $pool, $translator)->find(new Media());
 
-        $this->assertEquals([new MediaUsage('Email templates', 'Welcome')], $usages);
+        $this->assertThat($usages, $this->equalTo([new MediaUsage('Email templates', 'Welcome')]));
     }
 
     public function testHowManyOfTheMediaAreUsedAndWhere(): void
@@ -109,6 +112,6 @@ class MediaUsageFinderTest extends TestCase
             ->findMany([new Media(), new Media(), new Media()]);
 
         $this->assertSame(2, $result['used']);
-        $this->assertEquals([new MediaUsage('Page', 'About')], $result['usages']);
+        $this->assertThat($result['usages'], $this->equalTo([new MediaUsage('Page', 'About')]));
     }
 }

@@ -11,21 +11,11 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
+/**
+ * @coversNothing
+ */
 class MediaExtensionTest extends TestCase
 {
-    private function process(array $config = []): array
-    {
-        return new Processor()->processConfiguration(new Configuration(), [$config]);
-    }
-
-    private function container(): ContainerBuilder
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('twig.form.resources', []);
-
-        return $container;
-    }
-
     public function testDefaults(): void
     {
         $config = $this->process();
@@ -87,7 +77,7 @@ class MediaExtensionTest extends TestCase
         new MediaHandlerCompilerPass()->process($container);
 
         $calls = $container->getDefinition('hgabka_media.media_manager')->getMethodCalls();
-        $this->assertEquals([['addHandler', [new Reference('handler.a')]], ['addHandler', [new Reference('handler.b')]]], $calls);
+        $this->assertThat($calls, $this->equalTo([['addHandler', [new Reference('handler.a')]], ['addHandler', [new Reference('handler.b')]]]));
     }
 
     public function testCompilerPassIsHarmlessWithoutManagers(): void
@@ -97,5 +87,18 @@ class MediaExtensionTest extends TestCase
         new MediaHandlerCompilerPass()->process($container);
 
         $this->assertCount(1, $container->getDefinitions()); // only the synthetic service_container
+    }
+
+    private function process(array $config = []): array
+    {
+        return new Processor()->processConfiguration(new Configuration(), [$config]);
+    }
+
+    private function container(): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('twig.form.resources', []);
+
+        return $container;
     }
 }

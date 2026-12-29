@@ -2,7 +2,6 @@
 
 namespace Hgabka\MediaBundle\Tests\Storage;
 
-use Gaufrette\Adapter\InMemory;
 use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Storage\BucketCacheResolver;
 use Hgabka\MediaBundle\Storage\BucketDataLoader;
@@ -19,6 +18,8 @@ use Symfony\Component\Mime\MimeTypes;
 /**
  * Against fake-gcs-server, with the buckets "t-media" and "t-protected":
  * HG_GCS_EMULATOR=http://127.0.0.1:4443 vendor/bin/phpunit
+ *
+ * @coversNothing
  */
 class GcsEmulatorTest extends TestCase
 {

@@ -2,23 +2,30 @@
 
 namespace Hgabka\MediaBundle\Tests\Helper;
 
+use Doctrine\ORM\EntityManagerInterface;
 use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use ReflectionProperty;
-use RuntimeException;
 use Gaufrette\Adapter\Local;
 use Gaufrette\Filesystem;
+use Hgabka\MediaBundle\Command\StripMetadataCommand;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\Image\ImageHandler;
+use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionMethod;
+use ReflectionProperty;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @coversNothing
+ */
 class FileHandlerTest extends TestCase
 {
     private const string PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEElEQVR4nGNgYGD4z4AGAAARAgEAf2cmSgAAAABJRU5ErkJggg==';
@@ -29,7 +36,7 @@ class FileHandlerTest extends TestCase
     {
         $this->dir = sys_get_temp_dir() . '/hg_media_' . bin2hex(random_bytes(4));
         foreach (['public', 'private', 'tmp'] as $sub) {
-            mkdir($this->dir . '/' . $sub, 0777, true);
+            mkdir($this->dir . '/' . $sub, 0o777, true);
         }
     }
 
@@ -41,48 +48,66 @@ class FileHandlerTest extends TestCase
         rmdir($this->dir);
     }
 
-    private function utils(): HgabkaUtils
+    public function testTheStoredFileHasNoMetadataWhenTheStrippingIsOn(): void
     {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturn('hu');
-        $utils->method('slugify')->willReturnCallback(static fn (string $text): string => trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($text)), '-'));
+        $png = base64_decode(self::PNG, true);
+        $data = 'Comment' . "\0" . str_repeat('x', 2000);
+        $heavy = substr($png, 0, 33) . pack('N', strlen($data)) . 'tEXt' . $data . pack('N', crc32('tEXt' . $data)) . substr($png, 33);
+        $handler = $this->handler();
+        $handler->setStripMetadata(true);
+        $upload = $this->upload('x.png', $heavy);
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($upload);
 
-        return $utils;
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+
+        $this->assertSame($png, $handler->getOriginalFile($media)->getContent());
+        $this->assertSame(strlen($png) . ' B', $media->getFileSize());
+        $this->assertSame(hash('sha256', $png), $media->getContentHash());
+        $this->assertSame($heavy, file_get_contents($upload->getPathname()), 'the source is not modified');
     }
 
-    private function configure(FileHandler $handler): FileHandler
+    public function testTheFileIsStoredAsItIsByDefault(): void
     {
-        $handler->setHgabkaUtils($this->utils());
-        $handler->setFileSystem(new Filesystem(new Local($this->dir . '/public', true)));
-        $handler->setProtectedFileSystem(new Filesystem(new Local($this->dir . '/private', true)));
-        $handler->setMediaPath('/uploads/media/');
-        $handler->setProtectedMediaPath('data/media/');
-        $handler->setBlacklistedExtensions(['php', 'htaccess']);
-        $handler->setFolderDepth(2);
+        $heavy = "\xFF\xD8\xFF\xFE" . pack('n', 102) . str_repeat('x', 100) . "\xFF\xDA\x00\x02";
+        $handler = $this->handler();
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($this->upload('x.jpg', $heavy));
 
-        return $handler;
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+
+        $this->assertSame($heavy, $handler->getOriginalFile($media)->getContent());
+        $this->assertSame(strlen($heavy) . ' B', $media->getFileSize());
     }
 
-    private function handler(): FileHandler
+    public function testTheStripCommandRewritesTheStoredFileAndKeepsTheOriginal(): void
     {
-        return $this->configure(new FileHandler(0, new MimeTypes()));
-    }
+        $png = base64_decode(self::PNG, true);
+        $data = 'Comment' . "\0" . str_repeat('x', 2000);
+        $heavy = substr($png, 0, 33) . pack('N', strlen($data)) . 'tEXt' . $data . pack('N', crc32('tEXt' . $data)) . substr($png, 33);
+        $handler = $this->handler();
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($this->upload('x.png', $heavy));
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
 
-    private function imageHandler(): ImageHandler
-    {
-        $handler = new ImageHandler(1, new MimeTypes());
-        $this->configure($handler);
-        $handler->setUrlGenerator($this->createStub(UrlGeneratorInterface::class));
+        $command = new StripMetadataCommand($this->createStub(EntityManagerInterface::class), $this->createStub(MediaManager::class));
+        $strip = new ReflectionMethod($command, 'stripMedia');
+        $gain = strlen($heavy) - strlen($png);
+        $stored = substr($media->getPath(), strlen('/uploads/media'));
 
-        return $handler;
-    }
+        $this->assertSame($gain, $strip->invoke($command, $handler, $media, null, 1024));
+        $this->assertSame($heavy, $handler->getOriginalFile($media)->getContent(), 'a dry run writes nothing');
 
-    private function upload(string $name, string $content): UploadedFile
-    {
-        $path = $this->dir . '/tmp/' . uniqid() . '.bin';
-        file_put_contents($path, $content);
+        $this->assertSame($gain, $strip->invoke($command, $handler, $media, $this->dir . '/backup', 1024));
+        $this->assertSame($png, file_get_contents($this->dir . '/public' . $stored));
+        $this->assertSame($heavy, file_get_contents($this->dir . '/backup/local/public' . $stored));
+        $this->assertSame(strlen($png) . ' B', $media->getFileSize());
+        $this->assertSame(hash('sha256', $png), $media->getContentHash());
 
-        return new UploadedFile($path, $name, null, null, true);
+        $this->assertSame(0, $strip->invoke($command, $handler, $media, $this->dir . '/backup', 1024));
     }
 
     public function testFileHelperKeepsTheMediaPath(): void
@@ -166,7 +191,7 @@ class FileHandlerTest extends TestCase
     public function testAnUploadWithoutAnExtensionGetsOneFromItsContent(): void
     {
         $handler = $this->handler();
-        $media = $handler->createNew($this->upload('logo', base64_decode(self::PNG)));
+        $media = $handler->createNew($this->upload('logo', base64_decode(self::PNG, true)));
 
         $handler->prepareMedia($media);
 
@@ -289,7 +314,7 @@ class FileHandlerTest extends TestCase
     {
         $handler = $this->imageHandler();
         $png = $this->dir . '/tmp/a.png';
-        file_put_contents($png, base64_decode(self::PNG));
+        file_put_contents($png, base64_decode(self::PNG, true));
 
         $this->assertSame('image', $handler->getType());
         $this->assertTrue($handler->canHandle(new File($png)));
@@ -300,7 +325,7 @@ class FileHandlerTest extends TestCase
     public function testImageHandlerRecordsTheOriginalDimensions(): void
     {
         $handler = $this->imageHandler();
-        $media = $handler->createNew($this->upload('pixel.png', base64_decode(self::PNG)));
+        $media = $handler->createNew($this->upload('pixel.png', base64_decode(self::PNG, true)));
 
         $handler->prepareMedia($media);
 
@@ -325,5 +350,49 @@ class FileHandlerTest extends TestCase
         $handler->setUrlGenerator($urls);
 
         $this->assertSame('/download/7', $handler->getImageUrl(new Media()->setId(7)->setProtected(true), ''));
+    }
+
+    private function utils(): HgabkaUtils
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturn('hu');
+        $utils->method('slugify')->willReturnCallback(static fn (string $text): string => trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($text)), '-'));
+
+        return $utils;
+    }
+
+    private function configure(FileHandler $handler): FileHandler
+    {
+        $handler->setHgabkaUtils($this->utils());
+        $handler->setFileSystem(new Filesystem(new Local($this->dir . '/public', true)));
+        $handler->setProtectedFileSystem(new Filesystem(new Local($this->dir . '/private', true)));
+        $handler->setMediaPath('/uploads/media/');
+        $handler->setProtectedMediaPath('data/media/');
+        $handler->setBlacklistedExtensions(['php', 'htaccess']);
+        $handler->setFolderDepth(2);
+
+        return $handler;
+    }
+
+    private function handler(): FileHandler
+    {
+        return $this->configure(new FileHandler(0, new MimeTypes()));
+    }
+
+    private function imageHandler(): ImageHandler
+    {
+        $handler = new ImageHandler(1, new MimeTypes());
+        $this->configure($handler);
+        $handler->setUrlGenerator($this->createStub(UrlGeneratorInterface::class));
+
+        return $handler;
+    }
+
+    private function upload(string $name, string $content): UploadedFile
+    {
+        $path = $this->dir . '/tmp/' . uniqid() . '.bin';
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, $name, null, null, true);
     }
 }

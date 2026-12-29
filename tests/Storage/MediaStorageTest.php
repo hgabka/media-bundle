@@ -8,16 +8,14 @@ use Hgabka\MediaBundle\Usage\MediaTextRewriter;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class MediaStorageTest extends TestCase
 {
     protected function tearDown(): void
     {
         Media::setUrlResolver(null);
-    }
-
-    private function storage(?string $default = 'gcs', ?string $protected = 'secret', ?string $publicUrl = null): MediaStorage
-    {
-        return new MediaStorage($default, 'local', 'open', $protected, null, $publicUrl, null);
     }
 
     public function testOnlyAPublicFileOfABucketGetsAFullAddress(): void
@@ -69,5 +67,10 @@ class MediaStorageTest extends TestCase
         $this->assertSame('<img src="' . $remote . '"> <img src="/uploads/cache/big/uploads/media/a/x.png"> <a href="https://example.com/uploads/media/a/x.png">', $moved);
         $this->assertSame($moved, MediaTextRewriter::replaceAddress($moved, $path, $path, $remote, $path), 'running it again changes nothing');
         $this->assertSame($text, MediaTextRewriter::replaceAddress($moved, $remote, $path, $path, $path));
+    }
+
+    private function storage(?string $default = 'gcs', ?string $protected = 'secret', ?string $publicUrl = null): MediaStorage
+    {
+        return new MediaStorage($default, 'local', 'open', $protected, null, $publicUrl, null);
     }
 }

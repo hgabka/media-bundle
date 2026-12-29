@@ -9,6 +9,9 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class AltTextSuggesterTest extends TestCase
 {
     public function testOnlyUnprotectedPicturesOfTheImageFolder(): void

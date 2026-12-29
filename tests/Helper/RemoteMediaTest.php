@@ -2,7 +2,6 @@
 
 namespace Hgabka\MediaBundle\Tests\Helper;
 
-use stdClass;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\RemoteVideo\RemoteVideoType;
 use Hgabka\MediaBundle\Helper\RemoteAudio\RemoteAudioHandler;
@@ -14,19 +13,13 @@ use Hgabka\MediaBundle\Helper\RemoteVideo\RemoteVideoHelper;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
+/**
+ * @coversNothing
+ */
 class RemoteMediaTest extends TestCase
 {
-    private function videoHandler(array $configuration = ['youtube' => true]): RemoteVideoHandler
-    {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturn('hu');
-        $handler = new RemoteVideoHandler(1, $configuration);
-        $handler->setHgabkaUtils($utils);
-
-        return $handler;
-    }
-
     public static function videoUrls(): array
     {
         return [
@@ -152,5 +145,15 @@ class RemoteMediaTest extends TestCase
 
         $this->assertNotEmpty($uuid);
         $this->assertSame($uuid, $media->getUuid());
+    }
+
+    private function videoHandler(array $configuration = ['youtube' => true]): RemoteVideoHandler
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturn('hu');
+        $handler = new RemoteVideoHandler(1, $configuration);
+        $handler->setHgabkaUtils($utils);
+
+        return $handler;
     }
 }

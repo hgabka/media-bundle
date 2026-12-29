@@ -50,6 +50,7 @@ services:
             - [ setBlacklistedExtensions, [ '%hgabka_media.blacklisted_extensions%' ] ]
             - [ setHgabkaUtils, ['@hgabka_utils.hgabka_utils']]
             - [ setFolderDepth, ['%hgabka_media.folder_depth%']]
+            - [ setStripMetadata, ['%hgabka_media.strip_metadata%']]
         tags:
             -  { name: 'hgabka_media.media_handler' }
 
@@ -68,5 +69,6 @@ services:
             - [ setBlacklistedExtensions, [ '%hgabka_media.blacklisted_extensions%' ] ]
             - [ setHgabkaUtils, ['@hgabka_utils.hgabka_utils']]
             - [ setFolderDepth, ['%hgabka_media.folder_depth%']]
+            - [ setStripMetadata, ['%hgabka_media.strip_metadata%']]
         tags:
             -  { name: 'hgabka_media.media_handler' }
