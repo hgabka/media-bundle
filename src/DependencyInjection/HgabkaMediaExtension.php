@@ -56,6 +56,12 @@ class HgabkaMediaExtension extends Extension implements PrependExtensionInterfac
         $container->setParameter('hgabka_media.liip_imagine.cache_prefix', $config['liip_imagine_cache_prefix']);
         $container->setParameter('hgabka_media.liip_imagine.web_root_dir', $config['liip_imagine_web_root_dir']);
 
+        $container->setParameter('hgabka_media.storage.default', $config['storage']['default']);
+        $container->setParameter('hgabka_media.storage.image_cache', $config['storage']['image_cache']);
+        foreach ($config['storage']['gcs'] as $name => $value) {
+            $container->setParameter('hgabka_media.storage.gcs.' . $name, $value);
+        }
+
         $container->setParameter('hgabka_media.api.folders', $config['api']['folders']);
         $loader->load('services.yaml');
         $loader->load('handlers.yaml');

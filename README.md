@@ -146,6 +146,8 @@ A `MediaManager` hasznos metódusai: `saveMedia()`, `removeMedia()`, `createNew(
 | `hgabka:media:rebuild-folder-tree` | a mappafa (`lft`/`rgt`) újraépítése |
 | `hgabka:media:rename-soft-deleted` | a soft-deleted médiák fájljainak átnevezése |
 | `hgabka:media:clean-deleted-media` | az adatbázisban törölt médiák fizikai fájljainak törlése |
+| `hgabka:media:migrate-storage` | a fájlok átvitele a helyi tárhely és a GCS között (lásd [Google Cloud Storage](#google-cloud-storage)) |
+| `hgabka:media:publish-build` | a lefordított assetek (`public/build`) feltöltése a publikus bucketbe |
 
 ## Hol van használva egy média?
 
@@ -166,6 +168,179 @@ hgabka_media:
 
 Saját entitás a `Hgabka\MediaBundle\Usage\MediaUsageResolverInterface` megvalósításával vezethető vissza valami beszédesebbre (autoconfigure mellett magától bekötődik).
 
+## Google Cloud Storage
+
+A médiafájlok, a Liip bélyegképek és a lefordított assetek (`public/build`) Google Cloud Storage-ban (GCS) is tárolhatók. A funkció opcionális: beállítás nélkül minden a helyi fájlrendszeren marad.
+
+```bash
+composer require google/cloud-storage
+```
+
+### Hogyan működik
+
+- Minden média a saját helyét jegyzi meg (`Media::getLocation()`: `local` vagy `gcs`). A `storage.default` csak azt dönti el, hova kerülnek az **új** fájlok, a régiek onnan olvasódnak, ahol vannak.
+- `Media::getUrl()` a bucketes publikus fájlnál teljes URL-t ad, egyébként a relatív útvonalat. A tárolt útvonalat `Media::getPath()` adja. A CKEditorba a `getUrl()` kerül, tehát GCS-nél teljes URL.
+- A védett média külön, privát bucketbe kerül, és továbbra is az alkalmazás adja ki, a jogosultság ellenőrzése után.
+- A bélyegképek helye (`storage.image_cache`) független a forrásétól: helyi képből is készülhet bélyegkép a bucketbe, és fordítva. A Liip konfigurációt nem kell módosítani.
+
+### 1. Google Cloud projekt és számlázás
+
+1. https://console.cloud.google.com → projektválasztó → **New project**. Érdemes külön projektet használni: a költsége elkülönül, és egyben törölhető.
+2. **Billing** → **Link a billing account**. Számlázás nélkül nem hozható létre bucket.
+
+Egy számlázási fiókhoz korlátozott számú projekt kapcsolható. Ha az új projekt nem köthető be, használj meglévőt, de akkor **a projektet később ne töröld**, csak a bucketeket és a szolgáltatásfiókot.
+
+### 2. Költségkeret-riasztás
+
+**Billing** → **Budgets & alerts** → **Create budget**
+
+- Típus: **csak riasztás** (alerts only). A *spend cap* típus a Cloud Storage-ra nem használható.
+- Scope: a projekt; ha abban más is fut, a *Services* mezőben Cloud Storage. Próbakredites fióknál a **Promotions and others** jelölőt vedd ki, különben a riasztás nem szól.
+- Küszöbök: pl. 50, 90, 100% (*Actual*).
+
+A riasztás csak e-mailt küld, a költést nem állítja le.
+
+**Ingyenes keret** (változhat, lásd a [hivatalos árlistát](https://cloud.google.com/storage/pricing)): csak az `us-central1`, `us-east1` és `us-west1` régióban, számlázási fiókonként havonta 5000 *Class A* (írás, listázás) és 50 000 *Class B* (olvasás) művelet; a törlés ingyenes. Tesztre ezek a régiók valók, éles oldalhoz a látogatókhoz közeli (pl. `europe-west3`).
+
+### 3. Bucketek
+
+**Cloud Storage** → **Buckets** → **Create**, kétszer. A nevek globálisan egyediek.
+
+| Beállítás | Publikus (pl. `projekt-media`) | Védett (pl. `projekt-protected`) |
+|---|---|---|
+| Location type | Region | Region |
+| Storage class | Standard | Standard |
+| Enforce public access prevention | **kikapcsolva** | **bekapcsolva** |
+| Access control | Uniform | Uniform |
+| Soft delete | kikapcsolva* | igény szerint |
+| Data encryption | Google-managed (alapértelmezett) | Google-managed |
+
+\* A soft delete a törölt és felülírt fájlokat napokig megtartja, és ez tárhelynek számít. Éles bucketnél mentésként hasznos lehet, de a törölt publikus fájl addig megmarad.
+
+A két bucket nem lehet ugyanaz; a bundle ezt visszautasítja.
+
+### 4. Publikus olvasás
+
+A **publikus** bucket → **Permissions** → **Grant access**:
+
+- New principals: `allUsers`
+- Role: **Storage Legacy Object Reader**
+
+Ezzel a fájlok URL alapján olvashatók, de a bucket nem listázható (a *Storage Object Viewer* a listázást is engedné). A védett bucketre `allUsers` **nem** kerülhet.
+
+### 5. Szolgáltatásfiók és kulcs
+
+1. **IAM & Admin** → **Service Accounts** → **Create service account** (pl. `media`). Projektszintű szerepkört ne adj neki.
+2. **Mindkét** bucketnél: **Permissions** → **Grant access** → a fiók e-mail címe, szerepkör: **Storage Object Admin**.
+3. A szolgáltatásfiókon: **Keys** → **Add key** → **Create new key** → **JSON**.
+
+A kulcsfájl jelszó értékű: **ne kerüljön a repóba** és a `public/` alá. A szerveren a webes és a cron felhasználó olvashassa, más ne (`chmod 600`/`640`). Ha kikerült, a *Keys* fülön töröld, és készíts újat. Ha az alkalmazás Google Cloudon fut, kulcs nem kell (`key_file` üresen, alapértelmezett hitelesítés).
+
+Ha a kulcs létrehozása tiltott (`disableServiceAccountKeyCreation`) vagy az `allUsers` nem adható hozzá, az szervezeti szabály (jellemzően céges Google fióknál), a szervezet adminisztrátora tudja feloldani.
+
+### 6. CORS
+
+A képszerkesztőhöz és a bucketből töltött webfontokhoz kell. A konzol felületén nem állítható: nyisd meg a **Cloud Shell**-t (`>_` ikon), és az oldal(ak) összes címét add meg:
+
+```bash
+cat > cors.json <<'JSON'
+[{"origin": ["https://www.example.com", "https://projekt.ddev.site"], "method": ["GET", "HEAD"], "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600}]
+JSON
+gcloud storage buckets update gs://projekt-media --cors-file=cors.json
+```
+
+### A 3–6. lépés parancssorból
+
+A konzol helyett Cloud Shellben vagy `gcloud`-dal:
+
+```bash
+PROJECT=projekt-id; REGION=europe-west3; PUBLIC=projekt-media; PROTECTED=projekt-protected
+SA=media@$PROJECT.iam.gserviceaccount.com
+
+gcloud storage buckets create gs://$PUBLIC --project=$PROJECT --location=$REGION --uniform-bucket-level-access --no-public-access-prevention --soft-delete-duration=0
+gcloud storage buckets create gs://$PROTECTED --project=$PROJECT --location=$REGION --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets add-iam-policy-binding gs://$PUBLIC --member=allUsers --role=roles/storage.legacyObjectReader
+
+gcloud iam service-accounts create media --project=$PROJECT
+for b in $PUBLIC $PROTECTED; do
+  gcloud storage buckets add-iam-policy-binding gs://$b --member=serviceAccount:$SA --role=roles/storage.objectAdmin
+done
+gcloud iam service-accounts keys create media-key.json --iam-account=$SA
+# + a CORS szabály (6. lépés)
+```
+
+### 7. Az alkalmazás beállítása
+
+```yaml
+# config/packages/hgabka_media.yaml
+hgabka_media:
+    storage:
+        default: '%env(default::MEDIA_STORAGE)%'          # local (üresen is) | gcs: az új fájlok helye
+        image_cache: '%env(default::MEDIA_IMAGE_CACHE)%'  # local (üresen is) | gcs: a bélyegképek helye
+        gcs:
+            bucket: '%env(default::GCS_BUCKET)%'
+            protected_bucket: '%env(default::GCS_PROTECTED_BUCKET)%'
+            key_file: '%env(default::GCS_KEY_FILE)%'
+            public_url: ~        # saját domain/CDN a publikus buckethez; nélküle https://storage.googleapis.com/<bucket>
+            api_endpoint: ~      # csak emulátorhoz
+```
+
+```dotenv
+# .env.local (környezetenként más; ahol nincs megadva, ott minden helyi marad)
+MEDIA_STORAGE=gcs
+MEDIA_IMAGE_CACHE=gcs
+GCS_BUCKET=projekt-media
+GCS_PROTECTED_BUCKET=projekt-protected
+GCS_KEY_FILE=/etc/gcs/media-key.json
+```
+
+DDEV alatt a kulcsot a konténerbe kell csatolni, majd `ddev restart` (a `GCS_KEY_FILE` ekkor `/mnt/gcs/media-key.json`):
+
+```yaml
+# .ddev/docker-compose.gcs.yaml
+services:
+  web:
+    volumes:
+      - ${HOME}/.config/gcs:/mnt/gcs:ro
+```
+
+**Környezetek:** minden környezetnek saját bucketje legyen; fejlesztői gép ne kapjon írási jogot az éles bucketre. Éles adatbázis másolatánál a `gcs` helyű médiák a helyi beállítás bucketjét keresik: a bucket tartalmát is másolni kell (`gcloud storage rsync -r gs://eles-media gs://teszt-media`).
+
+### 8. Meglévő fájlok áttöltése
+
+```bash
+bin/console hgabka:media:migrate-storage --to=gcs --dry-run    # mit vinne át
+bin/console hgabka:media:migrate-storage --to=gcs              # másol, a forrás megmarad
+bin/console hgabka:media:migrate-storage --to=gcs --delete-source
+bin/console hgabka:media:migrate-storage --to=local            # vissza
+```
+
+Előtte készíts adatbázis-mentést: a parancs a szöveges mezőkben lévő hivatkozásokat is átírja (kikapcsolható: `--no-rewrite`). A másolat méretét ellenőrzi, a hibás fájlokat kiírja és kihagyja, újra futtatható. Az áttöltés nem állítja át, hova kerülnek az új fájlok, ahhoz a `MEDIA_STORAGE` kell. A `--delete-source` nélkül átvitt fájlokat egy későbbi futtatás már nem törli.
+
+### 9. Webpack build
+
+```js
+// webpack.config.js
+.setPublicPath(process.env.ASSET_PUBLIC_URL ? process.env.ASSET_PUBLIC_URL + '/build' : '/build')
+.setManifestKeyPrefix('build/')
+.enableVersioning(true)
+```
+
+```bash
+ASSET_PUBLIC_URL=https://storage.googleapis.com/projekt-media yarn prod
+bin/console hgabka:media:publish-build
+```
+
+A `manifest.json` és az `entrypoints.json` helyben marad, a Twig `asset()` és az Encore függvények ezekből veszik a teljes URL-t, sablont nem kell módosítani. A parancs csak a változott fájlokat tölti fel, és nem töröl, így az előző kiadás oldalai is működnek. Deploynál a build után, az új verzió élesítése **előtt** fusson. A `publish-build` a `storage.gcs.bucket` bucketbe tölt, a `MEDIA_STORAGE` értékétől függetlenül.
+
+### Tudnivalók
+
+- **CSP:** ha van Content-Security-Policy, az `img-src`, `script-src`, `style-src`, `font-src`, `media-src` direktívákba kell a bucket hosztja.
+- **Bélyegkép-cache:** a bundle az alkalmazás cache-ében (`cache.app`) jegyzi meg, mely bélyegképek léteznek. Ha kézzel törölsz a bucketből, futtasd: `bin/console cache:pool:clear cache.app`.
+- **Gyorsítótár:** a publikus médiafájl 1 óráig, a bélyegkép 1 napig cache-elhető, törlés vagy csere után ennyi ideig még látszhat.
+- **Saját kód:** a `$host . $media->getUrl()` jellegű összefűzés bucketes médiánál hibás URL-t ad. Szerveren futó kód a fájlt `MediaManager::getMediaContent()` vagy `getMediaPath()` (ideiglenes másolat) segítségével olvassa, ne a `public/` alól.
+- **Megszüntetés:** előbb `migrate-storage --to=local`, utána törölhetők a bucketek és a szolgáltatásfiók.
+
 ## Tesztek
 
 A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repóit a `composer.json` `repositories` szekciója adja, így a bundle önmagában is telepíthető és tesztelhető (a `git@github.com:...` url-ekhez SSH kulcs kell, kulcs nélkül cseréld őket `https://github.com/...`-ra):
@@ -173,6 +348,14 @@ A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repói
 ```bash
 composer install
 vendor/bin/phpunit
+```
+
+A GCS-tesztek emulátoron futnak, nélküle kimaradnak:
+
+```bash
+docker run -d -p 127.0.0.1:4443:4443 fsouza/fake-gcs-server -scheme http -public-host 127.0.0.1:4443 -external-url http://127.0.0.1:4443
+for b in t-media t-protected; do curl -X POST -H "Content-Type: application/json" -d "{\"name\":\"$b\"}" "http://127.0.0.1:4443/storage/v1/b?project=test"; done
+HG_GCS_EMULATOR=http://127.0.0.1:4443 vendor/bin/phpunit
 ```
 
 ## Licenc
@@ -318,6 +501,12 @@ Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`
 - Új: a képeknek nyelvenként megadható alt szövege van (`MediaTranslation::alt`), a média űrlapján a Képek mappa (`internalName = imageroot`) és almappái képeinél, utolsó mezőként, nyelvi füleken. A duplikátumok összevonásakor a megtartott kép átveszi a törölt példányoktól azokat a nyelveket, amelyeken neki nincs alt szövege. Twigben `media.alt` az aktuális nyelv értéke; más nyelvből nem vesz át. A `hgabka/pagepart-bundle` kép pagepartja ezt használja, ha a saját alt mezője üres.
 - **Migráció kell** (`hg_media_media_translation.alt`).
 - Új: „Javaslat” gomb az alt szöveg mellett, ha van `AltTextGeneratorInterface` megvalósítás (a `hgabka/ai-bundle` adja). A kép kicsinyítve megy ki (hosszabb oldala legfeljebb 1024 px), a védett média soha. A javaslat a mezőbe kerül, menteni a szerkesztőnek kell.
+
+## 8.19.0
+
+- Új: **Google Cloud Storage**: a média, a Liip bélyegképek és a `public/build` GCS-ben is tárolhatók, környezetenként kapcsolhatóan (lásd [Google Cloud Storage](#google-cloud-storage)). Beállítás nélkül minden marad a régiben, migráció nem kell.
+- Új parancsok: `hgabka:media:migrate-storage`, `hgabka:media:publish-build`.
+- Új: `Media::getPath()` (a tárolt útvonal) és `Media::isStoredFile()`; a `getUrl()` bucketes publikus fájlnál teljes URL-t ad. A `Media::getLocation()` értéke `gcs` is lehet: a saját kódban a `'local' === getLocation()` ellenőrzés helyett `isStoredFile()` való.
 
 ## Headless JSON API
 

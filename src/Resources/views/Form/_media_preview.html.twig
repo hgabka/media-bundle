@@ -4,7 +4,7 @@
             {% set media = value.ent %}
             {% set handler = mediamanager.getHandler(media) %}
             {% set imageurl =  handler.getImageUrl(media, app.request.basePath) %}
-            {% if imageurl is not empty and media.location == 'local' %}
+            {% if imageurl is not empty and media.storedFile %}
                 {% if imageurl|lower|split('.')|last == 'svg' or is_svg(media) %}
                     {% set imageurlretina = imageurl %}
                 {% elseif imageurl|lower|split('.')|last == 'mp4' or 'video/mp4' in media.contentType %}

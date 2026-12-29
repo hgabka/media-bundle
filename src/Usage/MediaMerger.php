@@ -14,8 +14,6 @@ use Hgabka\MediaBundle\Entity\Media;
  */
 readonly class MediaMerger
 {
-    private const array TEXT_TYPES = ['string', 'text', 'json', 'simple_array'];
-
     public function __construct(private EntityManagerInterface $em, private MediaReferenceFinder $references)
     {
     }
@@ -132,21 +130,11 @@ readonly class MediaMerger
             }
         }
 
-        foreach ($metadata->fieldMappings as $field => $mapping) {
-            if (!in_array($mapping->type, self::TEXT_TYPES, true)) {
-                continue;
-            }
-
-            $value = $metadata->getFieldValue($entity, $field);
-            $new = $this->replace($value, $duplicates, $keep);
-            if ($new !== $value) {
-                $metadata->setFieldValue($entity, $field, $new);
-            }
-        }
+        new MediaTextRewriter($this->em)->rewrite($entity, fn (string $text): string => $this->replace($text, $duplicates, $keep));
     }
 
     /**
-     * The [M12] links and the paths of the files in a text.
+     * The [M12] links and the addresses of the files in a text.
      *
      * @param array<int, Media> $duplicates
      */
@@ -162,10 +150,7 @@ readonly class MediaMerger
 
         foreach ($duplicates as $id => $media) {
             $value = (string) preg_replace('/\[((?:[a-z_A-Z]+:)?)M' . $id . '\]/', '[${1}M' . $keep->getId() . ']', $value);
-            $path = ltrim((string) $media->getUrl(), '/');
-            if ('' !== $path) {
-                $value = str_replace($path, ltrim((string) $keep->getUrl(), '/'), $value);
-            }
+            $value = MediaTextRewriter::replaceAddress($value, (string) $media->getUrl(), (string) $media->getPath(), (string) $keep->getUrl(), (string) $keep->getPath());
         }
 
         return $value;

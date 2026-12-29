@@ -19,9 +19,9 @@
                 {{ url('HgabkaMediaBundle_admin_download_inline', { media: media.id}) }}
             </a>
         {% else %}
-            {% if 'local' == media.location %}
-                <a href="{{ app.request.getScheme()~'://'~app.request.getHttpHost()~asset(media.url) }}" target="_blank">
-                    {{ app.request.getScheme()~'://'~app.request.getHttpHost()~asset(media.url) }}
+            {% if media.storedFile %}
+                <a href="{{ absolute_url(asset(media.url)) }}" target="_blank">
+                    {{ absolute_url(asset(media.url)) }}
                 </a>
             {% else %}
                 <a href="{{ asset(media.url) }}" target="_blank">

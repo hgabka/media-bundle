@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Helper\Imagine;
 
+use Hgabka\MediaBundle\Storage\MediaStorage;
 use Liip\ImagineBundle\Exception\Imagine\Filter\NonExistingFilterException;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager as LiipCacheManager;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -21,6 +22,28 @@ use const PHP_URL_QUERY;
  */
 class CacheManager extends LiipCacheManager
 {
+    private ?MediaStorage $mediaStorage = null;
+
+    public function setMediaStorage(MediaStorage $mediaStorage): void
+    {
+        $this->mediaStorage = $mediaStorage;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @param null|list<string>|string $paths
+     * @param null|list<string>|string $filters
+     */
+    public function remove(mixed $paths = null, mixed $filters = null): void
+    {
+        if (null !== $paths) {
+            $paths = array_map($this->localPath(...), (array) $paths);
+        }
+
+        parent::remove($paths, $filters);
+    }
+
     /**
      * {@inheritdoc}
      *
@@ -30,7 +53,7 @@ class CacheManager extends LiipCacheManager
      */
     public function generateUrl(mixed $path, mixed $filter, array $runtimeConfig = [], mixed $resolver = null, mixed $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
-        $path = $this->changeFileExtension(ltrim($path, '/'), $this->getFilterFormat($filter));
+        $path = $this->changeFileExtension(ltrim($this->localPath($path), '/'), $this->getFilterFormat($filter));
 
         return parent::generateUrl($path, $filter, $runtimeConfig, $resolver, $referenceType);
     }
@@ -43,7 +66,7 @@ class CacheManager extends LiipCacheManager
      */
     public function resolve(mixed $path, mixed $filter, mixed $resolver = null): string
     {
-        $path = $this->changeFileExtension($path, $this->getFilterFormat($filter));
+        $path = $this->changeFileExtension($this->localPath($path), $this->getFilterFormat($filter));
 
         return parent::resolve($path, $filter, $resolver);
     }
@@ -55,6 +78,7 @@ class CacheManager extends LiipCacheManager
      */
     public function getBrowserPath(mixed $path, mixed $filter, array $runtimeConfig = [], mixed $resolver = null, mixed $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
+        $path = $this->localPath($path);
         $originalExtension = pathinfo((string) parse_url($path, PHP_URL_PATH), PATHINFO_EXTENSION);
         $url = parent::getBrowserPath($path, $filter, $runtimeConfig, $resolver, $referenceType);
         $newExtension = pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION);
@@ -65,6 +89,14 @@ class CacheManager extends LiipCacheManager
         }
 
         return $url;
+    }
+
+    /**
+     * The filters work with paths, the address of a file in the public bucket is turned into its path.
+     */
+    private function localPath(mixed $path): string
+    {
+        return $this->mediaStorage?->getPathOfUrl((string) $path) ?? (string) $path;
     }
 
     /**

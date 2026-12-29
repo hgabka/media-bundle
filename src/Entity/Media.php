@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Entity;
 
+use Closure;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -29,6 +30,14 @@ class Media implements TranslatableInterface
      * @use TranslatableTrait<MediaTranslation>
      */
     use TranslatableTrait;
+
+    /** the file is in the file system of the server */
+    public const string LOCATION_LOCAL = 'local';
+
+    /** the file is in Google Cloud Storage */
+    public const string LOCATION_GCS = 'gcs';
+
+    public const array FILE_LOCATIONS = [self::LOCATION_LOCAL, self::LOCATION_GCS];
 
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
@@ -84,6 +93,9 @@ class Media implements TranslatableInterface
      */
     #[Hgabka\Translations(targetEntity: MediaTranslation::class)]
     protected Collection $translations;
+
+    /** @var null|Closure(string): string makes the public address of a file of a bucket, set by the bundle */
+    private static ?Closure $urlResolver = null;
 
     /**
      * constructor.
@@ -324,7 +336,38 @@ class Media implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @param null|Closure(string): string $urlResolver
+     */
+    public static function setUrlResolver(?Closure $urlResolver): void
+    {
+        self::$urlResolver = $urlResolver;
+    }
+
+    /**
+     * Whether the media has a file which is stored by us (not a remote video or audio).
+     */
+    public function isStoredFile(): bool
+    {
+        return in_array($this->location, self::FILE_LOCATIONS, true);
+    }
+
+    /**
+     * The address of the file. A public file of a bucket has a full one, the others have their path.
+     */
     public function getUrl(): ?string
+    {
+        if (self::LOCATION_GCS === $this->location && !$this->protected && null !== $this->url && null !== self::$urlResolver) {
+            return (self::$urlResolver)($this->url);
+        }
+
+        return $this->url;
+    }
+
+    /**
+     * The stored path of the file, which does not depend on its location.
+     */
+    public function getPath(): ?string
     {
         return $this->url;
     }

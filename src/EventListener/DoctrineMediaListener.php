@@ -59,11 +59,11 @@ class DoctrineMediaListener
 
             // local media is soft-deleted or soft-delete is reverted
             $changeSet = $eventArgs->getEntityChangeSet();
-            if (isset($changeSet['deleted']) && 'local' === $entity->getLocation()) {
+            if (isset($changeSet['deleted']) && $entity->isStoredFile()) {
                 $deleted = (!$changeSet['deleted'][0] && $changeSet['deleted'][1]);
                 $reverted = ($changeSet['deleted'][0] && !$changeSet['deleted'][1]);
                 if ($deleted || $reverted) {
-                    $oldFileUrl = $entity->getUrl();
+                    $oldFileUrl = $entity->getPath();
                     $newFileName = ($reverted ? $entity->getOriginalFilename() : uniqid());
                     $newFileUrl = dirname($oldFileUrl) . '/' . $newFileName . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION);
                     $entity->setUrl($newFileUrl);
@@ -126,14 +126,15 @@ class DoctrineMediaListener
         }
 
         $this->mediaManager->saveMedia($entity, $new);
-        $url = $entity->getUrl();
+        $url = $entity->getPath();
         $handler = $this->mediaManager->getHandler($entity);
         if (isset($this->fileUrlMap[$url]) && $handler instanceof FileHandler) {
             $regex = '~^' . preg_quote($handler->mediaPath, '~') . '~';
             $originalFileName = preg_replace($regex, '/', $this->fileUrlMap[$url]);
             // Check if file exists on filesystem.
-            if ($handler->fileSystem->has($originalFileName)) {
-                $handler->fileSystem->rename(
+            $fileSystem = $handler->getFileSystemOfLocation($entity->getLocation());
+            if ($fileSystem->has($originalFileName)) {
+                $fileSystem->rename(
                     $originalFileName,
                     preg_replace($regex, '/', $url),
                 );

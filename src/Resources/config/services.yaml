@@ -173,6 +173,36 @@ services:
         arguments:
             - '@hgabka_media.filesystem_adapter_protected'
 
+    hgabka_media.storage:
+        class: Hgabka\MediaBundle\Storage\MediaStorage
+        public: true
+        arguments:
+            - '%hgabka_media.storage.default%'
+            - '%hgabka_media.storage.image_cache%'
+            - '%hgabka_media.storage.gcs.bucket%'
+            - '%hgabka_media.storage.gcs.protected_bucket%'
+            - '%hgabka_media.storage.gcs.key_file%'
+            - '%hgabka_media.storage.gcs.public_url%'
+            - '%hgabka_media.storage.gcs.api_endpoint%'
+
+    hgabka_media.gcs_filesystem:
+        class: Gaufrette\Filesystem
+        arguments:
+            - !service { class: Hgabka\MediaBundle\Storage\GcsAdapter, arguments: ['@hgabka_media.storage', '%hgabka_media.media_path%'] }
+
+    hgabka_media.gcs_filesystem_protected:
+        class: Gaufrette\Filesystem
+        arguments:
+            - !service { class: Hgabka\MediaBundle\Storage\GcsAdapter, arguments: ['@hgabka_media.storage', '%hgabka_media.protected_media_path%', true] }
+
+    Hgabka\MediaBundle\Command\MigrateStorageCommand:
+        arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager', '@hgabka_media.storage']
+        autoconfigure: true
+
+    Hgabka\MediaBundle\Command\PublishBuildCommand:
+        arguments: ['@hgabka_media.storage', '%kernel.project_dir%/public']
+        autoconfigure: true
+
     hgabka_media.validator.has_guessable_extension:
         class: '%hgabka_media.validator.has_guessable_extension.class%'
         tags:
