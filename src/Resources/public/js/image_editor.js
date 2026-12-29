@@ -173,7 +173,14 @@
             image.onerror = function () {
                 showMessage(editor.getAttribute('data-load-error'));
             };
-            image.src = editor.getAttribute('data-src');
+            var src = editor.getAttribute('data-src');
+            // a picture of another host (a bucket) can be read back from the canvas only if it was asked for with CORS;
+            // the query keeps the browser from using the copy it has cached without it
+            if (/^https?:\/\//.test(src)) {
+                image.crossOrigin = 'anonymous';
+                src += (src.indexOf('?') === -1 ? '?' : '&') + 'editor=1';
+            }
+            image.src = src;
         }
 
         function crop() {

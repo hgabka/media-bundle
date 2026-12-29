@@ -50,11 +50,11 @@ class RenameSoftDeletedCommand extends Command
             /** @var Media $media */
             foreach ($medias as $media) {
                 $handler = $manager->getHandler($media);
-                if ($media->isDeleted() && 'local' === $media->getLocation() && $handler instanceof FileHandler) {
-                    $oldFileUrl = $media->getUrl();
+                if ($media->isDeleted() && $media->isStoredFile() && $handler instanceof FileHandler) {
+                    $oldFileUrl = $media->getPath();
                     $newFileName = ($original ? $media->getOriginalFilename() : uniqid() . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION));
                     $newFileUrl = dirname($oldFileUrl) . '/' . $newFileName;
-                    $fileRenameQueue[] = [$oldFileUrl, $newFileUrl, $handler];
+                    $fileRenameQueue[] = [$oldFileUrl, $newFileUrl, $handler, $media->getLocation()];
                     $media->setUrl($newFileUrl);
                     $em->persist($media);
                     ++$updates;
@@ -70,8 +70,8 @@ class RenameSoftDeletedCommand extends Command
         }
 
         foreach ($fileRenameQueue as $row) {
-            [$oldFileUrl, $newFileUrl, $handler] = $row;
-            $handler->fileSystem->rename(
+            [$oldFileUrl, $newFileUrl, $handler, $location] = $row;
+            $handler->getFileSystemOfLocation($location)->rename(
                 preg_replace('~^' . preg_quote($handler->mediaPath, '~') . '~', '/', $oldFileUrl),
                 preg_replace('~^' . preg_quote($handler->mediaPath, '~') . '~', '/', $newFileUrl)
             );

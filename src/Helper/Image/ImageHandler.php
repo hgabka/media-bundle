@@ -25,7 +25,7 @@ class ImageHandler extends FileHandler
 
     public static function isEditable(Media $media): bool
     {
-        return 'local' === $media->getLocation() && in_array($media->getContentType(), self::EDITABLE_CONTENT_TYPES, true);
+        return $media->isStoredFile() && in_array($media->getContentType(), self::EDITABLE_CONTENT_TYPES, true);
     }
 
     public function getName(): string
@@ -66,7 +66,10 @@ class ImageHandler extends FileHandler
     public function getImageUrl(Media $media, string $basepath): ?string
     {
         if (!$media->isProtected()) {
-            return 'local' === $media->getLocation() ? ($basepath . $media->getUrl()) : $media->getUrl();
+            $url = $media->getUrl();
+
+            // the file of a bucket has a full address already
+            return $media->isStoredFile() && !preg_match('~^https?://~', (string) $url) ? $basepath . $url : $url;
         }
 
         return $this->urlGenerator->generate('HgabkaMediaBundle_admin_download_inline', ['media' => $media->getId()]);

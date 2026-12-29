@@ -185,8 +185,8 @@ trait MediaControllerTrait
         if ($type) {
             switch ($type) {
                 case 'file':
-                    $queryBuilder->andWhere('b.location = :location')
-                                 ->setParameter('location', 'local');
+                    $queryBuilder->andWhere('b.location IN (:locations)')
+                                 ->setParameter('locations', Media::FILE_LOCATIONS);
 
                     break;
                 case 'image':

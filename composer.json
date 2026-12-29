@@ -94,7 +94,11 @@
         "symfony/security-acl": "^7.1|^8.0",
         "symfony/translation": "^8.0",
         "symfony/validator": "^7.0|^8.0",
-        "symfony/yaml": "^7.0|^8.0"
+        "symfony/yaml": "^7.0|^8.0",
+        "google/cloud-storage": "^1.48"
+    },
+    "suggest": {
+        "google/cloud-storage": "To store the media in Google Cloud Storage (^1.48)"
     },
     "autoload": {
         "psr-4": {

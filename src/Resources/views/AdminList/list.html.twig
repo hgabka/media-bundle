@@ -59,7 +59,7 @@
                     {% if modal is defined and modal %}
                         {% set mediaHandler = mediamanager.getHandler(item) %}
                         {% set imageurl =  mediaHandler.getImageUrl(item, app.request.basePath) %}
-                        {% if imageurl is not empty and item.location == 'local' %}
+                        {% if imageurl is not empty and item.storedFile %}
                             {% if imageurl|lower|split('.')|last == 'svg' or 'image/svg' in item.contentType %}
                                 {% set imageurlretina = imageurl %}
                             {% else %}

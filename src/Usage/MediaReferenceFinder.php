@@ -65,7 +65,7 @@ readonly class MediaReferenceFinder
         foreach ($media as $item) {
             $ids[(int) $item->getId()] = true;
             // without the leading slash: thumbnails and relative addresses contain it too
-            $path = ltrim((string) $item->getUrl(), '/');
+            $path = ltrim((string) $item->getPath(), '/');
             if ('' !== $path) {
                 $paths[(int) $item->getId()] = $path;
             }

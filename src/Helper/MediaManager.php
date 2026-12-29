@@ -13,6 +13,8 @@ use SplFileInfo;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
 
+use function dirname;
+
 use const PATHINFO_EXTENSION;
 
 /**
@@ -26,6 +28,9 @@ class MediaManager
     protected array $handlers = [];
 
     protected ?AbstractMediaHandler $defaultHandler = null;
+
+    /** @var array<string, string> */
+    private array $downloads = [];
 
     /**
      * MediaManager constructor.
@@ -197,14 +202,26 @@ class MediaManager
         return $handler instanceof FileHandler ? $handler->getOriginalFile($media)->getSize() : 0;
     }
 
+    /**
+     * The path of the file on this server. A file of a bucket is downloaded into a temporary directory, which is
+     * removed at the end of the request or command.
+     *
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function getMediaPath(Media $media): string
     {
-        // the url of a protected media already starts with the protected media path
-        if ($media->isProtected()) {
-            return $this->projectDir . '/' . ltrim((string) $media->getUrl(), '/');
+        if (Media::LOCATION_GCS === $media->getLocation()) {
+            return $this->downloadMedia($media);
         }
 
-        return $this->projectDir . '/public' . $media->getUrl();
+        // the url of a protected media already starts with the protected media path
+        if ($media->isProtected()) {
+            return $this->projectDir . '/' . ltrim((string) $media->getPath(), '/');
+        }
+
+        return $this->projectDir . '/public' . $media->getPath();
     }
 
     /**
@@ -274,5 +291,48 @@ class MediaManager
         $response->headers->set('Content-Disposition', $disposition);
 
         return $response;
+    }
+
+    /**
+     * Removes the downloaded copies of the files of a bucket.
+     */
+    public function removeDownloads(): void
+    {
+        foreach ($this->downloads as $file) {
+            if (is_file($file)) {
+                unlink($file);
+                @rmdir(dirname($file));
+            }
+        }
+
+        $this->downloads = [];
+    }
+
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
+    private function downloadMedia(Media $media): string
+    {
+        $key = ($media->isProtected() ? 'protected:' : '') . $media->getPath();
+        if (isset($this->downloads[$key]) && is_file($this->downloads[$key])) {
+            return $this->downloads[$key];
+        }
+
+        // a directory of its own, so the file keeps its name (an e-mail attachment is named after it)
+        $directory = sys_get_temp_dir() . '/hg_media_' . bin2hex(random_bytes(8));
+        if (!mkdir($directory, 0o700)) {
+            throw new RuntimeException(sprintf('The directory "%s" cannot be created.', $directory));
+        }
+
+        if ([] === $this->downloads) {
+            register_shutdown_function($this->removeDownloads(...));
+        }
+
+        $file = $directory . '/' . basename((string) $media->getPath());
+        file_put_contents($file, (string) $this->getMediaContent($media));
+
+        return $this->downloads[$key] = $file;
     }
 }

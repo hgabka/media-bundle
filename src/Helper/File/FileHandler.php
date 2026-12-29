@@ -8,6 +8,7 @@ use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Form\File\FileType;
 use Hgabka\MediaBundle\Helper\Media\AbstractMediaHandler;
+use Hgabka\MediaBundle\Storage\MediaStorage;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
@@ -37,6 +38,12 @@ class FileHandler extends AbstractMediaHandler
     public ?Filesystem $fileSystem = null;
 
     public ?Filesystem $protectedFileSystem = null;
+
+    public ?Filesystem $remoteFileSystem = null;
+
+    public ?Filesystem $remoteProtectedFileSystem = null;
+
+    protected ?MediaStorage $storage = null;
 
     protected ?UrlGeneratorInterface $urlGenerator = null;
 
@@ -106,6 +113,33 @@ class FileHandler extends AbstractMediaHandler
         $this->fileSystem = $fileSystem;
     }
 
+    public function setRemoteFileSystems(Filesystem $fileSystem, Filesystem $protectedFileSystem): void
+    {
+        $this->remoteFileSystem = $fileSystem;
+        $this->remoteProtectedFileSystem = $protectedFileSystem;
+    }
+
+    public function setStorage(MediaStorage $storage): void
+    {
+        $this->storage = $storage;
+    }
+
+    /**
+     * @throws LogicException when the storage of the location is not set
+     */
+    public function getFileSystemOfLocation(?string $location, bool $protected = false): Filesystem
+    {
+        $remote = Media::LOCATION_GCS === $location;
+        $fileSystem = match (true) {
+            $remote && $protected => $this->remoteProtectedFileSystem,
+            $remote => $this->remoteFileSystem,
+            $protected => $this->protectedFileSystem,
+            default => $this->fileSystem,
+        };
+
+        return $fileSystem ?? throw new LogicException(sprintf('No file system for the media at "%s".', $location));
+    }
+
     public function getName(): string
     {
         return 'File Handler';
@@ -125,7 +159,7 @@ class FileHandler extends AbstractMediaHandler
     {
         if ($media instanceof File
             || ($media instanceof Media
-            && ((!empty($media->getContent()) && is_file($media->getContent())) || 'local' === $media->getLocation()))
+            && ((!empty($media->getContent()) && is_file($media->getContent())) || $media->isStoredFile()))
         ) {
             return true;
         }
@@ -187,7 +221,7 @@ class FileHandler extends AbstractMediaHandler
         $media->setContentHash(false === $hash ? null : $hash);
 
         $media->setUrl(($media->isProtected() ? $this->protectedMediaPath : $this->mediaPath) . $this->getFilePath($media));
-        $media->setLocation('local');
+        $media->setLocation($this->storage?->getDefaultLocation() ?? Media::LOCATION_LOCAL);
     }
 
     public function removeMedia(Media $media): void
@@ -257,7 +291,7 @@ class FileHandler extends AbstractMediaHandler
      */
     public function getProtectedOriginalFile(Media $media, bool $create = false): GaufretteFile
     {
-        return $this->protectedFileSystem->get($this->getFilePath($media), $create);
+        return $this->getFileSystemOfLocation($media->getLocation(), true)->get($this->getFilePath($media), $create);
     }
 
     /**
@@ -266,7 +300,7 @@ class FileHandler extends AbstractMediaHandler
      */
     public function getNonProtectedOriginalFile(Media $media, bool $create = false): GaufretteFile
     {
-        return $this->fileSystem->get($this->getFilePath($media), $create);
+        return $this->getFileSystemOfLocation($media->getLocation())->get($this->getFilePath($media), $create);
     }
 
     /**
@@ -363,7 +397,7 @@ class FileHandler extends AbstractMediaHandler
 
     protected function getFileSystemForMedia(Media $media): Filesystem
     {
-        return $media->isProtected() ? $this->protectedFileSystem : $this->fileSystem;
+        return $this->getFileSystemOfLocation($media->getLocation(), (bool) $media->isProtected());
     }
 
     protected function getFilePath(Media $media): string
