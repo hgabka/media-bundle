@@ -14,23 +14,11 @@ use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
+/**
+ * @coversNothing
+ */
 class MediaTransformersTest extends TestCase
 {
-    private function em(?Media $found = null): EntityManagerInterface
-    {
-        $repository = $this->createStub(EntityRepository::class);
-        $repository->method('find')->willReturn($found);
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($repository);
-
-        return $em;
-    }
-
-    private function fileAndId(?Media $found = null): FileAndIdToMediaTransformer
-    {
-        return new FileAndIdToMediaTransformer($this->em($found), new CurrentValueContainer(), $this->createStub(MediaManager::class));
-    }
-
     public function testAnEmptyValueIsNoMedia(): void
     {
         $this->assertNull(new IdToMediaTransformer($this->em(), new CurrentValueContainer())->reverseTransform(''));
@@ -61,5 +49,20 @@ class MediaTransformersTest extends TestCase
 
         $this->assertSame(['ent' => $media, 'id' => 7], $transformer->transform($media));
         $this->assertSame($media, $transformer->reverseTransform('7'));
+    }
+
+    private function em(?Media $found = null): EntityManagerInterface
+    {
+        $repository = $this->createStub(EntityRepository::class);
+        $repository->method('find')->willReturn($found);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getRepository')->willReturn($repository);
+
+        return $em;
+    }
+
+    private function fileAndId(?Media $found = null): FileAndIdToMediaTransformer
+    {
+        return new FileAndIdToMediaTransformer($this->em($found), new CurrentValueContainer(), $this->createStub(MediaManager::class));
     }
 }

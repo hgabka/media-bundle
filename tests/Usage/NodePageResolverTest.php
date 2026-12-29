@@ -14,6 +14,9 @@ use Hgabka\NodeBundle\Entity\NodeVersion;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @coversNothing
+ */
 class NodePageResolverTest extends TestCase
 {
     public function testThePublicVersionCounts(): void

@@ -12,6 +12,9 @@ use Symfony\Component\Form\Test\TypeTestCase;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
 // the mock event dispatcher of Symfony's TypeTestCase has no expectations by design
+/**
+ * @coversNothing
+ */
 #[AllowMockObjectsWithoutExpectations]
 class IconFontTypeTest extends TypeTestCase
 {
@@ -20,7 +23,7 @@ class IconFontTypeTest extends TypeTestCase
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/hg_icontype_' . bin2hex(random_bytes(4));
-        mkdir($this->dir, 0777, true);
+        mkdir($this->dir, 0o777, true);
         file_put_contents($this->dir . '/icons.css', '.icon-a:before{content:"x"}');
 
         parent::setUp();
@@ -32,14 +35,6 @@ class IconFontTypeTest extends TypeTestCase
         @rmdir($this->dir);
 
         parent::tearDown();
-    }
-
-    protected function getExtensions(): array
-    {
-        $manager = new IconFontManager();
-        $manager->setDefaultLoader(new DefaultIconFontLoader($this->dir));
-
-        return [new PreloadedExtension([new IconFontType($manager)], [])];
     }
 
     public function testItIsATextFieldHoldingTheIconClass(): void
@@ -67,5 +62,13 @@ class IconFontTypeTest extends TypeTestCase
         $this->expectException(InvalidOptionsException::class);
 
         $this->factory->create(IconFontType::class, null, ['loader_data' => ['css' => 'missing.css']]);
+    }
+
+    protected function getExtensions(): array
+    {
+        $manager = new IconFontManager();
+        $manager->setDefaultLoader(new DefaultIconFontLoader($this->dir));
+
+        return [new PreloadedExtension([new IconFontType($manager)], [])];
     }
 }

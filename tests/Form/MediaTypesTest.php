@@ -2,8 +2,6 @@
 
 namespace Hgabka\MediaBundle\Tests\Form;
 
-use LogicException;
-use ReflectionObject;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Folder;
 use Hgabka\MediaBundle\Form\Type\CurrentValueContainer;
@@ -13,11 +11,16 @@ use Hgabka\MediaBundle\Form\Type\MediaType;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\MediaBundle\Repository\FolderRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use LogicException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionObject;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
 
+/**
+ * @coversNothing
+ */
 #[AllowMockObjectsWithoutExpectations]
 class MediaTypesTest extends TypeTestCase
 {
@@ -42,18 +45,6 @@ class MediaTypesTest extends TypeTestCase
         });
 
         parent::setUp();
-    }
-
-    protected function getExtensions(): array
-    {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturn('hu');
-
-        return [new PreloadedExtension([
-            new MediaType($this->mediaManager, $this->em),
-            new MediaSimpleType($this->mediaManager, $this->em, $utils),
-            new MediaMultiType($this->mediaManager, $this->em, $utils),
-        ], [])];
     }
 
     /**
@@ -172,6 +163,18 @@ class MediaTypesTest extends TypeTestCase
 
         $this->assertSame('logo', $this->property($transformer, 'mediaName'));
         $this->assertTrue($this->property($transformer, 'protected'));
+    }
+
+    protected function getExtensions(): array
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturn('hu');
+
+        return [new PreloadedExtension([
+            new MediaType($this->mediaManager, $this->em),
+            new MediaSimpleType($this->mediaManager, $this->em, $utils),
+            new MediaMultiType($this->mediaManager, $this->em, $utils),
+        ], [])];
     }
 
     private function property(object $object, string $name): mixed

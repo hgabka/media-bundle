@@ -12,6 +12,9 @@ use PHPUnit\Framework\TestCase;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 use Sonata\AdminBundle\Security\Handler\SecurityHandlerInterface;
 
+/**
+ * @coversNothing
+ */
 class AdminMenuListenerTest extends TestCase
 {
     public function testTheMenuOfANewInstallationWithoutFolders(): void

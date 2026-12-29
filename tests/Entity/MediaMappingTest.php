@@ -5,10 +5,13 @@ namespace Hgabka\MediaBundle\Tests\Entity;
 use Doctrine\ORM\Events;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
+use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use Hgabka\MediaBundle\Entity\Media;
 use PHPUnit\Framework\TestCase;
-use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 
+/**
+ * @coversNothing
+ */
 class MediaMappingTest extends TestCase
 {
     public function testThePrePersistCallbackIsRegistered(): void

@@ -11,6 +11,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 
+/**
+ * @coversNothing
+ */
 class ImagineOverridePassTest extends TestCase
 {
     public function testTheLiipServicesGetTheClassesOfTheBundle(): void

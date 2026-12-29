@@ -10,6 +10,9 @@ use Hgabka\MediaBundle\Entity\MediaTranslation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class MediaFolderTest extends TestCase
 {
     #[DataProvider('fileSizes')]
