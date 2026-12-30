@@ -342,6 +342,46 @@ A `manifest.json` és az `entrypoints.json` helyben marad, a Twig `asset()` és 
 - **Saját kód:** a `$host . $media->getUrl()` jellegű összefűzés bucketes médiánál hibás URL-t ad. Szerveren futó kód a fájlt `MediaManager::getMediaContent()` vagy `getMediaPath()` (ideiglenes másolat) segítségével olvassa, ne a `public/` alól.
 - **Megszüntetés:** előbb `migrate-storage --to=local`, utána törölhetők a bucketek és a szolgáltatásfiók.
 
+## Alt szöveg
+
+A képek alt szövege nyelvenként a médián van (`MediaTranslation::alt`), így egyszer kell megadni, nem minden beillesztésnél.
+
+- **Hol szerkeszthető:** a média adatlapján és a feltöltő űrlapon, nyelvi füleken, a Képek mappa (`internalName = imageroot`) és almappái képeinél. A húzd-és-ejtsd és a tömeges feltöltésnél utólag.
+- **Twig:** `media.alt` az aktuális nyelv szövege, `media.alt('en')` a megadott nyelvé. Más nyelvből nem vesz át; ha üres, `null`, a sablon dönt a tartalékról: `alt="{{ media.alt|default(page.title) }}"`.
+- **Kép pagepart** (`hgabka/pagepart-bundle` ^8.12.6): a saját alt mezője elsőbbséget élvez, ha üres, a médiáé jelenik meg.
+- **Duplikátumok összevonásakor** a megtartott kép átveszi a hiányzó nyelveket a törölt példányoktól.
+
+### Javaslat gomb
+
+A bundle maga nem hív AI-t. A gomb akkor jelenik meg, ha van `Hgabka\MediaBundle\AltText\AltTextGeneratorInterface` megvalósítás, amelyik elérhető; ezt a [`hgabka/ai-bundle`](https://github.com/hgabka/ai-bundle) adja Claude-dal vagy OpenAI-jal (a kliens és a kulcs beállítása ott). Saját megvalósítás is írható, az interfész szolgáltatásnevére kell aliasként kötni. A védett média soha nem megy ki a szolgáltatóhoz.
+
+Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`) és `bin/console assets:install`.
+
+## Headless JSON API
+
+Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
+
+```yaml
+hgabka_media_api:
+    resource: '@HgabkaMediaBundle/Resources/config/routing_api.yaml'
+    prefix: /api/v1
+```
+
+| Végpont | Válasz |
+| --- | --- |
+| `GET /media/folders/{name}/{locale}?limit=&offset=` | `{folder, locale, total, limit, offset, items}`; `limit` 1–200 |
+| `GET /media/{id}/{locale}` | egy média: `{id, name, alt, description, copyright, url, contentType, width, height, focusPoint}` |
+
+```yaml
+hgabka_media:
+    api:
+        folders: ['gallery']   # a mappák belső nevei; alapból üres, az almappák sem publikusak maguktól
+```
+
+Védett és törölt média soha nem jön vissza.
+
+Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.
+
 ## Tesztek
 
 A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repóit a `composer.json` `repositories` szekciója adja, így a bundle önmagában is telepíthető és tesztelhető (a `git@github.com:...` url-ekhez SSH kulcs kell, kulcs nélkül cseréld őket `https://github.com/...`-ra):
@@ -358,10 +398,6 @@ docker run -d -p 127.0.0.1:4443:4443 fsouza/fake-gcs-server -scheme http -public
 for b in t-media t-protected; do curl -X POST -H "Content-Type: application/json" -d "{\"name\":\"$b\"}" "http://127.0.0.1:4443/storage/v1/b?project=test"; done
 HG_GCS_EMULATOR=http://127.0.0.1:4443 vendor/bin/phpunit
 ```
-
-## Licenc
-
-MIT, lásd: [LICENSE](LICENSE).
 
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
@@ -470,7 +506,6 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Új: a mappa törlése és ürítése előtt figyelmeztetés, ha a benne lévő fájlok használatban vannak (`HgabkaMediaBundle_folder_usage`, `MediaUsageFinder::findMany()`).
 - **Javítás:** a szövegszerkesztővel beillesztett képeket és linkeket eddig nem találta meg a használat-kereső (a fájl URL-jében nem az uuid szerepel). Most a fájl útvonalára keres.
 
-
 ## 8.15.1
 
 - A használat-kereső belső átalakítása (referencia szerint töltött tömbök helyett visszatérési értékek); a viselkedés nem változott.
@@ -481,21 +516,6 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Új: összevonás a duplikátumlistán (törlési jog kell). A kiválasztott példány marad; a többire mutató kapcsolatok, `[M12]` linkek és szövegbeli útvonalak átíródnak rá, majd a többi törlődik, ugyanúgy, mint bármely média törlésekor: a fájl véletlen néven a lemezen marad (amíg a `hgabka:media:clean-deleted-media` nem fut), a **régi címe viszont nem működik tovább**. A hivatkozások átírása egy tranzakció; a törlés csak a sikeres mentés után történik. Amit a használat-kereső nem lát (sablonba írt cím, külső hivatkozás), az nem íródik át. Védett és nyilvános fájl nem vonható össze.
 - **Migráció kell** (`hg_media_media.content_hash` + index): `bin/console make:migration`, `doctrine:migrations:migrate` (a teszt adatbázison is).
 - Utána egyszer: `bin/console hgabka:media:hash` a meglévő fájlokra (`-v` kiírja, amit nem tud olvasni).
-
-## Alt szöveg
-
-A képek alt szövege nyelvenként a médián van (`MediaTranslation::alt`), így egyszer kell megadni, nem minden beillesztésnél.
-
-- **Hol szerkeszthető:** a média adatlapján és a feltöltő űrlapon, nyelvi füleken, a Képek mappa (`internalName = imageroot`) és almappái képeinél. A húzd-és-ejtsd és a tömeges feltöltésnél utólag.
-- **Twig:** `media.alt` az aktuális nyelv szövege, `media.alt('en')` a megadott nyelvé. Más nyelvből nem vesz át; ha üres, `null`, a sablon dönt a tartalékról: `alt="{{ media.alt|default(page.title) }}"`.
-- **Kép pagepart** (`hgabka/pagepart-bundle` ^8.12.6): a saját alt mezője elsőbbséget élvez, ha üres, a médiáé jelenik meg.
-- **Duplikátumok összevonásakor** a megtartott kép átveszi a hiányzó nyelveket a törölt példányoktól.
-
-### Javaslat gomb
-
-A bundle maga nem hív AI-t. A gomb akkor jelenik meg, ha van `Hgabka\MediaBundle\AltText\AltTextGeneratorInterface` megvalósítás, amelyik elérhető; ezt a [`hgabka/ai-bundle`](https://github.com/hgabka/ai-bundle) adja Claude-dal vagy OpenAI-jal (a kliens és a kulcs beállítása ott). Saját megvalósítás is írható, az interfész szolgáltatásnevére kell aliasként kötni. A védett média soha nem megy ki a szolgáltatóhoz.
-
-Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`) és `bin/console assets:install`.
 
 ## 8.17.0
 
@@ -514,27 +534,6 @@ Telepítés vagy frissítés után: migráció (`hg_media_media_translation.alt`
 - Új, alapból kikapcsolt beállítás: `hgabka_media.strip_metadata`. Bekapcsolva a feltöltött JPEG és PNG fájlok metaadata (XMP, Photoshop, EXIF, megjegyzés) tárolás előtt törlődik, **újratömörítés nélkül**: a képpontok nem változnak, a színprofil és a tájolás megmarad. A forrásfájl nem módosul, a `filesize` és a tartalom-hash a tárolt tartalomból készül. Helyi és GCS tárolásnál is működik.
 - Új parancs a meglévő képekre: `hgabka:media:strip-metadata` (alapból csak számol; a `--force` mellé kötelező a `--backup-dir`, ahová az eredetik kerülnek).
 
-## Headless JSON API
+## Licenc
 
-Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
-
-```yaml
-hgabka_media_api:
-    resource: '@HgabkaMediaBundle/Resources/config/routing_api.yaml'
-    prefix: /api/v1
-```
-
-| Végpont | Válasz |
-| --- | --- |
-| `GET /media/folders/{name}/{locale}?limit=&offset=` | `{folder, locale, total, limit, offset, items}`; `limit` 1–200 |
-| `GET /media/{id}/{locale}` | egy média: `{id, name, alt, description, copyright, url, contentType, width, height, focusPoint}` |
-
-```yaml
-hgabka_media:
-    api:
-        folders: ['gallery']   # a mappák belső nevei; alapból üres, az almappák sem publikusak maguktól
-```
-
-Védett és törölt média soha nem jön vissza.
-
-Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.
+MIT, lásd: [LICENSE](LICENSE).
