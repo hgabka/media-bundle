@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
 
 use function array_key_exists;
-use function count;
+use function dirname;
 
 /**
  * FileHandler.
@@ -247,23 +247,59 @@ class FileHandler extends AbstractMediaHandler
     {
         $adapter = $this->getFileSystemForMedia($media)->getAdapter();
 
-        // Remove the file from filesystem
-        $fileKey = $this->getFilePath($media);
-        if ($adapter->exists($fileKey)) {
-            $adapter->delete($fileKey);
+        // the deletion renames the file, so the stored path counts, not the one made of the original name
+        $key = $this->getStoredFileKey($media);
+        // a protected file is not renamed at the deletion: it stays under its original path
+        if ($media->isProtected() && (null === $key || !$adapter->exists($key))) {
+            $key = $this->getFilePath($media);
         }
 
-        // Remove the files containing folder if there's nothing left
-        $folderPath = rtrim($this->getFileFolderPath($media), '/');
-        if ('' !== $folderPath && $adapter->isDirectory($folderPath)) {
-            $inFolder = preg_grep('/^' . preg_quote($folderPath, '/') . '(\/|$)/', $adapter->keys());
+        if (null !== $key && $adapter->exists($key)) {
+            $adapter->delete($key);
 
-            if (is_array($inFolder) && 1 === count($inFolder)) {
-                $adapter->delete($folderPath);
+            // Remove the files containing folder if there's nothing left
+            $folder = dirname($key);
+            if ('.' !== $folder && $adapter->isDirectory($folder)
+                && [] === preg_grep('/^' . preg_quote($folder, '/') . '\//', $adapter->keys())) {
+                $adapter->delete($folder);
             }
         }
 
         $media->setRemovedFromFileSystem(true);
+    }
+
+    /**
+     * Whether the file of the media is still there, also of a deleted one.
+     */
+    public function hasFile(Media $media): bool
+    {
+        $adapter = $this->getFileSystemForMedia($media)->getAdapter();
+        $key = $this->getStoredFileKey($media);
+
+        return (null !== $key && $adapter->exists($key)) || ($media->isProtected() && $adapter->exists($this->getFilePath($media)));
+    }
+
+    /**
+     * The url the file gets at the upload, made of the original name.
+     */
+    public function getOriginalUrl(Media $media): string
+    {
+        return ($media->isProtected() ? $this->protectedMediaPath : $this->mediaPath) . $this->getFilePath($media);
+    }
+
+    /**
+     * The urls under which the file of the media can be.
+     *
+     * @return list<string>
+     */
+    public function getFileUrls(Media $media): array
+    {
+        $urls = [$media->getPath()];
+        if ($media->isProtected()) {
+            $urls[] = $this->getOriginalUrl($media);
+        }
+
+        return array_values(array_unique(array_filter($urls, static fn (?string $url) => null !== $url && '' !== $url)));
     }
 
     /**
@@ -449,12 +485,15 @@ class FileHandler extends AbstractMediaHandler
         return sprintf($pattern, ...$params);
     }
 
-    protected function getFileFolderPath(Media $media): string
+    /**
+     * The key of the stored file in its file system.
+     */
+    private function getStoredFileKey(Media $media): ?string
     {
-        $path = $this->getFilePath($media);
-        $position = strrpos($path, (string) $media->getOriginalFilename());
+        $url = $media->getPath();
+        $prefix = (string) ($media->isProtected() ? $this->protectedMediaPath : $this->mediaPath);
 
-        return false === $position ? '' : substr($path, 0, $position);
+        return null !== $url && '' !== $prefix && str_starts_with($url, $prefix) ? ltrim(substr($url, strlen($prefix)), '/') : null;
     }
 
     /**

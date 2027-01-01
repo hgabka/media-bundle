@@ -133,7 +133,18 @@ services:
         autoconfigure: true
 
     Hgabka\MediaBundle\Command\CleanDeletedMediaCommand:
-        autowire: true
+        arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager', '%hgabka_media.deleted_media_retention_days%']
+        autoconfigure: true
+
+    Hgabka\MediaBundle\Restore\MediaRestorer:
+        arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager']
+
+    Hgabka\MediaBundle\Command\RestoreMediaCommand:
+        arguments: ['@doctrine.orm.entity_manager', '@Hgabka\MediaBundle\Restore\MediaRestorer']
+        autoconfigure: true
+
+    Hgabka\MediaBundle\Command\RestoreFolderCommand:
+        arguments: ['@doctrine.orm.entity_manager', '@Hgabka\MediaBundle\Restore\MediaRestorer']
         autoconfigure: true
 
     Hgabka\MediaBundle\Command\RenameSoftDeletedCommand:

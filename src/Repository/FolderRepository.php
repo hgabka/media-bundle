@@ -3,6 +3,7 @@
 namespace Hgabka\MediaBundle\Repository;
 
 use BadMethodCallException;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\Exception\ORMException;
@@ -60,32 +61,55 @@ class FolderRepository extends NestedTreeRepository
     }
 
     /**
+     * Deletes the folder with its content. The internal folders below it are not deleted: they are moved beside it,
+     * with their content.
+     *
      * @throws ORMException
      * @throws UniqueConstraintViolationException
+     *
+     * @return list<Folder> the moved folders
      */
-    public function delete(Folder $folder): void
+    public function delete(Folder $folder): array
     {
         $em = $this->getEntityManager();
 
-        $this->deleteMedia($folder);
-        $this->deleteChildren($folder);
-        $folder->setDeleted(true);
-        $em->persist($folder);
-        $em->flush();
+        return $em->wrapInTransaction(function () use ($em, $folder): array {
+            $moved = null === $folder->getParent() ? [] : $this->moveInternalFolders($folder, $folder->getParent());
+            $time = new DateTimeImmutable();
+            $this->deleteMedia($folder, $time);
+            $this->deleteChildren($folder, $time);
+            $folder->setDeleted(true)->setDeletedAt($time);
+            $em->persist($folder);
+            $em->flush();
+
+            return $moved;
+        });
     }
 
     /**
+     * Deletes the media of the folder, and the subfolders if asked; the internal folders among them are moved
+     * directly below the folder.
+     *
      * @throws ORMException
      * @throws UniqueConstraintViolationException
+     *
+     * @return list<Folder> the moved folders
      */
-    public function emptyFolder(Folder $folder, bool $alsoDeleteFolders = false): void
+    public function emptyFolder(Folder $folder, bool $alsoDeleteFolders = false): array
     {
         $em = $this->getEntityManager();
-        $this->deleteMedia($folder);
-        if ($alsoDeleteFolders) {
-            $this->deleteChildren($folder);
-        }
-        $em->flush();
+
+        return $em->wrapInTransaction(function () use ($em, $folder, $alsoDeleteFolders): array {
+            $moved = $alsoDeleteFolders ? $this->moveInternalFolders($folder, $folder) : [];
+            $time = new DateTimeImmutable();
+            $this->deleteMedia($folder, $time);
+            if ($alsoDeleteFolders) {
+                $this->deleteChildren($folder, $time);
+            }
+            $em->flush();
+
+            return $moved;
+        });
     }
 
     /**
@@ -361,30 +385,74 @@ class FolderRepository extends NestedTreeRepository
         return $qb;
     }
 
-    private function deleteMedia(Folder $folder): void
+    private function deleteMedia(Folder $folder, DateTimeImmutable $time): void
     {
         $em = $this->getEntityManager();
 
         /** @var Media $media */
         foreach ($folder->getMedia() as $media) {
-            $media->setDeleted(true);
+            $media->setDeleted(true)->setDeletedAt($time);
             $em->persist($media);
         }
     }
 
-    private function deleteChildren(Folder $folder): void
+    private function deleteChildren(Folder $folder, DateTimeImmutable $time): void
     {
         $em = $this->getEntityManager();
 
         /** @var Folder $child */
         foreach ($folder->getChildren() as $child) {
-            $this->deleteMedia($child);
-            $this->deleteChildren($child);
-            if (!$child->isInternal()) {
-                $child->setDeleted(true);
+            if ($child->isInternal()) {
+                continue;
             }
+
+            $this->deleteMedia($child, $time);
+            $this->deleteChildren($child, $time);
+            $child->setDeleted(true)->setDeletedAt($time);
             $em->persist($child);
         }
+    }
+
+    /**
+     * Moves the topmost internal folders below the folder under the target; what is inside them goes with them.
+     *
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     *
+     * @return list<Folder>
+     */
+    private function moveInternalFolders(Folder $folder, Folder $target): array
+    {
+        $moved = [];
+        foreach ($this->findInternalFolders($folder) as $internal) {
+            $parent = $internal->getParent();
+            if ($parent === $target) {
+                continue;
+            }
+
+            $parent?->getChildren(true)->removeElement($internal);
+            $internal->setParent($target);
+            $this->persistAsLastChildOf($internal, $target);
+            // the tree is recalculated one move at a time
+            $this->getEntityManager()->flush();
+            $target->getChildren(true)->add($internal);
+            $moved[] = $internal;
+        }
+
+        return $moved;
+    }
+
+    /**
+     * @return list<Folder>
+     */
+    private function findInternalFolders(Folder $folder): array
+    {
+        $found = [];
+        foreach ($folder->getChildren() as $child) {
+            array_push($found, ...($child->isInternal() ? [$child] : $this->findInternalFolders($child)));
+        }
+
+        return $found;
     }
 
     /**

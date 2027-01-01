@@ -80,6 +80,10 @@ class Media implements TranslatableInterface
     #[ORM\Column(name: 'deleted', type: 'boolean')]
     protected ?bool $deleted = null;
 
+    /** when it was deleted; the file is kept for a while from this time */
+    #[ORM\Column(name: 'deleted_at', type: 'datetime_immutable', nullable: true)]
+    protected ?DateTimeImmutable $deletedAt = null;
+
     #[ORM\Column(name: 'removed_from_file_system', type: 'boolean')]
     protected ?bool $removedFromFileSystem = null;
 
@@ -329,8 +333,27 @@ class Media implements TranslatableInterface
         return $this->deleted;
     }
 
+    public function getDeletedAt(): ?DateTimeImmutable
+    {
+        return $this->deletedAt;
+    }
+
+    public function setDeletedAt(?DateTimeImmutable $deletedAt): self
+    {
+        $this->deletedAt = $deletedAt;
+
+        return $this;
+    }
+
     public function setDeleted(bool $deleted): self
     {
+        // deleting a deleted media again (e.g. with its folder) does not restart the time
+        if (!$deleted) {
+            $this->deletedAt = null;
+        } elseif (!$this->deleted) {
+            $this->deletedAt = new DateTimeImmutable();
+        }
+
         $this->deleted = $deleted;
 
         return $this;

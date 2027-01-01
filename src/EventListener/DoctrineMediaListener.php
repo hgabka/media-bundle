@@ -64,8 +64,9 @@ class DoctrineMediaListener
                 $reverted = ($changeSet['deleted'][0] && !$changeSet['deleted'][1]);
                 if ($deleted || $reverted) {
                     $oldFileUrl = $entity->getPath();
-                    $newFileName = ($reverted ? $entity->getOriginalFilename() : uniqid());
-                    $newFileUrl = dirname($oldFileUrl) . '/' . $newFileName . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION);
+                    $newFileUrl = $reverted
+                        ? $this->getRestoredUrl($entity)
+                        : dirname($oldFileUrl) . '/' . uniqid() . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION);
                     $entity->setUrl($newFileUrl);
                     $this->fileUrlMap[$newFileUrl] = $oldFileUrl;
                 }
@@ -106,6 +107,29 @@ class DoctrineMediaListener
 
     public function preRemove(PreRemoveEventArgs $eventArgs): void
     {
+    }
+
+    /**
+     * The url of a restored media: the one of the upload, unless another file has taken its place.
+     */
+    private function getRestoredUrl(Media $entity): string
+    {
+        $current = (string) $entity->getPath();
+        $handler = $this->mediaManager->getHandler($entity);
+        if (!$handler instanceof FileHandler) {
+            return $current;
+        }
+
+        $url = $handler->getOriginalUrl($entity);
+        // a protected file is not renamed at the deletion, it is at its place
+        if (!$entity->isProtected()) {
+            $key = preg_replace('~^' . preg_quote((string) $handler->mediaPath, '~') . '~', '/', $url);
+            if ($handler->getFileSystemOfLocation($entity->getLocation())->has($key)) {
+                return $current;
+            }
+        }
+
+        return $url;
     }
 
     private function prepareMedia(Media $entity): bool

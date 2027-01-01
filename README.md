@@ -60,6 +60,7 @@ hgabka_media:
     blacklisted_extensions: [php, htaccess]
     folder_depth: 4                    # a feltöltött fájlok almappa-mélysége a fájlrendszerben
     protected_media_download_role: ROLE_MEDIA_ADMIN
+    deleted_media_retention_days: 30   # a törölt média fájlja ennyi nap után törlődik, 0: soha
     strip_metadata: false              # a feltöltött képek metaadatának törlése (lásd 8.20.0)
     default_ckeditor_folders:
         images: imageroot              # mappa `internal_name`-je
@@ -146,7 +147,9 @@ A `MediaManager` hasznos metódusai: `saveMedia()`, `removeMedia()`, `createNew(
 |---|---|
 | `hgabka:media:rebuild-folder-tree` | a mappafa (`lft`/`rgt`) újraépítése |
 | `hgabka:media:rename-soft-deleted` | a soft-deleted médiák fájljainak átnevezése |
-| `hgabka:media:clean-deleted-media` | az adatbázisban törölt médiák fizikai fájljainak törlése |
+| `hgabka:media:restore [id] [--folder=id]` | törölt média visszaállítása a mappáival együtt (id nélkül: lista) |
+| `hgabka:media:restore-folder [id] [--all]` | törölt mappa visszaállítása azzal, ami vele törlődött (`--all`: minden törölt elemével) |
+| `hgabka:media:clean-deleted-media` | a megőrzési időnél régebben törölt médiák fájljainak törlése (cron feladat, naponta 3:50) |
 | `hgabka:media:migrate-storage` | a fájlok átvitele a helyi tárhely és a GCS között (lásd [Google Cloud Storage](#google-cloud-storage)) |
 | `hgabka:media:publish-build` | a lefordított assetek (`public/build`) feltöltése a publikus bucketbe |
 
@@ -513,7 +516,7 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 ## 8.16.0
 
 - Új: duplikátum-felismerés. A feltöltött fájlok tartalmának hash-e a `content_hash` oszlopba kerül; ha ugyanaz a tartalom már fent van, a szerkesztő a feltöltés után figyelmeztetést kap a meglévő fájlra mutató linkkel (a feltöltés megmarad). A média mappa „Duplikátumok” gombja a többször tárolt fájlokat listázza, a mappájukkal és a használati helyeikkel. Csak a bájtra azonos fájlok számítanak: az átméretezett vagy újratömörített kép másik fájl.
-- Új: összevonás a duplikátumlistán (törlési jog kell). A kiválasztott példány marad; a többire mutató kapcsolatok, `[M12]` linkek és szövegbeli útvonalak átíródnak rá, majd a többi törlődik, ugyanúgy, mint bármely média törlésekor: a fájl véletlen néven a lemezen marad (amíg a `hgabka:media:clean-deleted-media` nem fut), a **régi címe viszont nem működik tovább**. A hivatkozások átírása egy tranzakció; a törlés csak a sikeres mentés után történik. Amit a használat-kereső nem lát (sablonba írt cím, külső hivatkozás), az nem íródik át. Védett és nyilvános fájl nem vonható össze.
+- Új: összevonás a duplikátumlistán (törlési jog kell). A kiválasztott példány marad; a többire mutató kapcsolatok, `[M12]` linkek és szövegbeli útvonalak átíródnak rá, majd a többi törlődik, ugyanúgy, mint bármely média törlésekor: a fájl véletlen néven a lemezen marad (a megőrzési idő lejártáig, lásd 8.21.0), a **régi címe viszont nem működik tovább**. A hivatkozások átírása egy tranzakció; a törlés csak a sikeres mentés után történik. Amit a használat-kereső nem lát (sablonba írt cím, külső hivatkozás), az nem íródik át. Védett és nyilvános fájl nem vonható össze.
 - **Migráció kell** (`hg_media_media.content_hash` + index): `bin/console make:migration`, `doctrine:migrations:migrate` (a teszt adatbázison is).
 - Utána egyszer: `bin/console hgabka:media:hash` a meglévő fájlokra (`-v` kiírja, amit nem tud olvasni).
 
@@ -533,6 +536,19 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 
 - Új, alapból kikapcsolt beállítás: `hgabka_media.strip_metadata`. Bekapcsolva a feltöltött JPEG és PNG fájlok metaadata (XMP, Photoshop, EXIF, megjegyzés) tárolás előtt törlődik, **újratömörítés nélkül**: a képpontok nem változnak, a színprofil és a tájolás megmarad. A forrásfájl nem módosul, a `filesize` és a tartalom-hash a tárolt tartalomból készül. Helyi és GCS tárolásnál is működik.
 - Új parancs a meglévő képekre: `hgabka:media:strip-metadata` (alapból csak számol; a `--force` mellé kötelező a `--backup-dir`, ahová az eredetik kerülnek).
+
+## 8.21.0
+
+**Migráció szükséges** (új `hg_media_media.deleted_at` és `hg_media_folders.deleted_at` oszlop): `bin/console doctrine:migrations:diff`, majd `migrate`.
+
+- Javítás: a `hgabka:media:clean-deleted-media` nem törölte a fájlt (az eredeti néven kereste, holott a törlés átnevezi), de eltávolítottnak jelölte.
+- Új: `hgabka:media:restore` és `hgabka:media:restore-folder`. A már véglegesen törölt fájl nem állítható vissza; a korábban törölt mappáknál a törlés ideje nem ismert, a tartalmuk `--all` kapcsolóval jön vissza.
+- Javítás: mappa törlésekor (és ürítéskor, ha az almappák is törlődnek) a belső mappák tartalma is törlődött. Most a belső mappa a teljes tartalmával a törölt mappa mellé kerül (ürítéskor közvetlenül a kiürített mappa alá). A `FolderRepository::delete()` és `emptyFolder()` az átkötött mappák listáját adja vissza.
+- Javítás: a visszaállított (`setDeleted(false)`) média fájlja dupla kiterjesztést kapott (`kep.jpg.jpg`); most a feltöltéskori útvonalára kerül vissza (ha azt közben más fájl foglalta el, a törléskor kapott néven marad).
+- Csak a `hgabka_media.deleted_media_retention_days` napnál (alap: **30**) régebben törölt médiák fájlja törlődik; `0` esetén soha. A törlés végleges.
+- A korábban törölt médiáknál (a hibás futás által jelölteknél is) az idő az első futáskor indul, a fájljuk ennyi nap múlva törlődik.
+- A parancs cron feladat (`#[AsCronJob]`, naponta 3:50): a `hgabka/cron-bundle` futtatja, ha telepítve van. Kézzel `--force` nélkül rákérdez.
+- Szükséges: `hgabka/utils-bundle` 8.23.
 
 ## Licenc
 
