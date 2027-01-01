@@ -570,6 +570,10 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 
 - Tesztek a média visszaállítására és a lomtár csoportosítására.
 
+## 8.22.3
+
+- Lomtár: a „Lomtár ürítése” gomb a címsor jobb szélén.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).

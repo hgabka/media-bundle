@@ -13,6 +13,17 @@
     </div>
 {% endblock %}
 
+{% block actions %}
+    {% if canPurge and rows %}
+        {# a button of the form below: the confirmation is asked at its submit #}
+        <li>
+            <button type="submit" form="hg_media_trash_form" name="empty_trash" value="1" class="btn btn-link sonata-action-element" style="padding-top: 15px; padding-bottom: 15px; color: inherit; text-decoration: none;" data-confirm="{{ 'hg_media.trash.confirm_empty'|trans }}">
+                <i class="fa fa-trash" aria-hidden="true"></i> {{ 'hg_media.trash.empty_trash'|trans }}
+            </button>
+        </li>
+    {% endif %}
+{% endblock %}
+
 {% block sonata_admin_content %}
     {{ block('notice') }}
 
@@ -22,7 +33,7 @@
 
     {# the row buttons and "empty" carry their own question, the batch one is that of the chosen action #}
     {% set confirm = "var button = event.submitter; var question = button.dataset.confirm || (button.name === 'batch' ? this.elements['action'].selectedOptions[0].dataset.confirm : ''); if (!question || button.dataset.confirmed) { return true; } if (window.myConfirm && document.getElementById('alertifyDialog')) { var form = this; window.myConfirm(question, function () { button.dataset.confirmed = '1'; form.requestSubmit(button); delete button.dataset.confirmed; }); return false; } return window.confirm(question);" %}
-    <form method="post" action="{{ path('HgabkaMediaBundle_media_trash_action') }}" class="box box-primary" onsubmit="{{ confirm }}">
+    <form method="post" action="{{ path('HgabkaMediaBundle_media_trash_action') }}" id="hg_media_trash_form" class="box box-primary" onsubmit="{{ confirm }}">
         <input type="hidden" name="_token" value="{{ csrf_token('hg_media_trash') }}">
         <div class="box-body table-responsive">
             <table class="table table-bordered table-striped sonata-ba-list">
@@ -101,11 +112,6 @@
                         </select>
                         <input type="submit" name="batch" class="btn btn-small btn-primary" value="{{ 'btn_batch'|trans({}, 'SonataAdminBundle') }}">
                     </div>
-                    {% if canPurge %}
-                        <div class="pull-right">
-                            <button type="submit" name="empty_trash" value="1" class="btn btn-default" data-confirm="{{ 'hg_media.trash.confirm_empty'|trans }}"><i class="fa fa-trash" aria-hidden="true"></i> {{ 'hg_media.trash.empty_trash'|trans }}</button>
-                        </div>
-                    {% endif %}
                 </div>
             </div>
         {% endif %}
