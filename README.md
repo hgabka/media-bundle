@@ -566,6 +566,10 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Javítás: tömeges visszaállításnál a mappák kerülnek előbb sorra, így egy korábban törölt fájl vele együtt kijelölve nem hagyja törölve a mappa tartalmát.
 - Javítás: a lomtár és a duplikátumlista megjeleníti a visszajelző üzeneteket.
 
+## 8.22.2
+
+- Tesztek a média visszaállítására és a lomtár csoportosítására.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
