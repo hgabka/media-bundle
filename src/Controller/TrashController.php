@@ -19,6 +19,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const PHP_INT_MAX;
+
 /**
  * The trash of the media library. Restoring needs the right to delete, the permanent deletion the configured role.
  */
@@ -66,6 +68,7 @@ class TrashController extends BaseMediaController
             'rows' => $rows,
             'page' => $page,
             'pages' => $pages,
+            'total' => count($entries),
             'retentionDays' => $this->retentionDays,
             'canPurge' => $this->isGranted($this->purgeRole),
         ]);
@@ -80,13 +83,37 @@ class TrashController extends BaseMediaController
         }
 
         $action = $request->request->getString('action');
+        $items = $request->request->all('items');
+        $all = $request->request->has('all_elements');
+        if ($request->request->has('empty_trash')) {
+            [$action, $all] = ['purge', true];
+        }
+        // the button of a row acts on that row, whatever is ticked
+        foreach (['restore', 'purge'] as $rowAction) {
+            if ($request->request->has($rowAction . '_item')) {
+                $action = $rowAction;
+                $all = false;
+                $items = [$request->request->getString($rowAction . '_item')];
+            }
+        }
         if ('restore' !== $action) {
             $this->denyAccessUnlessGranted($this->purgeRole);
         }
 
-        $entries = 'empty' === $action ? $this->trash->getEntries() : $this->findSelected($request->request->all('items'));
+        $entries = $all ? $this->trash->getEntries() : $this->findSelected($items);
+        if ([] === $entries) {
+            $this->addFlash('sonata_flash_info', $this->trashTranslator->trans('flash_batch_empty', [], 'SonataAdminBundle'));
+        }
+        if ('restore' === $action) {
+            $entries = $this->inRestoreOrder($entries);
+        }
         $done = 0;
         foreach ($entries as $entry) {
+            // an earlier one of the selection may have restored it already
+            if ('restore' === $action && !$entry->isDeleted()) {
+                continue;
+            }
+
             try {
                 if ('restore' === $action) {
                     $this->restore($entry);
@@ -107,6 +134,22 @@ class TrashController extends BaseMediaController
         }
 
         return $this->redirectToRoute('HgabkaMediaBundle_media_trash');
+    }
+
+    /**
+     * The folders first, from the top: restoring a media or a subfolder first would bring back the folder above it
+     * without what was deleted together with it.
+     *
+     * @param list<Folder|Media> $entries
+     *
+     * @return list<Folder|Media>
+     */
+    private function inRestoreOrder(array $entries): array
+    {
+        $rank = static fn (Folder|Media $entry): int => $entry instanceof Folder ? (int) $entry->getLevel() : PHP_INT_MAX;
+        usort($entries, static fn (Folder|Media $a, Folder|Media $b) => $rank($a) <=> $rank($b));
+
+        return $entries;
     }
 
     /**

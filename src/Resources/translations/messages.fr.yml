@@ -91,6 +91,9 @@ hg_media:
     cron:
         clean_deleted_title: Fichiers des médias supprimés
         clean_deleted: Supprime définitivement les fichiers des médias supprimés après la durée de conservation.
+hg_media.trash.actions: 'Actions'
+hg_media.trash.confirm_purge_one: '« %name% » sera supprimé définitivement et ne pourra pas être restauré. Continuer ?'
+hg_media.trash.page_title: 'Corbeille des médias'
 hg_media.trash.title: 'Corbeille'
 hg_media.trash.name: 'Nom'
 hg_media.trash.from: 'Provenance'

@@ -73,7 +73,7 @@ class Folder implements TranslatableInterface
     #[ORM\Column(name: 'deleted_at', type: 'datetime_immutable', nullable: true)]
     protected ?DateTimeImmutable $deletedAt = null;
 
-    /** the identifier of the user who deleted it */
+    /** the name of the user who deleted it */
     #[ORM\Column(name: 'deleted_by', type: 'string', nullable: true)]
     protected ?string $deletedBy = null;
 

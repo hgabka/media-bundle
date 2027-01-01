@@ -559,6 +559,13 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - Végleges törlés egyenként, tömegesen vagy „Lomtár ürítése”: alapból csak `ROLE_SUPER_ADMIN` (`hgabka_media.trash_purge_role`). A fájl és a bélyegképei törlődnek, a média rekordja rejtve megmarad.
 - A visszaállítás és a végleges törlés bekerül az audit naplóba, ha a logger-bundle telepítve van.
 
+## 8.22.1
+
+- Lomtár: Műveletek oszlop a sorokban, Sonata-szerű tömeges műveletek, információs sáv, „Média lomtár” cím.
+- A „Törölve” oszlopban a felhasználó neve áll (név nélkül a felhasználóneve).
+- Javítás: tömeges visszaállításnál a mappák kerülnek előbb sorra, így egy korábban törölt fájl vele együtt kijelölve nem hagyja törölve a mappa tartalmát.
+- Javítás: a lomtár és a duplikátumlista megjeleníti a visszajelző üzeneteket.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).

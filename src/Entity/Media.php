@@ -77,7 +77,7 @@ class Media implements TranslatableInterface
     #[ORM\Column(name: 'original_filename', type: 'string', nullable: true)]
     protected ?string $originalFilename = null;
 
-    /** the identifier of the user who deleted it */
+    /** the name of the user who deleted it */
     #[ORM\Column(name: 'deleted_by', type: 'string', nullable: true)]
     protected ?string $deletedBy = null;
 

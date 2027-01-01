@@ -173,6 +173,9 @@ hg_media:
     cron:
         clean_deleted_title: Bestanden van verwijderde media
         clean_deleted: Verwijdert definitief de bestanden van verwijderde media na de bewaartermijn.
+hg_media.trash.actions: 'Acties'
+hg_media.trash.confirm_purge_one: '"%name%" wordt definitief verwijderd en kan niet worden teruggezet. Doorgaan?'
+hg_media.trash.page_title: 'Mediaprullenbak'
 hg_media.trash.title: 'Prullenbak'
 hg_media.trash.name: 'Naam'
 hg_media.trash.from: 'Herkomst'
