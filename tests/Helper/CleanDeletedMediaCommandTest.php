@@ -6,8 +6,8 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Command\CleanDeletedMediaCommand;
 use Hgabka\MediaBundle\Entity\Media;
-use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\MediaBundle\Repository\MediaRepository;
+use Hgabka\MediaBundle\Restore\MediaTrash;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -65,12 +65,14 @@ class CleanDeletedMediaCommandTest extends TestCase
         $repository->method('findAllDeleted')->willReturn($media);
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getRepository')->willReturn($repository);
-        $manager = $this->createStub(MediaManager::class);
-        $manager->method('removeMedia')->willReturnCallback(static function (Media $item) use (&$removed): void {
+        $trash = $this->createStub(MediaTrash::class);
+        $trash->method('purgeMedia')->willReturnCallback(static function (Media $item) use (&$removed): bool {
             $removed[] = $item;
+
+            return true;
         });
 
-        $tester = new CommandTester(new CleanDeletedMediaCommand($entityManager, $manager, $days));
+        $tester = new CommandTester(new CleanDeletedMediaCommand($entityManager, $trash, $days));
         $tester->execute(['--force' => true], ['interactive' => false]);
         $tester->assertCommandIsSuccessful();
     }

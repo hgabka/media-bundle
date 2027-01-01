@@ -133,11 +133,31 @@ services:
         autoconfigure: true
 
     Hgabka\MediaBundle\Command\CleanDeletedMediaCommand:
-        arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager', '%hgabka_media.deleted_media_retention_days%']
+        arguments: ['@doctrine.orm.entity_manager', '@Hgabka\MediaBundle\Restore\MediaTrash', '%hgabka_media.deleted_media_retention_days%']
         autoconfigure: true
 
     Hgabka\MediaBundle\Restore\MediaRestorer:
         arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager']
+
+    Hgabka\MediaBundle\Restore\MediaTrash:
+        arguments: ['@doctrine.orm.entity_manager', '@hgabka_media.media_manager', '@?liip_imagine.cache.manager']
+
+    Hgabka\MediaBundle\EventListener\DeletedByListener:
+        arguments: ['@?security.token_storage']
+        tags:
+            - { name: 'doctrine.event_listener', event: 'preUpdate' }
+
+    Hgabka\MediaBundle\Controller\TrashController:
+        autoconfigure: true
+        autowire: true
+        arguments:
+            $mediaAdmin: '@hg_media.admin.media'
+            $restorer: '@Hgabka\MediaBundle\Restore\MediaRestorer'
+            $trash: '@Hgabka\MediaBundle\Restore\MediaTrash'
+            $usageFinder: '@Hgabka\MediaBundle\Usage\MediaUsageFinder'
+            $retentionDays: '%hgabka_media.deleted_media_retention_days%'
+            $purgeRole: '%hgabka_media.trash_purge_role%'
+        tags: ['controller.service_arguments']
 
     Hgabka\MediaBundle\Command\RestoreMediaCommand:
         arguments: ['@doctrine.orm.entity_manager', '@Hgabka\MediaBundle\Restore\MediaRestorer']

@@ -73,6 +73,14 @@ class Folder implements TranslatableInterface
     #[ORM\Column(name: 'deleted_at', type: 'datetime_immutable', nullable: true)]
     protected ?DateTimeImmutable $deletedAt = null;
 
+    /** the identifier of the user who deleted it */
+    #[ORM\Column(name: 'deleted_by', type: 'string', nullable: true)]
+    protected ?string $deletedBy = null;
+
+    /** taken out of the trash: permanently deleted */
+    #[ORM\Column(name: 'purged', type: 'boolean', options: ['default' => false])]
+    protected bool $purged = false;
+
     #[ORM\Column(name: 'deleted', type: 'boolean')]
     protected ?bool $deleted = null;
 
@@ -256,10 +264,36 @@ class Folder implements TranslatableInterface
         return $this;
     }
 
+    public function getDeletedBy(): ?string
+    {
+        return $this->deletedBy;
+    }
+
+    public function setDeletedBy(?string $deletedBy): self
+    {
+        $this->deletedBy = $deletedBy;
+
+        return $this;
+    }
+
+    public function isPurged(): bool
+    {
+        return $this->purged;
+    }
+
+    public function setPurged(bool $purged): self
+    {
+        $this->purged = $purged;
+
+        return $this;
+    }
+
     public function setDeleted(bool $deleted): self
     {
         if (!$deleted) {
             $this->deletedAt = null;
+            $this->deletedBy = null;
+            $this->purged = false;
         } elseif (!$this->deleted) {
             $this->deletedAt = new DateTimeImmutable();
         }

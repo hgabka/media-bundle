@@ -62,6 +62,16 @@ readonly class AdminMenuListener
                     ])->setExtra('icon', '<i class="' . $iconClass . '"></i>')
                     ;
                 }
+
+                if ($this->mediaAdmin->hasAccess('delete')) {
+                    $group->addChild('trash', [
+                        'route' => 'HgabkaMediaBundle_media_trash',
+                        'label' => 'hg_media.trash.title',
+                    ])
+                        ->setExtra('translation_domain', 'messages')
+                        ->setExtra('icon', '<i class="fa fa-trash"></i>')
+                    ;
+                }
             }
         }
     }
