@@ -86,3 +86,8 @@ hg_media.usage.check_failed: 'Impossible de vérifier l’utilisation du fichier
 hg_media.usage.page: 'Page'
 hg_media.usage.folder_warning: '%used% des %total% fichiers à supprimer sont utilisés. Ils manqueront à ces endroits :'
 hg_media.usage.more: 'et %count% autres endroits'
+hg_media:
+    internal_folder_moved: 'Le dossier interne « %folder% » n''a pas été supprimé : il a été déplacé dans « %parent% ».'
+    cron:
+        clean_deleted_title: Fichiers des médias supprimés
+        clean_deleted: Supprime définitivement les fichiers des médias supprimés après la durée de conservation.

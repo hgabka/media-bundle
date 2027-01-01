@@ -71,13 +71,14 @@ class FolderController extends BaseMediaController
             );
             $folderId = $parentFolder->getId();
         } else {
-            $em->getRepository(Folder::class)->delete($folder);
+            $moved = $em->getRepository(Folder::class)->delete($folder);
             $this->addFlash(
                 'sonata_flash_success',
                 $this->getTranslator()->trans('hg_media.folder.delete.success.text', [
                     '%folder%' => $folderName,
                 ])
             );
+            $this->addMovedFlashes($moved, $parentFolder);
             $folderId = $parentFolder->getId();
         }
         if (str_contains((string) $request->headers->get('referer'), 'chooser')) {
@@ -235,7 +236,7 @@ class FolderController extends BaseMediaController
                 $data = $form->getData();
                 $alsoDeleteFolders = $data['checked'];
 
-                $em->getRepository(Folder::class)->emptyFolder($folder, $alsoDeleteFolders);
+                $moved = $em->getRepository(Folder::class)->emptyFolder($folder, $alsoDeleteFolders);
 
                 $this->addFlash(
                     'sonata_flash_success',
@@ -243,6 +244,7 @@ class FolderController extends BaseMediaController
                         '%folder%' => $folder->getName(),
                     ])
                 );
+                $this->addMovedFlashes($moved, $folder);
                 if (str_contains((string) $request->headers->get('referer'), 'chooser')) {
                     $redirect = 'HgabkaMediaBundle_chooser_show_folder';
                 } else {
@@ -326,5 +328,21 @@ class FolderController extends BaseMediaController
             ->getForm();
 
         return $form;
+    }
+
+    /**
+     * @param list<Folder> $folders
+     */
+    private function addMovedFlashes(array $folders, Folder $target): void
+    {
+        foreach ($folders as $folder) {
+            $this->addFlash(
+                'sonata_flash_info',
+                $this->getTranslator()->trans('hg_media.internal_folder_moved', [
+                    '%folder%' => $folder->getName(),
+                    '%parent%' => $target->getName(),
+                ])
+            );
+        }
     }
 }

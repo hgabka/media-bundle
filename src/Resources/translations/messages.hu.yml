@@ -1,5 +1,9 @@
 # Media
 hg_media:
+    internal_folder_moved: 'A védett „%folder%” mappa nem törlődött: átkerült ide: „%parent%”.'
+    cron:
+        clean_deleted_title: Törölt média fájljai
+        clean_deleted: A megőrzési időnél régebben törölt médiák fájljait véglegesen törli.
     flash:
         created: Az elem sikeresen feltöltve.
         not_created: A fájlt nem sikerült feltölteni.

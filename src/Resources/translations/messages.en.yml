@@ -1,5 +1,9 @@
 # Media
 hg_media:
+    internal_folder_moved: 'The internal folder "%folder%" was not deleted: it was moved to "%parent%".'
+    cron:
+        clean_deleted_title: Files of deleted media
+        clean_deleted: Permanently removes the files of the media deleted longer ago than the retention time.
     flash:
         created: Media %medianame% has been created!
         not_created: Media not created! %mediaerrors%

@@ -54,14 +54,30 @@ class MediaRepository extends EntityRepository
     }
 
     /**
-     * Finds all Media  that has their deleted flag set to 1
-     * and have their remove_from_file_system flag set to 0.
+     * The deleted media whose file may have to be removed. The ones without the time of the deletion are listed
+     * even if they are marked as removed: earlier the command marked them without removing the renamed file.
      *
      * @return list<Media>
      */
     public function findAllDeleted(): array
     {
-        return $this->findBy(['deleted' => true, 'removedFromFileSystem' => false]);
+        return $this->createQueryBuilder('m')
+            ->where('m.deleted = :deleted')
+            ->andWhere('m.removedFromFileSystem = :removed OR m.deletedAt IS NULL')
+            ->setParameter('deleted', true)
+            ->setParameter('removed', false)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Whether a media which is not deleted uses any of the urls.
+     *
+     * @param list<string> $urls
+     */
+    public function isUrlInUse(array $urls): bool
+    {
+        return [] !== $urls && null !== $this->findOneBy(['url' => $urls, 'deleted' => false]);
     }
 
     /**

@@ -3,11 +3,16 @@
 namespace Hgabka\MediaBundle\Tests\Helper;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\PostUpdateEventArgs;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\UnitOfWork;
 use FilesystemIterator;
 use Gaufrette\Adapter\Local;
 use Gaufrette\Filesystem;
 use Hgabka\MediaBundle\Command\StripMetadataCommand;
 use Hgabka\MediaBundle\Entity\Media;
+use Hgabka\MediaBundle\EventListener\DoctrineMediaListener;
 use Hgabka\MediaBundle\Helper\File\FileHandler;
 use Hgabka\MediaBundle\Helper\Image\ImageHandler;
 use Hgabka\MediaBundle\Helper\MediaManager;
@@ -108,6 +113,44 @@ class FileHandlerTest extends TestCase
         $this->assertSame(hash('sha256', $png), $media->getContentHash());
 
         $this->assertSame(0, $strip->invoke($command, $handler, $media, $this->dir . '/backup', 1024));
+    }
+
+    public function testTheRenamedFileOfADeletedMediaIsRemoved(): void
+    {
+        $handler = $this->handler();
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($this->upload('x.jpg', 'content'));
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+        // what the deletion does: the file gets a random name
+        $old = $this->dir . '/public' . substr($media->getPath(), strlen('/uploads/media'));
+        $new = dirname($old) . '/abc123.jpg';
+        rename($old, $new);
+        $media->setUrl(dirname($media->getPath()) . '/abc123.jpg');
+
+        $handler->removeMedia($media);
+
+        $this->assertFileDoesNotExist($new);
+        $this->assertTrue($media->isRemovedFromFileSystem());
+    }
+
+    public function testARestoredFileGetsItsNameBack(): void
+    {
+        $handler = $this->handler();
+        $media = new Media()->setCurrentLocale('hu');
+        $media->setContent($this->upload('Nyári kép.JPG', 'content'));
+        $handler->prepareMedia($media);
+        $handler->saveMedia($media);
+        $media->setContent(null);
+        $url = $media->getPath();
+
+        $this->update($handler, $media->setDeleted(true), [false, true]);
+        $this->assertNotSame($url, $media->getPath());
+
+        $this->update($handler, $media->setDeleted(false), [true, false]);
+
+        $this->assertSame($url, $media->getPath());
+        $this->assertFileExists($this->dir . '/public' . substr((string) $url, strlen('/uploads/media')));
     }
 
     public function testFileHelperKeepsTheMediaPath(): void
@@ -386,6 +429,23 @@ class FileHandlerTest extends TestCase
         $handler->setUrlGenerator($this->createStub(UrlGeneratorInterface::class));
 
         return $handler;
+    }
+
+    /**
+     * @param array{bool, bool} $deleted
+     */
+    private function update(FileHandler $handler, Media $media, array $deleted): void
+    {
+        $manager = $this->createStub(MediaManager::class);
+        $manager->method('getHandler')->willReturn($handler);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getUnitOfWork')->willReturn($this->createStub(UnitOfWork::class));
+        $entityManager->method('getClassMetadata')->willReturn(new ClassMetadata(Media::class));
+        $listener = new DoctrineMediaListener($manager);
+        $changeSet = ['deleted' => $deleted];
+
+        $listener->preUpdate(new PreUpdateEventArgs($media, $entityManager, $changeSet));
+        $listener->postUpdate(new PostUpdateEventArgs($media, $entityManager));
     }
 
     private function upload(string $name, string $content): UploadedFile

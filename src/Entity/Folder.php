@@ -2,6 +2,7 @@
 
 namespace Hgabka\MediaBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -67,6 +68,10 @@ class Folder implements TranslatableInterface
     #[ORM\Column(name: 'rgt', type: 'integer', nullable: true)]
     #[Gedmo\TreeRight]
     protected ?int $rgt = null;
+
+    /** when it was deleted; the same for what was deleted together */
+    #[ORM\Column(name: 'deleted_at', type: 'datetime_immutable', nullable: true)]
+    protected ?DateTimeImmutable $deletedAt = null;
 
     #[ORM\Column(name: 'deleted', type: 'boolean')]
     protected ?bool $deleted = null;
@@ -239,8 +244,26 @@ class Folder implements TranslatableInterface
         return $this->deleted;
     }
 
+    public function getDeletedAt(): ?DateTimeImmutable
+    {
+        return $this->deletedAt;
+    }
+
+    public function setDeletedAt(?DateTimeImmutable $deletedAt): self
+    {
+        $this->deletedAt = $deletedAt;
+
+        return $this;
+    }
+
     public function setDeleted(bool $deleted): self
     {
+        if (!$deleted) {
+            $this->deletedAt = null;
+        } elseif (!$this->deleted) {
+            $this->deletedAt = new DateTimeImmutable();
+        }
+
         $this->deleted = $deleted;
 
         return $this;
