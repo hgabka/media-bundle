@@ -91,3 +91,23 @@ hg_media:
     cron:
         clean_deleted_title: Fichiers des médias supprimés
         clean_deleted: Supprime définitivement les fichiers des médias supprimés après la durée de conservation.
+hg_media.trash.title: 'Corbeille'
+hg_media.trash.name: 'Nom'
+hg_media.trash.from: 'Provenance'
+hg_media.trash.deleted: 'Supprimé'
+hg_media.trash.days_left: 'Jours restants'
+hg_media.trash.used: 'Utilisé dans'
+hg_media.trash.files: '%count% fichiers'
+hg_media.trash.empty: 'La corbeille est vide.'
+hg_media.trash.restore: 'Restaurer'
+hg_media.trash.purge: 'Supprimer définitivement'
+hg_media.trash.empty_trash: 'Vider la corbeille'
+hg_media.trash.confirm_purge: 'Les fichiers des éléments sélectionnés seront supprimés définitivement et ne pourront pas être restaurés. Continuer ?'
+hg_media.trash.confirm_empty: 'Tout le contenu de la corbeille sera supprimé définitivement et ne pourra pas être restauré. Continuer ?'
+hg_media.trash.restored: '%count% éléments restaurés.'
+hg_media.trash.purged: '%count% éléments supprimés définitivement.'
+hg_media.trash.lost: 'Impossible à restaurer, le fichier a déjà été supprimé : %name%'
+hg_media.trash.retention: 'Les fichiers supprimés sont effacés définitivement après %days% jours.'
+hg_media.trash.no_retention: 'Les fichiers supprimés sont conservés jusqu’à leur suppression définitive ici.'
+hg_media.audit.restore: 'Médias : restauration de %name% (#%id%)'
+hg_media.audit.purge: 'Médias : suppression définitive de %name% (#%id%)'

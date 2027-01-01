@@ -77,6 +77,10 @@ class Media implements TranslatableInterface
     #[ORM\Column(name: 'original_filename', type: 'string', nullable: true)]
     protected ?string $originalFilename = null;
 
+    /** the identifier of the user who deleted it */
+    #[ORM\Column(name: 'deleted_by', type: 'string', nullable: true)]
+    protected ?string $deletedBy = null;
+
     #[ORM\Column(name: 'deleted', type: 'boolean')]
     protected ?bool $deleted = null;
 
@@ -345,11 +349,24 @@ class Media implements TranslatableInterface
         return $this;
     }
 
+    public function getDeletedBy(): ?string
+    {
+        return $this->deletedBy;
+    }
+
+    public function setDeletedBy(?string $deletedBy): self
+    {
+        $this->deletedBy = $deletedBy;
+
+        return $this;
+    }
+
     public function setDeleted(bool $deleted): self
     {
         // deleting a deleted media again (e.g. with its folder) does not restart the time
         if (!$deleted) {
             $this->deletedAt = null;
+            $this->deletedBy = null;
         } elseif (!$this->deleted) {
             $this->deletedAt = new DateTimeImmutable();
         }

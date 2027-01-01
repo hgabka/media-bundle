@@ -96,3 +96,23 @@ hg_media:
     cron:
         clean_deleted_title: File dei media eliminati
         clean_deleted: Rimuove definitivamente i file dei media eliminati dopo il periodo di conservazione.
+hg_media.trash.title: 'Cestino'
+hg_media.trash.name: 'Nome'
+hg_media.trash.from: 'Provenienza'
+hg_media.trash.deleted: 'Eliminato'
+hg_media.trash.days_left: 'Giorni rimanenti'
+hg_media.trash.used: 'Usato in'
+hg_media.trash.files: '%count% file'
+hg_media.trash.empty: 'Il cestino è vuoto.'
+hg_media.trash.restore: 'Ripristina'
+hg_media.trash.purge: 'Elimina definitivamente'
+hg_media.trash.empty_trash: 'Svuota cestino'
+hg_media.trash.confirm_purge: 'I file degli elementi selezionati saranno eliminati definitivamente e non potranno essere ripristinati. Continuare?'
+hg_media.trash.confirm_empty: 'Tutto il contenuto del cestino sarà eliminato definitivamente e non potrà essere ripristinato. Continuare?'
+hg_media.trash.restored: '%count% elementi ripristinati.'
+hg_media.trash.purged: '%count% elementi eliminati definitivamente.'
+hg_media.trash.lost: 'Impossibile ripristinare, il file è già stato rimosso: %name%'
+hg_media.trash.retention: 'I file eliminati vengono rimossi definitivamente dopo %days% giorni.'
+hg_media.trash.no_retention: 'I file eliminati sono conservati finché non vengono rimossi definitivamente qui.'
+hg_media.audit.restore: 'Media: ripristinato %name% (#%id%)'
+hg_media.audit.purge: 'Media: eliminato definitivamente %name% (#%id%)'

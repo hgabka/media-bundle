@@ -60,6 +60,7 @@ hgabka_media:
     blacklisted_extensions: [php, htaccess]
     folder_depth: 4                    # a feltöltött fájlok almappa-mélysége a fájlrendszerben
     protected_media_download_role: ROLE_MEDIA_ADMIN
+    trash_purge_role: ROLE_SUPER_ADMIN # ki törölhet véglegesen a lomtárból
     deleted_media_retention_days: 30   # a törölt média fájlja ennyi nap után törlődik, 0: soha
     strip_metadata: false              # a feltöltött képek metaadatának törlése (lásd 8.20.0)
     default_ckeditor_folders:
@@ -549,6 +550,14 @@ A `Media` és a `Folder` entitás időbélyegei (`createdAt`, `updatedAt`) a `hg
 - A korábban törölt médiáknál (a hibás futás által jelölteknél is) az idő az első futáskor indul, a fájljuk ennyi nap múlva törlődik.
 - A parancs cron feladat (`#[AsCronJob]`, naponta 3:50): a `hgabka/cron-bundle` futtatja, ha telepítve van. Kézzel `--force` nélkül rákérdez.
 - Szükséges: `hgabka/utils-bundle` 8.23.
+
+## 8.22.0
+
+**Migráció szükséges** (`deleted_by` a médián és a mappán, `purged` a mappán): `bin/console doctrine:migrations:diff`, majd `migrate`.
+
+- Új: **Lomtár** a médiatárban (`/media/trash`): a törölt médiák és mappák listája (ki, mikor, hátralévő napok, hol van használva), visszaállítás a törlési joggal.
+- Végleges törlés egyenként, tömegesen vagy „Lomtár ürítése”: alapból csak `ROLE_SUPER_ADMIN` (`hgabka_media.trash_purge_role`). A fájl és a bélyegképei törlődnek, a média rekordja rejtve megmarad.
+- A visszaállítás és a végleges törlés bekerül az audit naplóba, ha a logger-bundle telepítve van.
 
 ## Licenc
 

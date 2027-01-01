@@ -5,9 +5,8 @@ namespace Hgabka\MediaBundle\Command;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\MediaBundle\Entity\Media;
-use Hgabka\MediaBundle\Helper\File\FileHandler;
-use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\MediaBundle\Repository\MediaRepository;
+use Hgabka\MediaBundle\Restore\MediaTrash;
 use Hgabka\UtilsBundle\Attribute\AsCronJob;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -26,7 +25,7 @@ class CleanDeletedMediaCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly MediaManager $mediaManager,
+        private readonly MediaTrash $trash,
         private readonly int $retentionDays,
     ) {
         parent::__construct();
@@ -90,16 +89,9 @@ class CleanDeletedMediaCommand extends Command
             }
 
             try {
-                $handler = $this->mediaManager->getHandler($media);
-                if ($handler instanceof FileHandler && $repository->isUrlInUse($handler->getFileUrls($media))) {
-                    // the file belongs to another media too, it stays
-                    $media->setRemovedFromFileSystem(true);
-
-                    continue;
+                if ($this->trash->purgeMedia($media)) {
+                    ++$removed;
                 }
-
-                $this->mediaManager->removeMedia($media);
-                ++$removed;
             } catch (Throwable $e) {
                 ++$failed;
                 $output->writeln(sprintf('<error>Media %d: %s</error>', $media->getId(), $e->getMessage()));

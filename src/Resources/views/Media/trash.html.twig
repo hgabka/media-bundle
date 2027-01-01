@@ -1,0 +1,92 @@
+{% extends get_global_template('layout') %}
+
+
+{% block title %}{{ 'hg_media.trash.title'|trans }}{% endblock %}
+{% block navbar_title %}{{ 'hg_media.trash.title'|trans }}{% endblock %}
+
+{% block sonata_breadcrumb %}
+    <div class="hidden-xs">
+        <ol class="nav navbar-top-links breadcrumb">
+            <li><a href="{{ path('sonata_admin_dashboard') }}">{{ 'link_breadcrumb_dashboard'|trans({}, 'SonataAdminBundle')|raw }}</a></li>
+            <li class="active"><span>{{ 'hg_media.trash.title'|trans }}</span></li>
+        </ol>
+    </div>
+{% endblock %}
+
+{% block sonata_admin_content %}
+    {{ block('notice') }}
+
+    <p class="text-muted">{{ (retentionDays ? 'hg_media.trash.retention' : 'hg_media.trash.no_retention')|trans({'%days%': retentionDays}) }}</p>
+
+    {% set confirm = "var button = event.submitter; if (button.value === 'restore' || button.dataset.confirmed) { return true; } if (window.myConfirm && document.getElementById('alertifyDialog')) { var form = this; window.myConfirm(button.dataset.confirm, function () { button.dataset.confirmed = '1'; form.requestSubmit(button); delete button.dataset.confirmed; }); return false; } return window.confirm(button.dataset.confirm);" %}
+    <form method="post" action="{{ path('HgabkaMediaBundle_media_trash_action') }}" class="box box-default" onsubmit="{{ confirm }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('hg_media_trash') }}">
+        <div class="box-body table-responsive">
+            <table class="table table-condensed table-striped">
+                <thead>
+                    <tr>
+                        <th style="width: 1%;"><input type="checkbox" onclick="var box = this; box.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function (item) { item.checked = box.checked; });"></th>
+                        <th>{{ 'hg_media.trash.name'|trans }}</th>
+                        <th>{{ 'hg_media.trash.from'|trans }}</th>
+                        <th>{{ 'hg_media.trash.deleted'|trans }}</th>
+                        <th>{{ 'hg_media.trash.days_left'|trans }}</th>
+                        <th>{{ 'hg_media.trash.used'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set entry = row.folder ?? row.media %}
+                        {% set parent = row.folder ? row.folder.parent : row.media.folder %}
+                        <tr>
+                            <td><input type="checkbox" name="items[]" value="{{ row.folder ? 'folder' : 'media' }}-{{ entry.id }}"></td>
+                            <td>
+                                {% if row.folder %}
+                                    <i class="fa fa-folder-o" aria-hidden="true"></i> {{ entry.name|default(entry.id) }}
+                                    <span class="text-muted">({{ 'hg_media.trash.files'|trans({'%count%': row.count}) }})</span>
+                                {% else %}
+                                    {% if not entry.protected and entry.contentType starts with 'image/' %}
+                                        <img src="{{ entry.url }}" alt="" loading="lazy" style="max-height: 40px; max-width: 60px; margin-right: 8px;">
+                                    {% else %}
+                                        <i class="fa fa-file-o" aria-hidden="true"></i>
+                                    {% endif %}
+                                    {{ entry.name|default(entry.originalFilename) }}
+                                {% endif %}
+                            </td>
+                            <td>{{ parent ? parent.name : '' }}</td>
+                            <td>
+                                {{ entry.deletedAt ? entry.deletedAt|format_datetime('medium', 'short') : '–' }}
+                                {% if entry.deletedBy %}<br><small class="text-muted">{{ entry.deletedBy }}</small>{% endif %}
+                            </td>
+                            <td>{{ row.daysLeft is null ? '–' : row.daysLeft }}</td>
+                            <td>
+                                {% for usage in row.usage.usages %}
+                                    <div>{{ usage.type == 'Page' ? 'hg_media.usage.page'|trans : usage.type }}: {% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</div>
+                                {% else %}
+                                    <span class="text-muted">{{ 'hg_media.duplicates.unused'|trans }}</span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="text-muted">{{ 'hg_media.trash.empty'|trans }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if rows %}
+            <div class="box-footer">
+                <button type="submit" name="action" value="restore" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> {{ 'hg_media.trash.restore'|trans }}</button>
+                {% if canPurge %}
+                    <button type="submit" name="action" value="purge" class="btn btn-danger" data-confirm="{{ 'hg_media.trash.confirm_purge'|trans }}">{{ 'hg_media.trash.purge'|trans }}</button>
+                    <button type="submit" name="action" value="empty" class="btn btn-default pull-right" data-confirm="{{ 'hg_media.trash.confirm_empty'|trans }}">{{ 'hg_media.trash.empty_trash'|trans }}</button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </form>
+
+    {% if page > 1 %}
+        <a class="btn btn-default" href="{{ path('HgabkaMediaBundle_media_trash', { page: page - 1 }) }}">{{ 'hg_media.duplicates.previous'|trans }}</a>
+    {% endif %}
+    {% if page < pages %}
+        <a class="btn btn-default" href="{{ path('HgabkaMediaBundle_media_trash', { page: page + 1 }) }}">{{ 'hg_media.duplicates.next'|trans }}</a>
+    {% endif %}
+{% endblock %}
